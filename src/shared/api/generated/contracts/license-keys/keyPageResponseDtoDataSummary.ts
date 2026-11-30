@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { KeyPageResponseDtoDataSummaryKeyBinding } from './keyPageResponseDtoDataSummaryKeyBinding'
 import type { KeyPageResponseDtoDataSummaryWarning } from './keyPageResponseDtoDataSummaryWarning'
 
 export type KeyPageResponseDtoDataSummary = {
@@ -26,4 +27,21 @@ export type KeyPageResponseDtoDataSummary = {
   capacity: number
   /** @nullable */
   warning: KeyPageResponseDtoDataSummaryWarning
+  /**
+   * How the plan of the purchase is bound; null for a plan that has no binding, read as bound to an account.
+   * @nullable
+   */
+  keyBinding: KeyPageResponseDtoDataSummaryKeyBinding
+  /**
+   * What is taken of the capacity: the licenses held on machines for a key on a machine, the keys given to a seat otherwise.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  occupied: number
+  /**
+   * What is left of the capacity.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  free: number
 }

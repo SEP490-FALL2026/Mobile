@@ -22,6 +22,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  ChangeResponsibleBodyDto,
   DeclareSubscriptionBodyDto,
   ErrorEnvelopeDto,
   SubscriptionComplete200,
@@ -29,6 +30,7 @@ import type {
   SubscriptionGet200,
   SubscriptionList200,
   SubscriptionListParams,
+  SubscriptionResponsibleItAdminChange200,
   SubscriptionSeatUsage200,
   SubscriptionUpdate200,
   UpdateSubscriptionBodyDto
@@ -876,6 +878,177 @@ export const useSubscriptionComplete = <
   queryClient?: QueryClient
 ): UseMutationResult<Awaited<ReturnType<typeof subscriptionComplete>>, TError, { id: string }, TContext> => {
   return useMutation(getSubscriptionCompleteMutationOptions(options), queryClient)
+}
+export type subscriptionResponsibleItAdminChangeResponse200 = {
+  data: SubscriptionResponsibleItAdminChange200
+  status: 200
+}
+
+export type subscriptionResponsibleItAdminChangeResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type subscriptionResponsibleItAdminChangeResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type subscriptionResponsibleItAdminChangeResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type subscriptionResponsibleItAdminChangeResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type subscriptionResponsibleItAdminChangeResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type subscriptionResponsibleItAdminChangeResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type subscriptionResponsibleItAdminChangeResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type subscriptionResponsibleItAdminChangeResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type subscriptionResponsibleItAdminChangeResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type subscriptionResponsibleItAdminChangeResponseSuccess = subscriptionResponsibleItAdminChangeResponse200 & {
+  headers: Headers
+}
+export type subscriptionResponsibleItAdminChangeResponseError = (
+  | subscriptionResponsibleItAdminChangeResponse400
+  | subscriptionResponsibleItAdminChangeResponse401
+  | subscriptionResponsibleItAdminChangeResponse403
+  | subscriptionResponsibleItAdminChangeResponse404
+  | subscriptionResponsibleItAdminChangeResponse413
+  | subscriptionResponsibleItAdminChangeResponse415
+  | subscriptionResponsibleItAdminChangeResponse422
+  | subscriptionResponsibleItAdminChangeResponse429
+  | subscriptionResponsibleItAdminChangeResponse503
+) & {
+  headers: Headers
+}
+
+export const getSubscriptionResponsibleItAdminChangeUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/subscriptions/${id}/responsible-it-admin`
+}
+
+/**
+ * @summary Name the IT Admin who answers for a subscription
+ */
+export const subscriptionResponsibleItAdminChange = async (
+  id: string,
+  changeResponsibleBodyDto: ChangeResponsibleBodyDto,
+  options?: RequestInit
+): Promise<subscriptionResponsibleItAdminChangeResponseSuccess> => {
+  const res = await fetch(getSubscriptionResponsibleItAdminChangeUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(changeResponsibleBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & {
+      info?: subscriptionResponsibleItAdminChangeResponseError['data']
+      status?: number
+    } = new globalThis.Error()
+    const data: subscriptionResponsibleItAdminChangeResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: subscriptionResponsibleItAdminChangeResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as subscriptionResponsibleItAdminChangeResponseSuccess
+}
+
+export const getSubscriptionResponsibleItAdminChangeMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>,
+    TError,
+    { id: string; data: ChangeResponsibleBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>,
+  TError,
+  { id: string; data: ChangeResponsibleBodyDto },
+  TContext
+> => {
+  const mutationKey = ['subscriptionResponsibleItAdminChange']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>,
+    { id: string; data: ChangeResponsibleBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return subscriptionResponsibleItAdminChange(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SubscriptionResponsibleItAdminChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>
+>
+export type SubscriptionResponsibleItAdminChangeMutationBody = ChangeResponsibleBodyDto
+export type SubscriptionResponsibleItAdminChangeMutationError = globalThis.Error & {
+  info?: ErrorEnvelopeDto
+  status?: number
+}
+
+/**
+ * @summary Name the IT Admin who answers for a subscription
+ */
+export const useSubscriptionResponsibleItAdminChange = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>,
+      TError,
+      { id: string; data: ChangeResponsibleBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof subscriptionResponsibleItAdminChange>>,
+  TError,
+  { id: string; data: ChangeResponsibleBodyDto },
+  TContext
+> => {
+  return useMutation(getSubscriptionResponsibleItAdminChangeMutationOptions(options), queryClient)
 }
 export type subscriptionSeatUsageResponse200 = {
   data: SubscriptionSeatUsage200

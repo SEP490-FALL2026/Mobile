@@ -7,6 +7,7 @@
  */
 import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentCommitment } from './subscriptionRenewalAdjustmentResponseDtoDataAdjustmentCommitment'
 import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentDeadlineKind } from './subscriptionRenewalAdjustmentResponseDtoDataAdjustmentDeadlineKind'
+import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem } from './subscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem'
 import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentSeatsNeeded } from './subscriptionRenewalAdjustmentResponseDtoDataAdjustmentSeatsNeeded'
 import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentSuggestedChoice } from './subscriptionRenewalAdjustmentResponseDtoDataAdjustmentSuggestedChoice'
 
@@ -55,4 +56,17 @@ export type SubscriptionRenewalAdjustmentResponseDtoDataAdjustment = {
   callerIsResponsible: boolean
   /** @nullable */
   recordedRenewalId: string | null
+  /** @maxItems 20 */
+  lines: SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem[]
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  minimumSeatsTotal: number | null
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  shortfall: number
 }

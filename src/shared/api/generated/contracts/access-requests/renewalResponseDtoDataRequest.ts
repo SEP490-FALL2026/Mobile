@@ -25,6 +25,7 @@ import type { RenewalResponseDtoDataRequestServiceAccount } from './renewalRespo
 import type { RenewalResponseDtoDataRequestSpend } from './renewalResponseDtoDataRequestSpend'
 import type { RenewalResponseDtoDataRequestState } from './renewalResponseDtoDataRequestState'
 import type { RenewalResponseDtoDataRequestType } from './renewalResponseDtoDataRequestType'
+import type { RenewalResponseDtoDataRequestVendorChargeUntilRenewal } from './renewalResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { RenewalResponseDtoDataRequestWithdrawal } from './renewalResponseDtoDataRequestWithdrawal'
 
 export type RenewalResponseDtoDataRequest = {
@@ -75,6 +76,7 @@ export type RenewalResponseDtoDataRequest = {
   pricing: RenewalResponseDtoDataRequestPricing
   /** @nullable */
   cost: RenewalResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: RenewalResponseDtoDataRequestVendorChargeUntilRenewal
   policy: RenewalResponseDtoDataRequestPolicy
   submittedAt: string
   needStep: RenewalResponseDtoDataRequestNeedStep

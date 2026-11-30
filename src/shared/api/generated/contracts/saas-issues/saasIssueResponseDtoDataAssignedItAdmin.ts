@@ -6,8 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * The IT Admin assigned to handle the report, or null while awaiting an IT Admin.
+ * @nullable
+ */
 export type SaasIssueResponseDtoDataAssignedItAdmin = {
   employeeId: string
   employeeCode: string
   fullName: string
-}
+} | null

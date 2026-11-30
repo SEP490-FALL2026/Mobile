@@ -11,5 +11,6 @@ export type PurchaseInvoiceListResponseDtoDataItemsItemFlagsItem =
 
 export const PurchaseInvoiceListResponseDtoDataItemsItemFlagsItem = {
   OVER_APPROVED: 'OVER_APPROVED',
-  OUTSIDE_TERM: 'OUTSIDE_TERM'
+  OUTSIDE_TERM: 'OUTSIDE_TERM',
+  NO_EXPECTED_AMOUNT: 'NO_EXPECTED_AMOUNT'
 } as const

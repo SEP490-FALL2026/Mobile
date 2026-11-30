@@ -7,7 +7,7 @@
  */
 
 /**
- * What the purchase was: a new purchase, a later period of one, or a renewal; empty for an invoice that is not of a purchase invoice.
+ * What the purchase was: a new purchase, a later period of one, a renewal, or seats added to a subscription; empty for an invoice that is not of a purchase invoice.
  * @nullable
  */
 export type InvoiceListResponseDtoDataItemsItemLabel =
@@ -16,5 +16,6 @@ export type InvoiceListResponseDtoDataItemsItemLabel =
 export const InvoiceListResponseDtoDataItemsItemLabel = {
   NEW_PURCHASE: 'NEW_PURCHASE',
   PERIOD: 'PERIOD',
-  RENEWAL: 'RENEWAL'
+  RENEWAL: 'RENEWAL',
+  SEAT_PURCHASE: 'SEAT_PURCHASE'
 } as const

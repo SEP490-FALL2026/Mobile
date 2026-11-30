@@ -699,6 +699,38 @@ test('moves to the next page of assigned work', async () => {
   await waitFor(() => expect(needDecisionList).toHaveBeenCalledWith({ page: 2, pageSize: 5 }, expect.anything()))
 })
 
+test.each(['Từ chối', 'Trả về'])('reopens the answered checklist after cancelling and choosing %s', async (outcome) => {
+  const response = await jest.mocked(policyStepGet)('POL-MF1', '1.2')
+  if (!response.data.data) throw new Error('Expected checklist')
+  jest.mocked(policyStepGet).mockResolvedValue({
+    ...response,
+    data: {
+      ...response.data,
+      data: {
+        ...response.data.data,
+        step: { ...response.data.data.step, checklist: [{ code: 'Q2', text: 'Có cần không?', check: 'PERSON' }] }
+      }
+    }
+  })
+  const screen = await renderDecision(id)
+  await screen.findByRole('button', { name: 'Duyệt nhu cầu' })
+  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
+  await fireEvent.press(screen.getByText('Chọn Có cho tất cả'))
+  await fireEvent.press(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Hủy' }))
+  await fireEvent.press(screen.getByRole('button', { name: outcome }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Mở rộng checklist chính sách' }))
+  expect(screen.getByText('Có cần không?')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }).props.accessibilityState.expanded).toBe(
+    true
+  )
+  expect(screen.getByRole('radio', { name: 'Có' })).toBeChecked()
+  await fireEvent.press(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Mở rộng checklist chính sách' }))
+  expect(screen.getByText('Có cần không?')).toBeVisible()
+  expect(accessRequestNeedDecide).not.toHaveBeenCalled()
+})
+
 test('requires a checklist answer and blocks approval for a No', async () => {
   const response = await jest.mocked(policyStepGet)('POL-MF1', '1.2')
   if (!response.data.data) throw new Error('Expected checklist')

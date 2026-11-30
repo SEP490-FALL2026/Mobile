@@ -11,5 +11,6 @@ export type PurchaseInvoiceListResponseDtoDataItemsItemLinkKind =
 
 export const PurchaseInvoiceListResponseDtoDataItemsItemLinkKind = {
   REQUEST: 'REQUEST',
-  SUBSCRIPTION: 'SUBSCRIPTION'
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  LICENSE_LOT: 'LICENSE_LOT'
 } as const

@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type { DeclarePlanBodyDtoControlLevel } from './declarePlanBodyDtoControlLevel'
+import type { DeclarePlanBodyDtoKeyBinding } from './declarePlanBodyDtoKeyBinding'
 import type { DeclarePlanBodyDtoPricingModel } from './declarePlanBodyDtoPricingModel'
 import type { DeclarePlanBodyDtoProvisioningType } from './declarePlanBodyDtoProvisioningType'
+import type { DeclarePlanBodyDtoReferenceCommitmentMonths } from './declarePlanBodyDtoReferenceCommitmentMonths'
 import type { DeclarePlanBodyDtoReferencePrice } from './declarePlanBodyDtoReferencePrice'
 import type { DeclarePlanBodyDtoSharingPolicy } from './declarePlanBodyDtoSharingPolicy'
 
@@ -16,6 +18,8 @@ export interface DeclarePlanBodyDto {
   /** @maxLength 1000 */
   name: string
   provisioningType: DeclarePlanBodyDtoProvisioningType
+  /** How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none. */
+  keyBinding?: DeclarePlanBodyDtoKeyBinding
   pricingModel?: DeclarePlanBodyDtoPricingModel
   controlLevel?: DeclarePlanBodyDtoControlLevel
   /**
@@ -26,6 +30,8 @@ export interface DeclarePlanBodyDto {
   dataLossOnRemoval?: boolean
   sharingPolicy?: DeclarePlanBodyDtoSharingPolicy
   hasAdminConsole?: boolean
-  /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, one purchase. Used by a request when no subscription of the plan has a price. K5 has none. */
+  /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, price of one license. Used by a request when no subscription of the plan has a price. K5 has none. */
   referencePrice?: DeclarePlanBodyDtoReferencePrice
+  /** Default commitment term in months (1 or 12) for K1/K2 plans when creating a term subscription without specifying commitmentTermMonths. */
+  referenceCommitmentMonths?: (typeof DeclarePlanBodyDtoReferenceCommitmentMonths)[keyof typeof DeclarePlanBodyDtoReferenceCommitmentMonths]
 }

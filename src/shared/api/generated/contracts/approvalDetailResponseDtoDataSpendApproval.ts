@@ -16,6 +16,7 @@ import type { ApprovalDetailResponseDtoDataSpendApprovalRequest } from './approv
 import type { ApprovalDetailResponseDtoDataSpendApprovalRouting } from './approvalDetailResponseDtoDataSpendApprovalRouting'
 import type { ApprovalDetailResponseDtoDataSpendApprovalStep } from './approvalDetailResponseDtoDataSpendApprovalStep'
 import type { ApprovalDetailResponseDtoDataSpendApprovalTermCost } from './approvalDetailResponseDtoDataSpendApprovalTermCost'
+import type { ApprovalDetailResponseDtoDataSpendApprovalVendorChargeUntilRenewal } from './approvalDetailResponseDtoDataSpendApprovalVendorChargeUntilRenewal'
 
 export type ApprovalDetailResponseDtoDataSpendApproval = {
   routing: ApprovalDetailResponseDtoDataSpendApprovalRouting
@@ -38,4 +39,5 @@ export type ApprovalDetailResponseDtoDataSpendApproval = {
   nextYearBudget: ApprovalDetailResponseDtoDataSpendApprovalNextYearBudget
   /** @nullable */
   annualVendorAmount: ApprovalDetailResponseDtoDataSpendApprovalAnnualVendorAmount
+  vendorChargeUntilRenewal?: ApprovalDetailResponseDtoDataSpendApprovalVendorChargeUntilRenewal
 }

@@ -11,6 +11,7 @@ import type {
   LicenseKeyImport201,
   LicenseKeyList200,
   LicenseKeyReveal200,
+  LicenseKeyUpdate200,
   LicenseKeyWithdraw200
 } from '../../contracts'
 
@@ -37,6 +38,11 @@ export const getLicenseKeyRevealResponseMock = (): LicenseKeyReveal200 => ({
 })
 
 export const getLicenseKeyWithdrawResponseMock = (): LicenseKeyWithdraw200 => ({
+  ...{ ...getKeyResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getLicenseKeyUpdateResponseMock = (): LicenseKeyUpdate200 => ({
   ...{ ...getKeyResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })

@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type { CreatedApplicationResponseDtoDataPlanControlLevel } from './createdApplicationResponseDtoDataPlanControlLevel'
+import type { CreatedApplicationResponseDtoDataPlanKeyBinding } from './createdApplicationResponseDtoDataPlanKeyBinding'
 import type { CreatedApplicationResponseDtoDataPlanPricingModel } from './createdApplicationResponseDtoDataPlanPricingModel'
 import type { CreatedApplicationResponseDtoDataPlanProvisioningType } from './createdApplicationResponseDtoDataPlanProvisioningType'
+import type { CreatedApplicationResponseDtoDataPlanReferenceCommitmentMonths } from './createdApplicationResponseDtoDataPlanReferenceCommitmentMonths'
 import type { CreatedApplicationResponseDtoDataPlanReferencePrice } from './createdApplicationResponseDtoDataPlanReferencePrice'
 import type { CreatedApplicationResponseDtoDataPlanSeatTracking } from './createdApplicationResponseDtoDataPlanSeatTracking'
 import type { CreatedApplicationResponseDtoDataPlanSharingPolicy } from './createdApplicationResponseDtoDataPlanSharingPolicy'
@@ -23,6 +25,11 @@ export type CreatedApplicationResponseDtoDataPlan = {
   applicationLogoUrl: string | null
   name: string
   provisioningType: CreatedApplicationResponseDtoDataPlanProvisioningType
+  /**
+   * How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none.
+   * @nullable
+   */
+  keyBinding: CreatedApplicationResponseDtoDataPlanKeyBinding
   /** @nullable */
   pricingModel: CreatedApplicationResponseDtoDataPlanPricingModel
   /** @nullable */
@@ -36,6 +43,9 @@ export type CreatedApplicationResponseDtoDataPlan = {
    * @nullable
    */
   referencePrice: CreatedApplicationResponseDtoDataPlanReferencePrice
+  referenceCommitmentMonths:
+    | (typeof CreatedApplicationResponseDtoDataPlanReferenceCommitmentMonths)[keyof typeof CreatedApplicationResponseDtoDataPlanReferenceCommitmentMonths]
+    | null
   seatTracking: CreatedApplicationResponseDtoDataPlanSeatTracking
   createdAt: string
   updatedAt: string

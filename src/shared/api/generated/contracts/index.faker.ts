@@ -38,6 +38,8 @@ import type {
   AcknowledgementResponseDtoResponse,
   AddNonWorkingDateBodyDto,
   AddNonWorkingDateRequest,
+  AddSubscriptionLineBodyDto,
+  AddSubscriptionLineRequest,
   AdjustmentListResponseDto,
   AdjustmentListResponseDtoResponse,
   AdjustmentResponseDto,
@@ -60,6 +62,15 @@ import type {
   ApplicationPageResponseDtoResponse,
   ApplicationResponseDto,
   ApplicationResponseDtoResponse,
+  AppointDepartmentItSubstituteBodyDto,
+  AppointDepartmentItSubstituteRequest,
+  AppointDepartmentItSubstituteResponseDto,
+  AppointDepartmentItSubstituteResponseDtoResponse,
+  AppointUnplacedWorkDesignationBodyDto,
+  AppointUnplacedWorkDesignationBodyDtoWorksItem,
+  AppointUnplacedWorkDesignationRequest,
+  AppointUnplacedWorkDesignationResponseDto,
+  AppointUnplacedWorkDesignationResponseDtoResponse,
   ApprovalDetailResponseDto,
   ApprovalDetailResponseDtoResponse,
   ApprovalListResponseDto,
@@ -135,12 +146,18 @@ import type {
   CatalogLinkResponseDtoResponse,
   ChangeLastDayBodyDto,
   ChangeLastDayRequest,
+  ChangeLicenseLotResponsibleBodyDto,
+  ChangeLicenseLotResponsibleRequest,
   ChangePasswordBodyDto,
   ChangePasswordRequest,
+  ChangeResponsibleBodyDto,
+  ChangeResponsibleRequest,
   ChangeReturnDateBodyDto,
   ChangeReturnDateRequest,
   ChangeRoleBodyDto,
   ChangeRoleRequest,
+  ChangeWorkspaceResponsibleBodyDto,
+  ChangeWorkspaceResponsibleRequest,
   ClearSuccessorBodyDto,
   ClearSuccessorRequest,
   CloseFailedBodyDto,
@@ -151,6 +168,8 @@ import type {
   CommitmentResponseDtoResponse,
   CompleteBodyDto,
   CompleteRequest,
+  ConditionChangeBodyDto,
+  ConditionChangeRequest,
   ConfirmImportBodyDto,
   ConfirmImportRequest,
   ConfirmReturnBodyDto,
@@ -211,12 +230,16 @@ import type {
   CreateFunctionalGroupRequest,
   CreateGroupBodyDto,
   CreateGroupRequest,
+  CreateLicenseLotBodyDto,
+  CreateLicenseLotRequest,
   CreateQueueSummaryBodyDto,
   CreateQueueSummaryRequest,
   CreateReviewPeriodBodyDto,
   CreateReviewPeriodRequest,
   CreateServiceLineBodyDto,
   CreateServiceLineRequest,
+  CreateWorkspaceBodyDto,
+  CreateWorkspaceRequest,
   CreatedApplicationResponseDto,
   CreatedApplicationResponseDtoResponse,
   CredentialPageResponseDto,
@@ -235,6 +258,8 @@ import type {
   CycleResponseDtoResponse,
   DeactivateDepartmentBodyDto,
   DeactivateDepartmentRequest,
+  DeactivateDeviceActivationBodyDto,
+  DeactivateDeviceActivationRequest,
   DecideAdjustmentBodyDto,
   DecideAdjustmentRequest,
   DecisionBodyDto,
@@ -246,6 +271,7 @@ import type {
   DeclarePlanBodyDto,
   DeclarePlanRequest,
   DeclareSubscriptionBodyDto,
+  DeclareSubscriptionBodyDtoLinesItem,
   DeclareSubscriptionRequest,
   DeclareTaxProfileBodyDto,
   DeclareTaxProfileBodyDtoLinesItem,
@@ -254,6 +280,10 @@ import type {
   DeclaredTaxProfileResponseDtoResponse,
   DepartmentAccessRequestPageResponseDto,
   DepartmentAccessRequestPageResponseDtoResponse,
+  DepartmentItSubstitutePageResponseDto,
+  DepartmentItSubstitutePageResponseDtoResponse,
+  DepartmentItSubstituteResponseDto,
+  DepartmentItSubstituteResponseDtoResponse,
   DepartmentMemberOpenRequestPageResponseDto,
   DepartmentMemberOpenRequestPageResponseDtoResponse,
   DepartmentMemberResponseDto,
@@ -287,6 +317,8 @@ import type {
   DepartmentTechnicalMembersResponseDtoResponse,
   DepartmentToolsResponseDto,
   DepartmentToolsResponseDtoResponse,
+  DepartmentUpdateResponseDto,
+  DepartmentUpdateResponseDtoResponse,
   DepartmentWarningsResponseDto,
   DepartmentWarningsResponseDtoResponse,
   DepartureNoticeResponseDto,
@@ -295,18 +327,45 @@ import type {
   DeparturePreviewResponseDtoResponse,
   DesignateSuccessorBodyDto,
   DesignateSuccessorRequest,
+  DeviceActivationPageResponseDto,
+  DeviceActivationPageResponseDtoResponse,
+  DeviceActivationResponseDto,
+  DeviceActivationResponseDtoResponse,
+  DeviceAttributesBodyDto,
+  DeviceAttributesRequest,
   DeviceCreateBodyDto,
   DeviceCreateRequest,
   DeviceDetailResponseDto,
   DeviceDetailResponseDtoResponse,
+  DeviceHolderSoftwarePageResponseDto,
+  DeviceHolderSoftwarePageResponseDtoResponse,
+  DeviceInitialRecordBodyDto,
+  DeviceInitialRecordBodyDtoKeyActivationsItem,
+  DeviceInitialRecordRequest,
   DevicePageResponseDto,
   DevicePageResponseDtoResponse,
   DeviceRegistrationPageResponseDto,
   DeviceRegistrationPageResponseDtoResponse,
+  DeviceReplacementBodyDto,
+  DeviceReplacementBodyDtoActivationsItem,
+  DeviceReplacementRequest,
+  DeviceReplacementResponseDto,
+  DeviceReplacementResponseDtoResponse,
+  DeviceReturnBodyDto,
+  DeviceReturnRequest,
+  DeviceReturnTaskCompleteBodyDto,
+  DeviceReturnTaskCompleteBodyDtoActivationDecisionsItem,
+  DeviceReturnTaskCompleteRequest,
+  DeviceReturnTaskPageResponseDto,
+  DeviceReturnTaskPageResponseDtoResponse,
+  DeviceReturnTaskResponseDto,
+  DeviceReturnTaskResponseDtoResponse,
   DeviceSessionResponseDto,
   DeviceSessionResponseDtoResponse,
   DeviceUsagePageResponseDto,
   DeviceUsagePageResponseDtoResponse,
+  DeviceVoidBodyDto,
+  DeviceVoidRequest,
   DismissBodyDto,
   DismissRequest,
   DocumentLinkResponseDto,
@@ -397,6 +456,8 @@ import type {
   HolderChangeBodyDto,
   HolderChangeRequest,
   ImportBodyDto,
+  ImportIntoLotBodyDto,
+  ImportIntoLotRequest,
   ImportRequest,
   ImportResponseDto,
   ImportResponseDtoResponse,
@@ -434,6 +495,14 @@ import type {
   LeaveDetailResponseDtoResponse,
   LeavePageResponseDto,
   LeavePageResponseDtoResponse,
+  LicenseLotChangeResponseDto,
+  LicenseLotChangeResponseDtoResponse,
+  LicenseLotCreatedResponseDto,
+  LicenseLotCreatedResponseDtoResponse,
+  LicenseLotDetailResponseDto,
+  LicenseLotDetailResponseDtoResponse,
+  LicenseLotPageResponseDto,
+  LicenseLotPageResponseDtoResponse,
   LineClosureBodyDto,
   LineClosureRequest,
   LineNeedDecisionBodyDto,
@@ -468,6 +537,8 @@ import type {
   MappingResponseDtoResponse,
   MarkLeftBodyDto,
   MarkLeftRequest,
+  MeDeviceSoftwarePageResponseDto,
+  MeDeviceSoftwarePageResponseDtoResponse,
   MeResponseDto,
   MeResponseDtoResponse,
   MineResponseDto,
@@ -476,6 +547,8 @@ import type {
   MineVersionPageResponseDtoResponse,
   MonitoringNoticeResponseDto,
   MonitoringNoticeResponseDtoResponse,
+  MoveDeviceActivationBodyDto,
+  MoveDeviceActivationRequest,
   MyDepartmentSoftwareListResponseDto,
   MyDepartmentSoftwareListResponseDtoResponse,
   MyDevicePageResponseDto,
@@ -524,12 +597,16 @@ import type {
   OffboardingRightPageResponseDtoResponse,
   OnboardingChecklistResponseDto,
   OnboardingChecklistResponseDtoResponse,
+  OpenDeviceActivationBodyDto,
+  OpenDeviceActivationRequest,
   OpenGrantTaskPageResponseDto,
   OpenGrantTaskPageResponseDtoResponse,
   OpenRequestPageResponseDto,
   OpenRequestPageResponseDtoResponse,
   OpenRevocationsBodyDto,
   OpenRevocationsRequest,
+  OpenedDeviceActivationResponseDto,
+  OpenedDeviceActivationResponseDtoResponse,
   OptimizationSummaryResponseDto,
   OptimizationSummaryResponseDtoResponse,
   OutOfProcessClosureBodyDto,
@@ -699,6 +776,7 @@ import type {
   RetiredResponseDto,
   RetiredResponseDtoResponse,
   RetirementBodyDto,
+  RetirementBodyDtoActivationDecisionsItem,
   RetirementRequest,
   RetirementResponseDto,
   RetirementResponseDtoResponse,
@@ -752,6 +830,12 @@ import type {
   SeatBaselineClosedResponseDtoResponse,
   SeatBaselineResponseDto,
   SeatBaselineResponseDtoResponse,
+  SeatChangePageResponseDto,
+  SeatChangePageResponseDtoResponse,
+  SeatCorrectionBodyDto,
+  SeatCorrectionRequest,
+  SeatCorrectionResponseDto,
+  SeatCorrectionResponseDtoResponse,
   SeatImportConfirmationResponseDto,
   SeatImportConfirmationResponseDtoResponse,
   SeatImportResponseDto,
@@ -760,6 +844,13 @@ import type {
   SeatImportRowsResponseDtoResponse,
   SeatMonthChargesResponseDto,
   SeatMonthChargesResponseDtoResponse,
+  SeatPurchaseBodyDto,
+  SeatPurchaseBodyDtoItemsItem,
+  SeatPurchaseRequest,
+  SeatPurchaseResponseDto,
+  SeatPurchaseResponseDtoResponse,
+  SeatReductionBodyDto,
+  SeatReductionRequest,
   SeatStatePageResponseDto,
   SeatStatePageResponseDtoResponse,
   SeatUsageResponseDto,
@@ -770,6 +861,9 @@ import type {
   SessionTokenResponseDtoResponse,
   SetParameterBodyDto,
   SetParameterRequest,
+  SetWorkspaceAdminsBodyDto,
+  SetWorkspaceAdminsBodyDtoAdminsItem,
+  SetWorkspaceAdminsRequest,
   SignReviewPeriodBodyDto,
   SignReviewPeriodRequest,
   SignatureRecordBodyDto,
@@ -805,15 +899,20 @@ import type {
   SubmitSaasIssueRequest,
   SubscriptionDeadlineEventPageResponseDto,
   SubscriptionDeadlineEventPageResponseDtoResponse,
+  SubscriptionLineResponseDto,
+  SubscriptionLineResponseDtoResponse,
   SubscriptionPageResponseDto,
   SubscriptionPageResponseDtoResponse,
   SubscriptionRenewalAdjustmentResponseDto,
   SubscriptionRenewalAdjustmentResponseDtoResponse,
+  SubscriptionRenewalMissedAdjustmentKpiResponseDto,
+  SubscriptionRenewalMissedAdjustmentKpiResponseDtoResponse,
   SubscriptionRenewalOutcomeBodyDto,
   SubscriptionRenewalOutcomeRequest,
   SubscriptionRenewalPageResponseDto,
   SubscriptionRenewalPageResponseDtoResponse,
   SubscriptionRenewalProposeBodyDto,
+  SubscriptionRenewalProposeBodyDtoLinesItem,
   SubscriptionRenewalProposeRequest,
   SubscriptionRenewalResponseDto,
   SubscriptionRenewalResponseDtoResponse,
@@ -821,6 +920,8 @@ import type {
   SubscriptionRenewalSeatRankingResponseDtoResponse,
   SubscriptionResponseDto,
   SubscriptionResponseDtoResponse,
+  SubscriptionResponsibleChangeResponseDto,
+  SubscriptionResponsibleChangeResponseDtoResponse,
   SuperAdminDashboardResponseDto,
   SuperAdminDashboardResponseDtoResponse,
   SuperAdminWatchResponseDto,
@@ -866,10 +967,16 @@ import type {
   TransferPreviewResponseDtoResponse,
   TransferRecordedResponseDto,
   TransferRecordedResponseDtoResponse,
+  TransferRevocationReopenedResponseDto,
+  TransferRevocationReopenedResponseDtoResponse,
   UnmatchedPageResponseDto,
   UnmatchedPageResponseDtoResponse,
   UnmatchedResponseDto,
   UnmatchedResponseDtoResponse,
+  UnplacedWorkDesignationPageResponseDto,
+  UnplacedWorkDesignationPageResponseDtoResponse,
+  UnplacedWorkDesignationResponseDto,
+  UnplacedWorkDesignationResponseDtoResponse,
   UpdateApplicationBodyDto,
   UpdateApplicationRequest,
   UpdateContractBodyDto,
@@ -884,12 +991,20 @@ import type {
   UpdateFunctionalGroupRequest,
   UpdateGroupBodyDto,
   UpdateGroupRequest,
+  UpdateKeyBodyDto,
+  UpdateKeyRequest,
+  UpdateLicenseLotBodyDto,
+  UpdateLicenseLotRequest,
   UpdatePlanBodyDto,
   UpdatePlanRequest,
   UpdateServiceLineBodyDto,
   UpdateServiceLineRequest,
   UpdateSubscriptionBodyDto,
+  UpdateSubscriptionLineBodyDto,
+  UpdateSubscriptionLineRequest,
   UpdateSubscriptionRequest,
+  UpdateWorkspaceBodyDto,
+  UpdateWorkspaceRequest,
   UsageImportConfirmationResponseDto,
   UsageImportConfirmationResponseDtoResponse,
   UsageImportListResponseDto,
@@ -954,6 +1069,12 @@ import type {
   WorkPhoneRequest,
   WorkPhoneResultResponseDto,
   WorkPhoneResultResponseDtoResponse,
+  WorkspaceChangeResponseDto,
+  WorkspaceChangeResponseDtoResponse,
+  WorkspaceDetailResponseDto,
+  WorkspaceDetailResponseDtoResponse,
+  WorkspacePageResponseDto,
+  WorkspacePageResponseDtoResponse,
   WorkspaceProfileBodyDto,
   WorkspaceProfileBodyDtoMembersItem,
   WorkspaceProfileRequest,
@@ -962,6 +1083,21 @@ import type {
   YearListResponseDto,
   YearListResponseDtoResponse
 } from '.'
+
+export const getAppointUnplacedWorkDesignationBodyDtoResponseWorksItemMock = (
+  overrideResponse: Partial<AppointUnplacedWorkDesignationBodyDtoWorksItem> = {}
+): AppointUnplacedWorkDesignationBodyDtoWorksItem => ({
+  ...{
+    workKind: faker.helpers.arrayElement([
+      'PROVISIONING_TASK',
+      'OFFBOARDING_CASE',
+      'DEVICE_RETURN_TASK',
+      'DEVICE'
+    ] as const),
+    workId: faker.string.uuid()
+  },
+  ...overrideResponse
+})
 
 export const getWorkspaceProfileBodyDtoResponseMembersItemMock = (
   overrideResponse: Partial<WorkspaceProfileBodyDtoMembersItem> = {}
@@ -981,6 +1117,28 @@ export const getDeclareTaxProfileBodyDtoResponseLinesItemMock = (
   ...overrideResponse
 })
 
+export const getDeclareSubscriptionBodyDtoResponseLinesItemMock = (
+  overrideResponse: Partial<DeclareSubscriptionBodyDtoLinesItem> = {}
+): DeclareSubscriptionBodyDtoLinesItem => ({
+  ...{
+    planId: faker.string.uuid(),
+    monthlyUnitPrice: {
+      amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+    },
+    quantity: faker.number.int({ min: 0, max: 1000000 }),
+    minimumSeats: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000 }), undefined])
+  },
+  ...overrideResponse
+})
+
+export const getSetWorkspaceAdminsBodyDtoResponseAdminsItemMock = (
+  overrideResponse: Partial<SetWorkspaceAdminsBodyDtoAdminsItem> = {}
+): SetWorkspaceAdminsBodyDtoAdminsItem => ({
+  ...{ employeeId: faker.string.uuid(), role: faker.helpers.arrayElement(['OWNER', 'ADMIN'] as const) },
+  ...overrideResponse
+})
+
 export const getDepartmentSoftwareChangesBodyDtoResponseAddItemMock = (
   overrideResponse: Partial<DepartmentSoftwareChangesBodyDtoAddItem> = {}
 ): DepartmentSoftwareChangesBodyDtoAddItem => ({
@@ -991,6 +1149,24 @@ export const getDepartmentSoftwareChangesBodyDtoResponseAddItemMock = (
       faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 500 } }), null]),
       undefined
     ])
+  },
+  ...overrideResponse
+})
+
+export const getSubscriptionRenewalProposeBodyDtoResponseLinesItemMock = (
+  overrideResponse: Partial<SubscriptionRenewalProposeBodyDtoLinesItem> = {}
+): SubscriptionRenewalProposeBodyDtoLinesItem => ({
+  ...{ subscriptionLineId: faker.string.uuid(), quantity: faker.number.int({ min: 0, max: 1000000000 }) },
+  ...overrideResponse
+})
+
+export const getSeatPurchaseBodyDtoResponseItemsItemMock = (
+  overrideResponse: Partial<SeatPurchaseBodyDtoItemsItem> = {}
+): SeatPurchaseBodyDtoItemsItem => ({
+  ...{
+    requestId: faker.string.uuid(),
+    beneficiaryEmployeeId: faker.string.uuid(),
+    taskId: faker.helpers.arrayElement([faker.string.uuid(), undefined])
   },
   ...overrideResponse
 })
@@ -1024,6 +1200,37 @@ export const getLineSpendDecisionBodyDtoResponseLinesItemMock = (
     employeeId: faker.string.uuid(),
     decision: faker.helpers.arrayElement(['APPROVE', 'REJECT', 'RETURN'] as const),
     reason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined])
+  },
+  ...overrideResponse
+})
+
+export const getDeviceInitialRecordBodyDtoResponseKeyActivationsItemMock = (
+  overrideResponse: Partial<DeviceInitialRecordBodyDtoKeyActivationsItem> = {}
+): DeviceInitialRecordBodyDtoKeyActivationsItem => ({ ...{ licenseKeyId: faker.string.uuid() }, ...overrideResponse })
+
+export const getDeviceReplacementBodyDtoResponseActivationsItemMock = (
+  overrideResponse: Partial<DeviceReplacementBodyDtoActivationsItem> = {}
+): DeviceReplacementBodyDtoActivationsItem => ({
+  ...{ activationId: faker.string.uuid(), action: faker.helpers.arrayElement(['MOVE', 'STAY'] as const) },
+  ...overrideResponse
+})
+
+export const getRetirementBodyDtoResponseActivationDecisionsItemMock = (
+  overrideResponse: Partial<RetirementBodyDtoActivationDecisionsItem> = {}
+): RetirementBodyDtoActivationDecisionsItem => ({
+  ...{
+    activationId: faker.string.uuid(),
+    licenseRelease: faker.helpers.arrayElement(['RETURN_TO_LOT', 'LOST_WITH_DEVICE'] as const)
+  },
+  ...overrideResponse
+})
+
+export const getDeviceReturnTaskCompleteBodyDtoResponseActivationDecisionsItemMock = (
+  overrideResponse: Partial<DeviceReturnTaskCompleteBodyDtoActivationDecisionsItem> = {}
+): DeviceReturnTaskCompleteBodyDtoActivationDecisionsItem => ({
+  ...{
+    activationId: faker.string.uuid(),
+    licenseRelease: faker.helpers.arrayElement(['RETURN_TO_LOT', 'LOST_WITH_DEVICE'] as const)
   },
   ...overrideResponse
 })
@@ -1591,6 +1798,18 @@ export const getDepartmentPageResponseDtoMock = (
             ]),
             null
           ]),
+          itSubstitute: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+                appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+              },
+              null
+            ]),
+            null
+          ]),
+          itCoverage: faker.helpers.arrayElement(['IN_CHARGE', 'SUBSTITUTE', 'NONE'] as const),
           head: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               {
@@ -1604,6 +1823,7 @@ export const getDepartmentPageResponseDtoMock = (
             null
           ]),
           avatarUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          starting: faker.datatype.boolean(),
           memberCount: faker.number.int({ min: 0, max: 9007199254740991 }),
           warnings: faker.helpers.arrayElements(['MISSING_HEAD', 'MISSING_IT_ADMIN', 'MISSING_COST_CENTER'] as const),
           effectiveFrom: faker.date.past().toISOString().slice(0, 10),
@@ -1675,6 +1895,18 @@ export const getDepartmentResponseDtoMock = (
           ]),
           null
         ]),
+        itSubstitute: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              id: faker.string.uuid(),
+              employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+            },
+            null
+          ]),
+          null
+        ]),
+        itCoverage: faker.helpers.arrayElement(['IN_CHARGE', 'SUBSTITUTE', 'NONE'] as const),
         head: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
@@ -1688,6 +1920,7 @@ export const getDepartmentResponseDtoMock = (
           null
         ]),
         avatarUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        starting: faker.datatype.boolean(),
         memberCount: faker.number.int({ min: 0, max: 9007199254740991 }),
         warnings: faker.helpers.arrayElements(['MISSING_HEAD', 'MISSING_IT_ADMIN', 'MISSING_COST_CENTER'] as const),
         effectiveFrom: faker.date.past().toISOString().slice(0, 10),
@@ -1731,6 +1964,115 @@ export const getUpdateDepartmentBodyDtoMock = (
     undefined
   ]),
   itAdminEmployeeId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
+  ...overrideResponse
+})
+
+export const getDepartmentUpdateResponseDtoMock = (
+  overrideResponse: Partial<DepartmentUpdateResponseDto> = {}
+): DepartmentUpdateResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        function: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        status: faker.helpers.arrayElement(['ACTIVE', 'INACTIVE'] as const),
+        costCenter: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              id: faker.string.uuid(),
+              code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              status: faker.helpers.arrayElement(['ACTIVE', 'INACTIVE'] as const)
+            },
+            null
+          ]),
+          null
+        ]),
+        itAdmin: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              usable: faker.datatype.boolean()
+            },
+            null
+          ]),
+          null
+        ]),
+        itSubstitute: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              id: faker.string.uuid(),
+              employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+            },
+            null
+          ]),
+          null
+        ]),
+        itCoverage: faker.helpers.arrayElement(['IN_CHARGE', 'SUBSTITUTE', 'NONE'] as const),
+        head: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              since: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        avatarUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        starting: faker.datatype.boolean(),
+        memberCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        warnings: faker.helpers.arrayElements(['MISSING_HEAD', 'MISSING_IT_ADMIN', 'MISSING_COST_CENTER'] as const),
+        effectiveFrom: faker.date.past().toISOString().slice(0, 10),
+        createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+        successor: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              since: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        headHistory: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          employeeId: faker.string.uuid(),
+          employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          validFrom: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          validTo: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
+        })),
+        headHistoryHasMore: faker.datatype.boolean(),
+        itAdminLoad: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              inChargeCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+              substituteCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+              overLimit: faker.datatype.boolean()
+            },
+            null
+          ]),
+          null
+        ])
+      },
+      null
+    ]),
+    null
+  ]),
   ...overrideResponse
 })
 
@@ -1849,6 +2191,265 @@ export const getDesignateSuccessorBodyDtoMock = (
 export const getClearSuccessorBodyDtoMock = (
   overrideResponse: Partial<ClearSuccessorBodyDto> = {}
 ): ClearSuccessorBodyDto => ({ ...overrideResponse })
+
+export const getAppointDepartmentItSubstituteBodyDtoMock = (
+  overrideResponse: Partial<AppointDepartmentItSubstituteBodyDto> = {}
+): AppointDepartmentItSubstituteBodyDto => ({
+  substituteEmployeeId: faker.string.uuid(),
+  reason: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  ...overrideResponse
+})
+
+export const getAppointDepartmentItSubstituteResponseDtoMock = (
+  overrideResponse: Partial<AppointDepartmentItSubstituteResponseDto> = {}
+): AppointDepartmentItSubstituteResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        substitute: {
+          id: faker.string.uuid(),
+          department: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          substitute: {
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            usable: faker.datatype.boolean()
+          },
+          replaced: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          endCause: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['REMOVED', 'IN_CHARGE_NAMED', 'DEPARTMENT_RETIRED'] as const),
+            null
+          ])
+        },
+        itAdminLoad: {
+          employeeId: faker.string.uuid(),
+          inChargeCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+          substituteCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+          overLimit: faker.datatype.boolean()
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDepartmentItSubstituteResponseDtoMock = (
+  overrideResponse: Partial<DepartmentItSubstituteResponseDto> = {}
+): DepartmentItSubstituteResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        department: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        substitute: {
+          id: faker.string.uuid(),
+          fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          usable: faker.datatype.boolean()
+        },
+        replaced: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+        endCause: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['REMOVED', 'IN_CHARGE_NAMED', 'DEPARTMENT_RETIRED'] as const),
+          null
+        ])
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDepartmentItSubstitutePageResponseDtoMock = (
+  overrideResponse: Partial<DepartmentItSubstitutePageResponseDto> = {}
+): DepartmentItSubstitutePageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          department: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          substitute: {
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            usable: faker.datatype.boolean()
+          },
+          replaced: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          endCause: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['REMOVED', 'IN_CHARGE_NAMED', 'DEPARTMENT_RETIRED'] as const),
+            null
+          ])
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getAppointUnplacedWorkDesignationBodyDtoMock = (
+  overrideResponse: Partial<AppointUnplacedWorkDesignationBodyDto> = {}
+): AppointUnplacedWorkDesignationBodyDto => ({
+  employeeId: faker.string.uuid(),
+  designeeEmployeeId: faker.string.uuid(),
+  reason: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  works: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+    ...getAppointUnplacedWorkDesignationBodyDtoResponseWorksItemMock()
+  })),
+  ...overrideResponse
+})
+
+export const getAppointUnplacedWorkDesignationResponseDtoMock = (
+  overrideResponse: Partial<AppointUnplacedWorkDesignationResponseDto> = {}
+): AppointUnplacedWorkDesignationResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          workKind: faker.helpers.arrayElement([
+            'PROVISIONING_TASK',
+            'OFFBOARDING_CASE',
+            'DEVICE_RETURN_TASK',
+            'DEVICE'
+          ] as const),
+          workId: faker.string.uuid(),
+          employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          designee: {
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            usable: faker.datatype.boolean()
+          },
+          reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          endCause: faker.helpers.arrayElement([faker.helpers.arrayElement(['REMOVED', 'WORK_CLOSED'] as const), null])
+        }))
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getUnplacedWorkDesignationResponseDtoMock = (
+  overrideResponse: Partial<UnplacedWorkDesignationResponseDto> = {}
+): UnplacedWorkDesignationResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        workKind: faker.helpers.arrayElement([
+          'PROVISIONING_TASK',
+          'OFFBOARDING_CASE',
+          'DEVICE_RETURN_TASK',
+          'DEVICE'
+        ] as const),
+        workId: faker.string.uuid(),
+        employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        designee: {
+          id: faker.string.uuid(),
+          fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          usable: faker.datatype.boolean()
+        },
+        reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+        endCause: faker.helpers.arrayElement([faker.helpers.arrayElement(['REMOVED', 'WORK_CLOSED'] as const), null])
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getUnplacedWorkDesignationPageResponseDtoMock = (
+  overrideResponse: Partial<UnplacedWorkDesignationPageResponseDto> = {}
+): UnplacedWorkDesignationPageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          workKind: faker.helpers.arrayElement([
+            'PROVISIONING_TASK',
+            'OFFBOARDING_CASE',
+            'DEVICE_RETURN_TASK',
+            'DEVICE'
+          ] as const),
+          workId: faker.string.uuid(),
+          employee: { id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          designee: {
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            usable: faker.datatype.boolean()
+          },
+          reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          appointedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          endCause: faker.helpers.arrayElement([faker.helpers.arrayElement(['REMOVED', 'WORK_CLOSED'] as const), null])
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
 
 export const getRecordTransferBodyDtoMock = (
   overrideResponse: Partial<RecordTransferBodyDto> = {}
@@ -2365,6 +2966,24 @@ export const getCancelTransferBodyDtoMock = (
 ): CancelTransferBodyDto => ({
   reason: faker.string.alpha({ length: { min: 1, max: 1000 } }),
   groundsNote: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  ...overrideResponse
+})
+
+export const getTransferRevocationReopenedResponseDtoMock = (
+  overrideResponse: Partial<TransferRevocationReopenedResponseDto> = {}
+): TransferRevocationReopenedResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        created: faker.number.int({ min: 0, max: 9007199254740991 }),
+        reasonAdded: faker.number.int({ min: 0, max: 9007199254740991 })
+      },
+      null
+    ]),
+    null
+  ]),
   ...overrideResponse
 })
 
@@ -3325,6 +3944,8 @@ export const getItHandoverResultResponseDtoMock = (
         toItAdminEmployeeId: faker.string.uuid(),
         subscriptions: faker.number.int({ min: 0, max: 9007199254740991 }),
         applications: faker.number.int({ min: 0, max: 9007199254740991 }),
+        workspaces: faker.number.int({ min: 0, max: 9007199254740991 }),
+        licenseLots: faker.number.int({ min: 0, max: 9007199254740991 }),
         handedOverAt: faker.string.alpha({ length: { min: 10, max: 20 } })
       },
       null
@@ -3508,6 +4129,7 @@ export const getDepartureNoticeResponseDtoMock = (
   data: faker.helpers.arrayElement([
     faker.helpers.arrayElement([
       {
+        offboardingCaseId: faker.string.uuid(),
         lastWorkingDay: faker.string.alpha({ length: { min: 10, max: 20 } }),
         state: faker.helpers.arrayElement(['HANDING_OVER', 'LEFT'] as const),
         level: faker.helpers.arrayElement(['LEAVING', 'OVERDUE_HANDOVER'] as const),
@@ -3799,6 +4421,254 @@ export const getLinkNoticeBodyDtoMock = (overrideResponse: Partial<LinkNoticeBod
     method: faker.helpers.arrayElement(['ATTACHED_DOCUMENT', 'EMAIL_FROM_ISSUER', 'DIRECT_CONTACT'] as const),
     reference: faker.string.alpha({ length: { min: 10, max: 300 } })
   },
+  ...overrideResponse
+})
+
+export const getLicenseLotPageResponseDtoMock = (
+  overrideResponse: Partial<LicenseLotPageResponseDto> = {}
+): LicenseLotPageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          plan: {
+            id: faker.string.uuid(),
+            name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            keyBinding: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+              null
+            ])
+          },
+          purchasedOn: faker.date.past().toISOString().slice(0, 10),
+          licenseCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          assigned: faker.number.int({ min: 0, max: 9007199254740991 }),
+          free: faker.number.int({ min: 0, max: 9007199254740991 }),
+          keysInStore: faker.number.int({ min: 0, max: 9007199254740991 }),
+          grantable: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+          unitPrice: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          freeValue: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          purpose: faker.helpers.arrayElement(['OPENING', 'REQUEST', 'REPLACEMENT', 'STOCK'] as const),
+          contract: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          workspace: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getLicenseLotDetailResponseDtoMock = (
+  overrideResponse: Partial<LicenseLotDetailResponseDto> = {}
+): LicenseLotDetailResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        plan: {
+          id: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          keyBinding: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+            null
+          ])
+        },
+        purchasedOn: faker.date.past().toISOString().slice(0, 10),
+        licenseCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+        assigned: faker.number.int({ min: 0, max: 9007199254740991 }),
+        free: faker.number.int({ min: 0, max: 9007199254740991 }),
+        keysInStore: faker.number.int({ min: 0, max: 9007199254740991 }),
+        grantable: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+        unitPrice: {
+          amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+          currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+        },
+        freeValue: {
+          amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+          currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+        },
+        purpose: faker.helpers.arrayElement(['OPENING', 'REQUEST', 'REPLACEMENT', 'STOCK'] as const),
+        contract: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        workspace: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        invoiceActual: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+              currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+            },
+            null
+          ]),
+          null
+        ]),
+        originalUnitPrice: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+              currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+            },
+            null
+          ]),
+          null
+        ])
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getUpdateLicenseLotBodyDtoMock = (
+  overrideResponse: Partial<UpdateLicenseLotBodyDto> = {}
+): UpdateLicenseLotBodyDto => ({
+  contractId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
+  contractChangeReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 500 } }), undefined]),
+  note: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), null]),
+    undefined
+  ]),
+  unitPrice: faker.helpers.arrayElement([
+    { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
+    undefined
+  ]),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getChangeLicenseLotResponsibleBodyDtoMock = (
+  overrideResponse: Partial<ChangeLicenseLotResponsibleBodyDto> = {}
+): ChangeLicenseLotResponsibleBodyDto => ({
+  employeeId: faker.string.uuid(),
+  reason: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  ...overrideResponse
+})
+
+export const getLicenseLotChangeResponseDtoMock = (
+  overrideResponse: Partial<LicenseLotChangeResponseDto> = {}
+): LicenseLotChangeResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        lot: {
+          id: faker.string.uuid(),
+          plan: {
+            id: faker.string.uuid(),
+            name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            keyBinding: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+              null
+            ])
+          },
+          purchasedOn: faker.date.past().toISOString().slice(0, 10),
+          licenseCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          assigned: faker.number.int({ min: 0, max: 9007199254740991 }),
+          free: faker.number.int({ min: 0, max: 9007199254740991 }),
+          keysInStore: faker.number.int({ min: 0, max: 9007199254740991 }),
+          grantable: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+          unitPrice: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          freeValue: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          purpose: faker.helpers.arrayElement(['OPENING', 'REQUEST', 'REPLACEMENT', 'STOCK'] as const),
+          contract: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          workspace: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          invoiceActual: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+                currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+              },
+              null
+            ]),
+            null
+          ]),
+          originalUnitPrice: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+                currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+              },
+              null
+            ]),
+            null
+          ])
+        },
+        changed: faker.datatype.boolean()
+      },
+      null
+    ]),
+    null
+  ]),
   ...overrideResponse
 })
 
@@ -4319,6 +5189,10 @@ export const getCreateApplicationBodyDtoMock = (
   plan: {
     name: faker.string.alpha({ length: { min: 10, max: 1000 } }),
     provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+    keyBinding: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+      undefined
+    ]),
     controlLevel: faker.helpers.arrayElement([
       faker.helpers.arrayElement(['FULL', 'PARTIAL', 'UNCONTROLLABLE'] as const),
       undefined
@@ -4338,6 +5212,10 @@ export const getCreateApplicationBodyDtoMock = (
         amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
         currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
       },
+      undefined
+    ]),
+    referenceCommitmentMonths: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.helpers.arrayElement([1] as const), faker.helpers.arrayElement([12] as const)]),
       undefined
     ])
   },
@@ -4400,6 +5278,10 @@ export const getCreatedApplicationResponseDtoMock = (
           applicationLogoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
           name: faker.string.alpha({ length: { min: 10, max: 20 } }),
           provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+          keyBinding: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+            null
+          ]),
           pricingModel: faker.helpers.arrayElement([
             faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
             null
@@ -4423,6 +5305,10 @@ export const getCreatedApplicationResponseDtoMock = (
               null
             ]),
             null
+          ]),
+          referenceCommitmentMonths: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([1] as const),
+            faker.helpers.arrayElement([12] as const)
           ]),
           seatTracking: faker.helpers.arrayElement(['APPLICABLE', 'NOT_APPLICABLE'] as const),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -4522,6 +5408,10 @@ export const getPlanPageResponseDtoMock = (
           applicationLogoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
           name: faker.string.alpha({ length: { min: 10, max: 20 } }),
           provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+          keyBinding: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+            null
+          ]),
           pricingModel: faker.helpers.arrayElement([
             faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
             null
@@ -4546,6 +5436,10 @@ export const getPlanPageResponseDtoMock = (
             ]),
             null
           ]),
+          referenceCommitmentMonths: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([1] as const),
+            faker.helpers.arrayElement([12] as const)
+          ]),
           seatTracking: faker.helpers.arrayElement(['APPLICABLE', 'NOT_APPLICABLE'] as const),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
           updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
@@ -4568,6 +5462,10 @@ export const getDeclarePlanBodyDtoMock = (overrideResponse: Partial<DeclarePlanB
   applicationId: faker.string.uuid(),
   name: faker.string.alpha({ length: { min: 10, max: 1000 } }),
   provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+  keyBinding: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+    undefined
+  ]),
   pricingModel: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
     undefined
@@ -4590,6 +5488,10 @@ export const getDeclarePlanBodyDtoMock = (overrideResponse: Partial<DeclarePlanB
     { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
     undefined
   ]),
+  referenceCommitmentMonths: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.helpers.arrayElement([1] as const), faker.helpers.arrayElement([12] as const)]),
+    undefined
+  ]),
   ...overrideResponse
 })
 
@@ -4605,6 +5507,10 @@ export const getPlanResponseDtoMock = (overrideResponse: Partial<PlanResponseDto
         applicationLogoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
         provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+        keyBinding: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+          null
+        ]),
         pricingModel: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
           null
@@ -4628,6 +5534,10 @@ export const getPlanResponseDtoMock = (overrideResponse: Partial<PlanResponseDto
             null
           ]),
           null
+        ]),
+        referenceCommitmentMonths: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([1] as const),
+          faker.helpers.arrayElement([12] as const)
         ]),
         seatTracking: faker.helpers.arrayElement(['APPLICABLE', 'NOT_APPLICABLE'] as const),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -4655,6 +5565,10 @@ export const getPlanDetailResponseDtoMock = (
         applicationLogoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
         provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
+        keyBinding: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+          null
+        ]),
         pricingModel: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
           null
@@ -4678,6 +5592,10 @@ export const getPlanDetailResponseDtoMock = (
             null
           ]),
           null
+        ]),
+        referenceCommitmentMonths: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([1] as const),
+          faker.helpers.arrayElement([12] as const)
         ]),
         seatTracking: faker.helpers.arrayElement(['APPLICABLE', 'NOT_APPLICABLE'] as const),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -4750,6 +5668,10 @@ export const getUpdatePlanBodyDtoMock = (overrideResponse: Partial<UpdatePlanBod
     faker.helpers.arrayElement(['K1', 'K2', 'K3', 'K4', 'K5'] as const),
     undefined
   ]),
+  keyBinding: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+    undefined
+  ]),
   pricingModel: faker.helpers.arrayElement([
     faker.helpers.arrayElement([
       faker.helpers.arrayElement(['PER_SEAT', 'FLAT_RATE', 'CONCURRENT', 'CONSUMPTION', 'PER_HOST'] as const),
@@ -4780,6 +5702,10 @@ export const getUpdatePlanBodyDtoMock = (overrideResponse: Partial<UpdatePlanBod
       null
     ]),
     undefined
+  ]),
+  referenceCommitmentMonths: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.helpers.arrayElement([1] as const), faker.helpers.arrayElement([12] as const)]),
+    null
   ]),
   ...overrideResponse
 })
@@ -5275,6 +6201,16 @@ export const getSubscriptionPageResponseDtoMock = (
             ]),
             null
           ]),
+          monthlyUnitPrice: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              null
+            ]),
+            null
+          ]),
           originalPrice: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               {
@@ -5318,6 +6254,19 @@ export const getSubscriptionPageResponseDtoMock = (
             faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
             null
           ]),
+          workspace: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          seatCounting: faker.helpers.arrayElement(['FIXED', 'MEMBERS'] as const),
+          minimumSeatsTotal: faker.helpers.arrayElement([
+            faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+            null
+          ]),
+          invoicedLater: faker.datatype.boolean(),
           isPrimaryForPlan: faker.datatype.boolean(),
           expiry: faker.helpers.arrayElement([faker.helpers.arrayElement(['SOON', 'EXPIRED'] as const), null]),
           daysLeft: faker.helpers.arrayElement([
@@ -5399,7 +6348,9 @@ export const getSubscriptionPageResponseDtoMock = (
             null
           ]),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          lineCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+          seatsToday: faker.number.int({ min: 0, max: 9007199254740991 })
         })),
         pagination: {
           page: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -5431,10 +6382,20 @@ export const getSubscriptionPageResponseDtoMock = (
 export const getDeclareSubscriptionBodyDtoMock = (
   overrideResponse: Partial<DeclareSubscriptionBodyDto> = {}
 ): DeclareSubscriptionBodyDto => ({
-  planId: faker.string.uuid(),
+  planId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  lines: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      ...getDeclareSubscriptionBodyDtoResponseLinesItemMock()
+    })),
+    undefined
+  ]),
   kind: faker.helpers.arrayElement(['TERM', 'PERPETUAL'] as const),
   purchasedQuantity: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 1000000000 }), undefined]),
   unitPrice: faker.helpers.arrayElement([
+    { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
+    undefined
+  ]),
+  monthlyUnitPrice: faker.helpers.arrayElement([
     { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
     undefined
   ]),
@@ -5442,10 +6403,7 @@ export const getDeclareSubscriptionBodyDtoMock = (
     { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
     undefined
   ]),
-  billingCycle: faker.helpers.arrayElement([
-    faker.helpers.arrayElement(['MONTHLY', 'QUARTERLY', 'ANNUAL', 'OTHER'] as const),
-    undefined
-  ]),
+  billingCycle: faker.helpers.arrayElement([faker.helpers.arrayElement(['MONTHLY', 'ANNUAL'] as const), undefined]),
   commitmentTermMonths: faker.helpers.arrayElement([
     faker.helpers.arrayElement([faker.helpers.arrayElement([1] as const), faker.helpers.arrayElement([12] as const)]),
     undefined
@@ -5457,8 +6415,11 @@ export const getDeclareSubscriptionBodyDtoMock = (
   noticePeriodDays: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 3650 }), undefined]),
   autoRenew: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
   allowsMidTermReduction: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
   vendorMinimumSeats: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000000 }), undefined]),
+  workspaceId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  seatCounting: faker.helpers.arrayElement([faker.helpers.arrayElement(['FIXED', 'MEMBERS'] as const), undefined]),
+  minimumSeatsTotal: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000000 }), undefined]),
+  invoicedLater: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
   ...overrideResponse
 })
 
@@ -5486,6 +6447,16 @@ export const getSubscriptionResponseDtoMock = (
           null
         ]),
         unitPrice: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        monthlyUnitPrice: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
               amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -5538,6 +6509,19 @@ export const getSubscriptionResponseDtoMock = (
           faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
           null
         ]),
+        workspace: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        seatCounting: faker.helpers.arrayElement(['FIXED', 'MEMBERS'] as const),
+        minimumSeatsTotal: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        invoicedLater: faker.datatype.boolean(),
         isPrimaryForPlan: faker.datatype.boolean(),
         expiry: faker.helpers.arrayElement([faker.helpers.arrayElement(['SOON', 'EXPIRED'] as const), null]),
         daysLeft: faker.helpers.arrayElement([
@@ -5619,7 +6603,27 @@ export const getSubscriptionResponseDtoMock = (
           null
         ]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        lines: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          monthlyUnitPrice: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          minimumSeats: faker.helpers.arrayElement([
+            faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+            null
+          ]),
+          seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          assignedToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          freeToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          closedOn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          closedReason: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['RENEWED', 'ENDED', 'REMOVED'] as const),
+            null
+          ])
+        }))
       },
       null
     ]),
@@ -5636,6 +6640,10 @@ export const getUpdateSubscriptionBodyDtoMock = (
     { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
     undefined
   ]),
+  monthlyUnitPrice: faker.helpers.arrayElement([
+    { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
+    undefined
+  ]),
   originalPrice: faker.helpers.arrayElement([
     faker.helpers.arrayElement([
       {
@@ -5646,10 +6654,7 @@ export const getUpdateSubscriptionBodyDtoMock = (
     ]),
     undefined
   ]),
-  billingCycle: faker.helpers.arrayElement([
-    faker.helpers.arrayElement(['MONTHLY', 'QUARTERLY', 'ANNUAL', 'OTHER'] as const),
-    undefined
-  ]),
+  billingCycle: faker.helpers.arrayElement([faker.helpers.arrayElement(['MONTHLY', 'ANNUAL'] as const), undefined]),
   commitmentTermMonths: faker.helpers.arrayElement([
     faker.helpers.arrayElement([faker.helpers.arrayElement([1] as const), faker.helpers.arrayElement([12] as const)]),
     undefined
@@ -5673,13 +6678,674 @@ export const getUpdateSubscriptionBodyDtoMock = (
   ]),
   autoRenew: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
   allowsMidTermReduction: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
   vendorMinimumSeats: faker.helpers.arrayElement([
     faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000000 }), null]),
     undefined
   ]),
+  workspaceId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  seatCounting: faker.helpers.arrayElement([faker.helpers.arrayElement(['FIXED', 'MEMBERS'] as const), undefined]),
+  minimumSeatsTotal: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000000 }), null]),
+    undefined
+  ]),
+  invoicedLater: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
   isPrimaryForPlan: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
+  quantityChangeReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 500 } }), undefined]),
   expectedUpdatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', undefined]),
+  ...overrideResponse
+})
+
+export const getAddSubscriptionLineBodyDtoMock = (
+  overrideResponse: Partial<AddSubscriptionLineBodyDto> = {}
+): AddSubscriptionLineBodyDto => ({
+  planId: faker.string.uuid(),
+  monthlyUnitPrice: {
+    amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+    currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+  },
+  minimumSeats: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000 }), undefined]),
+  quantity: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 1000000 }), undefined]),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getSubscriptionLineResponseDtoMock = (
+  overrideResponse: Partial<SubscriptionLineResponseDto> = {}
+): SubscriptionLineResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        monthlyUnitPrice: {
+          amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+          currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+        },
+        minimumSeats: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+        assignedToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+        freeToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+        closedOn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        closedReason: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['RENEWED', 'ENDED', 'REMOVED'] as const),
+          null
+        ]),
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getUpdateSubscriptionLineBodyDtoMock = (
+  overrideResponse: Partial<UpdateSubscriptionLineBodyDto> = {}
+): UpdateSubscriptionLineBodyDto => ({
+  monthlyUnitPrice: faker.helpers.arrayElement([
+    { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
+    undefined
+  ]),
+  minimumSeats: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000000 }), null]),
+    undefined
+  ]),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getSeatChangePageResponseDtoMock = (
+  overrideResponse: Partial<SeatChangePageResponseDto> = {}
+): SeatChangePageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          effectiveOn: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          delta: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          reason: faker.helpers.arrayElement(['INITIAL', 'TOP_UP', 'RENEWAL', 'REDUCE'] as const),
+          source: faker.helpers.arrayElement(['GRANT', 'ADJUSTMENT', 'VENDOR_RECORD', 'MEMBER'] as const),
+          basis: faker.helpers.arrayElement(['REQUEST_ITEM', 'NONE'] as const),
+          request: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                code: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
+              },
+              null
+            ]),
+            null
+          ]),
+          beneficiary: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                employeeId: faker.string.uuid(),
+                employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              null
+            ]),
+            null
+          ]),
+          seatPurchase: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), code: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          outOfProcess: faker.datatype.boolean(),
+          autoRecorded: faker.datatype.boolean(),
+          recordedBy: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { employeeId: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          recordedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getSeatCorrectionBodyDtoMock = (
+  overrideResponse: Partial<SeatCorrectionBodyDto> = {}
+): SeatCorrectionBodyDto => ({
+  delta: faker.number.int({ min: -10000, max: 10000 }),
+  effectiveOn: faker.date.past().toISOString().slice(0, 10),
+  note: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  basis: faker.helpers.arrayElement([
+    { requestId: faker.string.uuid(), beneficiaryEmployeeId: faker.string.uuid() },
+    undefined
+  ]),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getSeatCorrectionResponseDtoMock = (
+  overrideResponse: Partial<SeatCorrectionResponseDto> = {}
+): SeatCorrectionResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        subscriptionLineId: faker.string.uuid(),
+        effectiveOn: faker.date.past().toISOString().slice(0, 10),
+        delta: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+        reason: faker.helpers.arrayElement(['INITIAL', 'TOP_UP', 'RENEWAL', 'REDUCE'] as const),
+        source: faker.helpers.arrayElement(['GRANT', 'ADJUSTMENT', 'VENDOR_RECORD', 'MEMBER'] as const),
+        basis: faker.helpers.arrayElement(['REQUEST_ITEM', 'NONE'] as const),
+        requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        beneficiaryEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        refundedSeatChangeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        outOfProcess: faker.datatype.boolean(),
+        recordedByEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        recordedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getSeatReductionBodyDtoMock = (
+  overrideResponse: Partial<SeatReductionBodyDto> = {}
+): SeatReductionBodyDto => ({
+  refundedSeatChangeId: faker.string.uuid(),
+  quantity: faker.number.int({ min: 0, max: 10000 }),
+  effectiveOn: faker.date.past().toISOString().slice(0, 10),
+  note: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getChangeResponsibleBodyDtoMock = (
+  overrideResponse: Partial<ChangeResponsibleBodyDto> = {}
+): ChangeResponsibleBodyDto => ({
+  employeeId: faker.string.uuid(),
+  reason: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  ...overrideResponse
+})
+
+export const getSubscriptionResponsibleChangeResponseDtoMock = (
+  overrideResponse: Partial<SubscriptionResponsibleChangeResponseDto> = {}
+): SubscriptionResponsibleChangeResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        planId: faker.string.uuid(),
+        planName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        applicationId: faker.string.uuid(),
+        applicationName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        logoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        vendor: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        kind: faker.helpers.arrayElement(['TERM', 'PERPETUAL'] as const),
+        status: faker.helpers.arrayElement(['DRAFT', 'ACTIVE'] as const),
+        missingFinancialData: faker.datatype.boolean(),
+        missing: faker.helpers.arrayElements(['QUANTITY', 'START_DATE', 'BILLING_CYCLE', 'UNIT_PRICE'] as const),
+        purchasedQuantity: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        unitPrice: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        monthlyUnitPrice: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        originalPrice: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        billingCycle: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['MONTHLY', 'QUARTERLY', 'ANNUAL', 'OTHER'] as const),
+          null
+        ]),
+        commitmentTermMonths: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([1] as const),
+          faker.helpers.arrayElement([12] as const)
+        ]),
+        startDate: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        endDate: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        renewalDate: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        noticePeriodDays: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        autoRenew: faker.datatype.boolean(),
+        allowsMidTermReduction: faker.datatype.boolean(),
+        responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        responsibleItAdmin: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        vendorMinimumSeats: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        workspace: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        seatCounting: faker.helpers.arrayElement(['FIXED', 'MEMBERS'] as const),
+        minimumSeatsTotal: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        invoicedLater: faker.datatype.boolean(),
+        isPrimaryForPlan: faker.datatype.boolean(),
+        expiry: faker.helpers.arrayElement([faker.helpers.arrayElement(['SOON', 'EXPIRED'] as const), null]),
+        daysLeft: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        deadlineKind: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(['PAYMENT_DATE', 'NOTICE_DEADLINE', 'RENEWAL_DATE', 'END_DATE'] as const),
+          null
+        ]),
+        seats: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              purchased: faker.helpers.arrayElement([
+                faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+                null
+              ]),
+              assigned: faker.number.int({ min: 0, max: 9007199254740991 }),
+              free: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+              inRevocation: faker.number.int({ min: 0, max: 9007199254740991 })
+            },
+            null
+          ]),
+          null
+        ]),
+        noticeDeadline: {
+          value: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          source: faker.helpers.arrayElement([
+            'DECLARED',
+            'INFERRED_UNCONFIRMED',
+            'BY_END_DATE',
+            'MISSING',
+            'NOT_APPLICABLE'
+          ] as const)
+        },
+        alerts: {
+          baseDate: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          dates: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+            faker.string.alpha({ length: { min: 10, max: 20 } })
+          )
+        },
+        warnings: faker.helpers.arrayElements([
+          'NO_ALERT_ANCHOR',
+          'RESPONSIBLE_MISSING',
+          'BILLING_CYCLE_LEGACY',
+          'SHOULD_MERGE'
+        ] as const),
+        mergeCandidateIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+          faker.string.uuid()
+        ),
+        vendorAdmins: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          employeeId: faker.string.uuid(),
+          employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          role: faker.helpers.arrayElement(['OWNER', 'ADMIN'] as const),
+          working: faker.datatype.boolean()
+        })),
+        ownerAccountEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        adminNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        vendorAdminsBelowMinimum: faker.datatype.boolean(),
+        ownerAccountEmailMissing: faker.datatype.boolean(),
+        taxProfile: {
+          status: faker.helpers.arrayElement(['DECLARED', 'MISSING'] as const),
+          group: faker.helpers.arrayElement([faker.helpers.arrayElement(['T1', 'T2', 'T3'] as const), null])
+        },
+        taxEstimate: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              basis: faker.helpers.arrayElement(['PROFILE', 'DEFAULT_NO_PROFILE'] as const),
+              label: faker.helpers.arrayElement(['ESTIMATE', 'ESTIMATE_NO_PROFILE'] as const),
+              group: faker.helpers.arrayElement(['T1', 'T2', 'T3'] as const),
+              taxAmount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              deductibleTaxAmount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              nonDeductibleTaxAmount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              estimatedCost: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        lines: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          monthlyUnitPrice: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          minimumSeats: faker.helpers.arrayElement([
+            faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+            null
+          ]),
+          seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          assignedToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          freeToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          closedOn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          closedReason: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['RENEWED', 'ENDED', 'REMOVED'] as const),
+            null
+          ])
+        })),
+        changed: faker.datatype.boolean()
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getWorkspacePageResponseDtoMock = (
+  overrideResponse: Partial<WorkspacePageResponseDto> = {}
+): WorkspacePageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          vendor: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          adminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+          workingAdminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+          flags: faker.helpers.arrayElements(['ADMINS_BELOW_MINIMUM', 'NO_OWNER_EMAIL', 'NO_RESPONSIBLE'] as const),
+          responsibleItAdmin: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          subscriptionCount: faker.number.int({ min: 0, max: 9007199254740991 })
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getCreateWorkspaceBodyDtoMock = (
+  overrideResponse: Partial<CreateWorkspaceBodyDto> = {}
+): CreateWorkspaceBodyDto => ({
+  vendorId: faker.string.uuid(),
+  name: faker.string.alpha({ length: { min: 1, max: 200 } }),
+  ownerAccountEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 320 } }), undefined]),
+  adminNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 2000 } }), undefined]),
+  ...overrideResponse
+})
+
+export const getWorkspaceDetailResponseDtoMock = (
+  overrideResponse: Partial<WorkspaceDetailResponseDto> = {}
+): WorkspaceDetailResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        vendor: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        adminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        workingAdminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        flags: faker.helpers.arrayElements(['ADMINS_BELOW_MINIMUM', 'NO_OWNER_EMAIL', 'NO_RESPONSIBLE'] as const),
+        responsibleItAdmin: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        subscriptionCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        admins: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          employeeId: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          role: faker.helpers.arrayElement(['OWNER', 'ADMIN'] as const),
+          flags: faker.helpers.arrayElements(['ADMIN_NOT_WORKING'] as const)
+        })),
+        primaryOwner: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        ownerAccountEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        ownerLimit: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        adminLimit: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        ownerTransferProcedure: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null
+        ]),
+        emergencyAccount: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              identity: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              occupiesSeat: faker.datatype.boolean(),
+              holder: { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              lastReviewedOn: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        adminNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getUpdateWorkspaceBodyDtoMock = (
+  overrideResponse: Partial<UpdateWorkspaceBodyDto> = {}
+): UpdateWorkspaceBodyDto => ({
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  name: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 200 } }), undefined]),
+  ownerAccountEmail: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 320 } }), null]),
+    undefined
+  ]),
+  adminNote: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 2000 } }), null]),
+    undefined
+  ]),
+  ownerLimit: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000 }), null]),
+    undefined
+  ]),
+  adminLimit: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.int({ min: 1, max: 1000 }), null]),
+    undefined
+  ]),
+  ownerTransferProcedure: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 2000 } }), null]),
+    undefined
+  ]),
+  emergencyAccount: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        identity: faker.string.alpha({ length: { min: 10, max: 1000 } }),
+        occupiesSeat: faker.datatype.boolean(),
+        holderEmployeeId: faker.string.uuid(),
+        lastReviewedOn: faker.date.past().toISOString().slice(0, 10)
+      },
+      null
+    ]),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getSetWorkspaceAdminsBodyDtoMock = (
+  overrideResponse: Partial<SetWorkspaceAdminsBodyDto> = {}
+): SetWorkspaceAdminsBodyDto => ({
+  admins: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+    ...getSetWorkspaceAdminsBodyDtoResponseAdminsItemMock()
+  })),
+  primaryOwnerEmployeeId: faker.string.uuid(),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getChangeWorkspaceResponsibleBodyDtoMock = (
+  overrideResponse: Partial<ChangeWorkspaceResponsibleBodyDto> = {}
+): ChangeWorkspaceResponsibleBodyDto => ({
+  employeeId: faker.string.uuid(),
+  reason: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  ...overrideResponse
+})
+
+export const getWorkspaceChangeResponseDtoMock = (
+  overrideResponse: Partial<WorkspaceChangeResponseDto> = {}
+): WorkspaceChangeResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        vendor: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        adminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        workingAdminCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        flags: faker.helpers.arrayElements(['ADMINS_BELOW_MINIMUM', 'NO_OWNER_EMAIL', 'NO_RESPONSIBLE'] as const),
+        responsibleItAdmin: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        subscriptionCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+        admins: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          employeeId: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          role: faker.helpers.arrayElement(['OWNER', 'ADMIN'] as const),
+          flags: faker.helpers.arrayElements(['ADMIN_NOT_WORKING'] as const)
+        })),
+        primaryOwner: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
+        ownerAccountEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        ownerLimit: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        adminLimit: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        ownerTransferProcedure: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null
+        ]),
+        emergencyAccount: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              identity: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              occupiesSeat: faker.datatype.boolean(),
+              holder: { employeeId: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              lastReviewedOn: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        adminNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        changed: faker.datatype.boolean()
+      },
+      null
+    ]),
+    null
+  ]),
   ...overrideResponse
 })
 
@@ -6788,7 +8454,8 @@ export const getGrantResponseDtoMock = (overrideResponse: Partial<GrantResponseD
               {
                 employeeId: faker.string.uuid(),
                 employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                workEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
               },
               null
             ]),
@@ -6814,7 +8481,12 @@ export const getGrantResponseDtoMock = (overrideResponse: Partial<GrantResponseD
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           accountIdentifier: faker.string.alpha({ length: { min: 10, max: 20 } }),
           defaultResponsibleEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-          inGeneralQueue: faker.datatype.boolean(),
+          awaitingItAdmin: faker.datatype.boolean(),
+          actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            bySubstitute: faker.datatype.boolean()
+          })),
           dueOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           notBefore: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           claimableNow: faker.datatype.boolean(),
@@ -7028,7 +8700,8 @@ export const getTaskPageResponseDtoMock = (
               {
                 employeeId: faker.string.uuid(),
                 employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                workEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
               },
               null
             ]),
@@ -7054,7 +8727,12 @@ export const getTaskPageResponseDtoMock = (
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           accountIdentifier: faker.string.alpha({ length: { min: 10, max: 20 } }),
           defaultResponsibleEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-          inGeneralQueue: faker.datatype.boolean(),
+          awaitingItAdmin: faker.datatype.boolean(),
+          actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            bySubstitute: faker.datatype.boolean()
+          })),
           dueOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           notBefore: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           claimableNow: faker.datatype.boolean(),
@@ -7174,7 +8852,8 @@ export const getTaskResponseDtoMock = (overrideResponse: Partial<TaskResponseDto
               {
                 employeeId: faker.string.uuid(),
                 employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                workEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
               },
               null
             ]),
@@ -7200,7 +8879,12 @@ export const getTaskResponseDtoMock = (overrideResponse: Partial<TaskResponseDto
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           accountIdentifier: faker.string.alpha({ length: { min: 10, max: 20 } }),
           defaultResponsibleEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-          inGeneralQueue: faker.datatype.boolean(),
+          awaitingItAdmin: faker.datatype.boolean(),
+          actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            bySubstitute: faker.datatype.boolean()
+          })),
           dueOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           notBefore: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
           claimableNow: faker.datatype.boolean(),
@@ -7480,6 +9164,8 @@ export const getImportBodyDtoMock = (overrideResponse: Partial<ImportBodyDto> = 
   keys: Array.from({ length: faker.number.int({ min: 1, max: 1000 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 512 } })
   ),
+  maxActivations: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 100000 }), undefined]),
+  initialActivationsUsed: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 100000 }), undefined]),
   ...overrideResponse
 })
 
@@ -7501,7 +9187,13 @@ export const getImportResponseDtoMock = (overrideResponse: Partial<ImportRespons
           warning: faker.helpers.arrayElement([
             faker.helpers.arrayElement(['KEY_COUNT_DIFFERS', 'QUANTITY_UNKNOWN'] as const),
             null
-          ])
+          ]),
+          keyBinding: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+            null
+          ]),
+          occupied: faker.number.int({ min: 0, max: 9007199254740991 }),
+          free: faker.number.int({ min: 0, max: 9007199254740991 })
         }
       },
       null
@@ -7520,12 +9212,21 @@ export const getKeyPageResponseDtoMock = (overrideResponse: Partial<KeyPageRespo
         items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
           id: faker.string.uuid(),
           subscriptionId: faker.string.uuid(),
+          licenseLot: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([{ id: faker.string.uuid() }, null]),
+            null
+          ]),
           masked: faker.string.alpha({ length: { min: 10, max: 20 } }),
           status: faker.helpers.arrayElement(['IN_STORE', 'ASSIGNED'] as const),
           importedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
           assignmentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           withdrawnAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
-          withdrawalReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
+          withdrawalReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          maxActivations: faker.number.int({ min: 1, max: 9007199254740991 }),
+          activationsUsed: faker.number.int({ min: 0, max: 9007199254740991 }),
+          openActivations: faker.number.int({ min: 0, max: 9007199254740991 }),
+          capReached: faker.datatype.boolean(),
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
         })),
         pagination: {
           page: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -7540,7 +9241,13 @@ export const getKeyPageResponseDtoMock = (overrideResponse: Partial<KeyPageRespo
           warning: faker.helpers.arrayElement([
             faker.helpers.arrayElement(['KEY_COUNT_DIFFERS', 'QUANTITY_UNKNOWN'] as const),
             null
-          ])
+          ]),
+          keyBinding: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(['ACCOUNT', 'DEVICE_KEY', 'DEVICE_BUNDLED'] as const),
+            null
+          ]),
+          occupied: faker.number.int({ min: 0, max: 9007199254740991 }),
+          free: faker.number.int({ min: 0, max: 9007199254740991 })
         }
       },
       null
@@ -7577,18 +9284,76 @@ export const getKeyResponseDtoMock = (overrideResponse: Partial<KeyResponseDto> 
         key: {
           id: faker.string.uuid(),
           subscriptionId: faker.string.uuid(),
+          licenseLot: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([{ id: faker.string.uuid() }, null]),
+            null
+          ]),
           masked: faker.string.alpha({ length: { min: 10, max: 20 } }),
           status: faker.helpers.arrayElement(['IN_STORE', 'ASSIGNED'] as const),
           importedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
           assignmentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           withdrawnAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
-          withdrawalReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
+          withdrawalReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          maxActivations: faker.number.int({ min: 1, max: 9007199254740991 }),
+          activationsUsed: faker.number.int({ min: 0, max: 9007199254740991 }),
+          openActivations: faker.number.int({ min: 0, max: 9007199254740991 }),
+          capReached: faker.datatype.boolean(),
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
         }
       },
       null
     ]),
     null
   ]),
+  ...overrideResponse
+})
+
+export const getUpdateKeyBodyDtoMock = (overrideResponse: Partial<UpdateKeyBodyDto> = {}): UpdateKeyBodyDto => ({
+  maxActivations: faker.number.int({ min: 1, max: 100000 }),
+  note: faker.string.alpha({ length: { min: 1, max: 500 } }),
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse
+})
+
+export const getCreateLicenseLotBodyDtoMock = (
+  overrideResponse: Partial<CreateLicenseLotBodyDto> = {}
+): CreateLicenseLotBodyDto => ({
+  planId: faker.string.uuid(),
+  purchasedOn: faker.date.past().toISOString().slice(0, 10),
+  licenseCount: faker.number.int({ min: 1, max: 10000 }),
+  unitPrice: {
+    amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+    currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+  },
+  originalUnitPrice: faker.helpers.arrayElement([
+    { amount: faker.string.alpha({ length: { min: 10, max: 40 } }), currency: faker.helpers.fromRegExp('^[A-Z]{3}$') },
+    undefined
+  ]),
+  purpose: faker.helpers.arrayElement(['REQUEST', 'REPLACEMENT', 'STOCK'] as const),
+  requestId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  workspaceId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  contractId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  ...overrideResponse
+})
+
+export const getLicenseLotCreatedResponseDtoMock = (
+  overrideResponse: Partial<LicenseLotCreatedResponseDto> = {}
+): LicenseLotCreatedResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([faker.helpers.arrayElement([{ id: faker.string.uuid() }, null]), null]),
+  ...overrideResponse
+})
+
+export const getImportIntoLotBodyDtoMock = (
+  overrideResponse: Partial<ImportIntoLotBodyDto> = {}
+): ImportIntoLotBodyDto => ({
+  keys: Array.from({ length: faker.number.int({ min: 1, max: 200 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 512 } })
+  ),
+  maxActivations: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 100000 }), undefined]),
+  initialActivationsUsed: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 100000 }), undefined]),
   ...overrideResponse
 })
 
@@ -7852,11 +9617,17 @@ export const getSaasIssueResponseDtoMock = (
           ]),
           null
         ]),
-        assignedItAdmin: {
-          employeeId: faker.string.uuid(),
-          employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
-        },
+        assignedItAdmin: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              employeeId: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
         responseDueOn: faker.string.alpha({ length: { min: 10, max: 20 } }),
         overdue: faker.datatype.boolean(),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -7941,11 +9712,17 @@ export const getSaasIssuePageResponseDtoMock = (
             ]),
             null
           ]),
-          assignedItAdmin: {
-            employeeId: faker.string.uuid(),
-            employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
-          },
+          assignedItAdmin: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                employeeId: faker.string.uuid(),
+                employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              null
+            ]),
+            null
+          ]),
           responseDueOn: faker.string.alpha({ length: { min: 10, max: 20 } }),
           overdue: faker.datatype.boolean(),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -8192,6 +9969,7 @@ export const getSubscriptionRenewalPageResponseDtoMock = (
           ]),
           lateFlagged: faker.datatype.boolean(),
           waitingReason: faker.helpers.arrayElement([faker.helpers.arrayElement(['NO_HEAD'] as const), null]),
+          lineCount: faker.number.int({ min: 0, max: 9007199254740991 }),
           proposedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
         })),
         pagination: {
@@ -8253,7 +10031,23 @@ export const getSubscriptionRenewalAdjustmentResponseDtoMock = (
           openRequests: faker.number.int({ min: 0, max: 9007199254740991 }),
           responsibleItAdminEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           callerIsResponsible: faker.datatype.boolean(),
-          recordedRenewalId: faker.helpers.arrayElement([faker.string.uuid(), null])
+          recordedRenewalId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          lines: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+            subscriptionLineId: faker.string.uuid(),
+            plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+            need: faker.number.int({ min: 0, max: 9007199254740991 }),
+            target: faker.number.int({ min: 0, max: 9007199254740991 }),
+            label: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(['REDUCIBLE', 'LOCKED_UNTIL'] as const),
+              null
+            ])
+          })),
+          minimumSeatsTotal: faker.helpers.arrayElement([
+            faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+            null
+          ]),
+          shortfall: faker.number.int({ min: 0, max: 9007199254740991 })
         }
       },
       null
@@ -8322,6 +10116,7 @@ export const getSubscriptionRenewalResponseDtoMock = (
           ]),
           lateFlagged: faker.datatype.boolean(),
           waitingReason: faker.helpers.arrayElement([faker.helpers.arrayElement(['NO_HEAD'] as const), null]),
+          lineCount: faker.number.int({ min: 0, max: 9007199254740991 }),
           proposedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
           period: {
             purchasedQuantity: faker.helpers.arrayElement([
@@ -8363,7 +10158,8 @@ export const getSubscriptionRenewalResponseDtoMock = (
                   'OWNER_DEPARTMENT_HEAD',
                   'SPENDING_APPROVER',
                   'CONFLICT_SUBSTITUTE',
-                  'IT_ADMIN_IN_CHARGE'
+                  'IT_ADMIN_IN_CHARGE',
+                  'SYSTEM'
                 ] as const),
                 decidedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
                 decidedOn: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -8445,7 +10241,23 @@ export const getSubscriptionRenewalResponseDtoMock = (
               null
             ]),
             null
-          ])
+          ]),
+          lines: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+            subscriptionLineId: faker.string.uuid(),
+            plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+            need: faker.number.int({ min: 0, max: 9007199254740991 }),
+            target: faker.number.int({ min: 0, max: 9007199254740991 }),
+            label: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(['REDUCIBLE', 'LOCKED_UNTIL'] as const),
+              null
+            ])
+          })),
+          minimumSeatsTotal: faker.helpers.arrayElement([
+            faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+            null
+          ]),
+          shortfall: faker.number.int({ min: 0, max: 9007199254740991 })
         }
       },
       null
@@ -8483,7 +10295,20 @@ export const getSubscriptionRenewalSeatRankingResponseDtoMock = (
           pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
           totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
           totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
-        }
+        },
+        lines: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          subscriptionLineId: faker.string.uuid(),
+          plan: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          seatsToday: faker.number.int({ min: 0, max: 9007199254740991 }),
+          need: faker.number.int({ min: 0, max: 9007199254740991 }),
+          target: faker.number.int({ min: 0, max: 9007199254740991 }),
+          label: faker.helpers.arrayElement([faker.helpers.arrayElement(['REDUCIBLE', 'LOCKED_UNTIL'] as const), null])
+        })),
+        minimumSeatsTotal: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          null
+        ]),
+        shortfall: faker.number.int({ min: 0, max: 9007199254740991 })
       },
       null
     ]),
@@ -8496,18 +10321,46 @@ export const getSubscriptionRenewalProposeBodyDtoMock = (
   overrideResponse: Partial<SubscriptionRenewalProposeBodyDto> = {}
 ): SubscriptionRenewalProposeBodyDto => ({
   subscriptionId: faker.string.uuid(),
-  choice: faker.helpers.arrayElement(['RENEW', 'REDUCE', 'CANCEL', 'INCREASE'] as const),
+  choice: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['RENEW', 'REDUCE', 'CANCEL', 'INCREASE'] as const),
+    undefined
+  ]),
   proposedQuantity: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 1000000000 }), undefined]),
+  lines: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+      ...getSubscriptionRenewalProposeBodyDtoResponseLinesItemMock()
+    })),
+    undefined
+  ]),
+  minimumTotalHolderLineId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  minimumTotalNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 2000 } }), undefined]),
   note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 2000 } }), undefined]),
   outcome: faker.helpers.arrayElement(['AS_DECIDED', 'VENDOR_REFUSED', 'DIFFERENT'] as const),
   outcomeNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 2000 } }), undefined]),
   nextPeriod: faker.helpers.arrayElement([
     {
-      purchasedQuantity: faker.number.int({ min: 0, max: 1000000000 }),
-      unitPrice: {
-        amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
-        currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
-      },
+      purchasedQuantity: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 1000000000 }), undefined]),
+      unitPrice: faker.helpers.arrayElement([
+        {
+          amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+          currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+        },
+        undefined
+      ]),
+      lines: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          subscriptionLineId: faker.string.uuid(),
+          quantity: faker.number.int({ min: 0, max: 1000000000 }),
+          monthlyUnitPrice: faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+              currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+            },
+            undefined
+          ])
+        })),
+        undefined
+      ]),
       billingCycle: faker.helpers.arrayElement(['MONTHLY', 'QUARTERLY', 'ANNUAL', 'OTHER'] as const),
       startDate: faker.date.past().toISOString().slice(0, 10),
       endDate: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), undefined]),
@@ -8533,11 +10386,28 @@ export const getSubscriptionRenewalOutcomeBodyDtoMock = (
   note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 2000 } }), undefined]),
   nextPeriod: faker.helpers.arrayElement([
     {
-      purchasedQuantity: faker.number.int({ min: 0, max: 1000000000 }),
-      unitPrice: {
-        amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
-        currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
-      },
+      purchasedQuantity: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 1000000000 }), undefined]),
+      unitPrice: faker.helpers.arrayElement([
+        {
+          amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+          currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+        },
+        undefined
+      ]),
+      lines: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+          subscriptionLineId: faker.string.uuid(),
+          quantity: faker.number.int({ min: 0, max: 1000000000 }),
+          monthlyUnitPrice: faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+              currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+            },
+            undefined
+          ])
+        })),
+        undefined
+      ]),
       billingCycle: faker.helpers.arrayElement(['MONTHLY', 'QUARTERLY', 'ANNUAL', 'OTHER'] as const),
       startDate: faker.date.past().toISOString().slice(0, 10),
       endDate: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), undefined]),
@@ -8601,6 +10471,52 @@ export const getSubscriptionDeadlineEventPageResponseDtoMock = (
   ...overrideResponse
 })
 
+export const getSubscriptionRenewalMissedAdjustmentKpiResponseDtoMock = (
+  overrideResponse: Partial<SubscriptionRenewalMissedAdjustmentKpiResponseDto> = {}
+): SubscriptionRenewalMissedAdjustmentKpiResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        kpi: {
+          subscriptionId: faker.string.uuid(),
+          totalSeatMonths: faker.number.float({ min: 0, fractionDigits: 2 }),
+          totalAmount: {
+            amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+            currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+          },
+          linesById: {
+            [faker.string.alphanumeric(5)]: {
+              planId: faker.string.uuid(),
+              missedSeats: faker.number.int({ min: 0, max: 9007199254740991 }),
+              seatMonths: faker.number.float({ min: 0, fractionDigits: 2 }),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+                currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+              },
+              monthsByMonth: {
+                [faker.string.alphanumeric(5)]: {
+                  missedIdleSeatDays: faker.number.int({ min: 0, max: 9007199254740991 }),
+                  daysInMonth: faker.number.int({ min: 0, max: 9007199254740991 }),
+                  seatMonths: faker.number.float({ min: 0, fractionDigits: 2 }),
+                  amount: {
+                    amount: faker.string.alpha({ length: { min: 10, max: 40 } }),
+                    currency: faker.helpers.fromRegExp('^[A-Z]{3}$')
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
 export const getStockSummaryResponseDtoMock = (
   overrideResponse: Partial<StockSummaryResponseDto> = {}
 ): StockSummaryResponseDto => ({
@@ -8613,7 +10529,7 @@ export const getStockSummaryResponseDtoMock = (
           plan: {
             planId: faker.string.uuid(),
             planName: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            provisioningType: faker.helpers.arrayElement(['K1', 'K2', 'K4'] as const),
+            provisioningType: faker.helpers.arrayElement(['K2', 'K4'] as const),
             applicationId: faker.string.uuid(),
             applicationName: faker.string.alpha({ length: { min: 10, max: 20 } }),
             logoUrl: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
@@ -8633,8 +10549,10 @@ export const getStockSummaryResponseDtoMock = (
               withdrawn: faker.number.int({ min: 0, max: 9007199254740991 })
             },
             {
-              kind: faker.helpers.arrayElement(['HOLDERS'] as const),
-              holders: faker.number.int({ min: 0, max: 9007199254740991 })
+              kind: faker.helpers.arrayElement(['LICENSES'] as const),
+              purchased: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+              occupied: faker.number.int({ min: 0, max: 9007199254740991 }),
+              free: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null])
             }
           ])
         })),
@@ -8644,6 +10562,61 @@ export const getStockSummaryResponseDtoMock = (
           totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
           totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
         }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getSeatPurchaseBodyDtoMock = (
+  overrideResponse: Partial<SeatPurchaseBodyDto> = {}
+): SeatPurchaseBodyDto => ({
+  items: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+    ...getSeatPurchaseBodyDtoResponseItemsItemMock()
+  })),
+  purchasedOn: faker.date.past().toISOString().slice(0, 10),
+  tierStepSeats: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 10000 }), undefined]),
+  replacesFromLineId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  ...overrideResponse
+})
+
+export const getSeatPurchaseResponseDtoMock = (
+  overrideResponse: Partial<SeatPurchaseResponseDto> = {}
+): SeatPurchaseResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        quantity: faker.number.int({ min: 0, max: 9007199254740991 }),
+        purchasedOn: faker.date.past().toISOString().slice(0, 10),
+        invoiceObligation: faker.helpers.arrayElement(['WORKING_DAYS', 'NONE', 'LATE_INVOICE'] as const),
+        invoiceDueOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+        expectedAmount: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        changes: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          effectiveOn: faker.date.past().toISOString().slice(0, 10),
+          delta: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          reason: faker.helpers.arrayElement(['INITIAL', 'TOP_UP', 'RENEWAL', 'REDUCE'] as const),
+          source: faker.helpers.arrayElement(['GRANT', 'ADJUSTMENT', 'VENDOR_RECORD', 'MEMBER'] as const),
+          basis: faker.helpers.arrayElement(['REQUEST_ITEM', 'NONE'] as const),
+          requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          beneficiaryEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          seatPurchaseId: faker.helpers.arrayElement([faker.string.uuid(), null])
+        }))
       },
       null
     ]),
@@ -9030,6 +11003,21 @@ export const getDraftSubmitResponseDtoMock = (
               null
             ]),
             null
+          ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
           ]),
           policy: {
             version: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -9441,6 +11429,21 @@ export const getAccessRequestResponseDtoMock = (
             ]),
             null
           ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
+          ]),
           policy: {
             version: faker.number.int({ min: 0, max: 9007199254740991 }),
             hasSpendStep: faker.datatype.boolean(),
@@ -9582,7 +11585,9 @@ export const getPreviewResponseDtoMock = (overrideResponse: Partial<PreviewRespo
               'TERM_MONTHS_OUT_OF_RANGE',
               'TERM_NOT_ASKED',
               'TERM_LONG_TERM_NOT_ALLOWED',
-              'TERM_CONTRACT_ENDED'
+              'TERM_CONTRACT_ENDED',
+              'K1_ANNUAL_TERM_FIXED',
+              'K1_ANNUAL_CONTRACT_TOO_SHORT'
             ] as const),
             null
           ]),
@@ -10125,6 +12130,18 @@ export const getAccessRequestOrDraftResponseDtoMock = (
             null
           ]),
           null
+        ]),
+        vendorChargeUntilRenewal: faker.helpers.arrayElement([
+          {
+            until: faker.date.past().toISOString().slice(0, 10),
+            amount: {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+            tierStepSeats: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), undefined])
+          },
+          undefined
         ]),
         policy: {
           version: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -11036,6 +13053,21 @@ export const getCatalogLinkResponseDtoMock = (
               null
             ]),
             null
+          ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
           ]),
           policy: {
             version: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -12358,6 +14390,21 @@ export const getApprovalDetailResponseDtoMock = (
               null
             ]),
             null
+          ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
           ])
         }
       },
@@ -12412,7 +14459,7 @@ export const getBatchDecisionResponseDtoMock = (
       {
         results: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
           requestId: faker.string.uuid(),
-          outcome: faker.helpers.arrayElement(['APPROVED', 'REJECTED', 'RETURNED', 'SKIPPED'] as const),
+          outcome: faker.helpers.arrayElement(['APPROVED', 'REJECTED', 'RETURNED', 'SKIPPED', 'RETRYABLE'] as const),
           reason: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               'NOT_IN_BATCH',
@@ -12423,7 +14470,9 @@ export const getBatchDecisionResponseDtoMock = (
               'NO_SPEND_STEP',
               'NOT_CHECKABLE',
               'RECHECKED_RETURNED_TO_HEAD',
-              'COMMITMENT_NOT_HOLDABLE'
+              'COMMITMENT_NOT_HOLDABLE',
+              'TRANSIENT_FAILURE',
+              'ALREADY_DECIDED'
             ] as const),
             null
           ])
@@ -12545,7 +14594,8 @@ export const getGrantQueueResponseDtoMock = (
           beneficiary: {
             employeeId: faker.string.uuid(),
             employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            workEmail: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
           },
           state: faker.helpers.arrayElement(['WAITING', 'EXECUTING', 'DONE'] as const),
           execution: faker.helpers.arrayElement([
@@ -13176,6 +15226,21 @@ export const getRenewalResponseDtoMock = (overrideResponse: Partial<RenewalRespo
             ]),
             null
           ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
+          ]),
           policy: {
             version: faker.number.int({ min: 0, max: 9007199254740991 }),
             hasSpendStep: faker.datatype.boolean(),
@@ -13290,7 +15355,13 @@ export const getPurchaseInvoicePreviewBodyDtoMock = (
   link: {
     requestId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
     provisioningTaskId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
-    subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), undefined])
+    subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    licenseLotId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    seatPurchaseId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    subscriptionLineIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => faker.string.uuid()),
+      undefined
+    ])
   },
   vendorInvoiceNumber: faker.string.alpha({ length: { min: 1, max: 64 } }),
   issuedOn: faker.date.past().toISOString().slice(0, 10),
@@ -13321,12 +15392,12 @@ export const getPurchaseInvoicePreviewResponseDtoMock = (
   data: faker.helpers.arrayElement([
     faker.helpers.arrayElement([
       {
-        label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL'] as const),
+        label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL', 'SEAT_PURCHASE'] as const),
         servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
         periodIndex: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
         periodCount: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
         matchResult: faker.helpers.arrayElement(['MATCHED', 'PRICE_QUANTITY_EXCEPTION'] as const),
-        flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM'] as const),
+        flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM', 'NO_EXPECTED_AMOUNT'] as const),
         chargedCostCenter: faker.helpers.arrayElement([
           faker.helpers.arrayElement([{ id: faker.string.uuid() }, null]),
           null
@@ -13358,7 +15429,13 @@ export const getPurchaseInvoiceSubmitBodyDtoMock = (
   link: {
     requestId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
     provisioningTaskId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
-    subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), undefined])
+    subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    licenseLotId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    seatPurchaseId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+    subscriptionLineIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => faker.string.uuid()),
+      undefined
+    ])
   },
   vendorInvoiceNumber: faker.string.alpha({ length: { min: 1, max: 64 } }),
   issuedOn: faker.date.past().toISOString().slice(0, 10),
@@ -13392,15 +15469,15 @@ export const getPurchaseInvoiceResponseDtoMock = (
   data: faker.helpers.arrayElement([
     faker.helpers.arrayElement([
       {
-        label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL'] as const),
+        label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL', 'SEAT_PURCHASE'] as const),
         servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
         periodIndex: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
         periodCount: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
         matchResult: faker.helpers.arrayElement(['MATCHED', 'PRICE_QUANTITY_EXCEPTION'] as const),
-        flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM'] as const),
+        flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM', 'NO_EXPECTED_AMOUNT'] as const),
         id: faker.string.uuid(),
         state: faker.helpers.arrayElement(['SUBMITTED', 'CONFIRMED', 'RETURNED'] as const),
-        linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION'] as const),
+        linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION', 'LICENSE_LOT'] as const),
         requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         vendorId: faker.string.uuid(),
@@ -13416,6 +15493,8 @@ export const getPurchaseInvoiceResponseDtoMock = (
         submittedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         decidedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
         provisioningTaskId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seatPurchaseId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        licenseLotId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         unitPriceOriginal: {
           amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
           currency: faker.string.alpha({ length: { min: 10, max: 20 } })
@@ -13437,6 +15516,26 @@ export const getPurchaseInvoiceResponseDtoMock = (
         resubmissionOfId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         resubmittedAsId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         invoiceId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        poolExpected: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        poolVariance: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
         documents: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
           documentId: faker.string.uuid(),
           position: faker.number.int({ min: 1, max: 20 })
@@ -13485,15 +15584,15 @@ export const getPurchaseInvoiceListResponseDtoMock = (
     faker.helpers.arrayElement([
       {
         items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
-          label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL'] as const),
+          label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL', 'SEAT_PURCHASE'] as const),
           servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
           periodIndex: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
           periodCount: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
           matchResult: faker.helpers.arrayElement(['MATCHED', 'PRICE_QUANTITY_EXCEPTION'] as const),
-          flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM'] as const),
+          flags: faker.helpers.arrayElements(['OVER_APPROVED', 'OUTSIDE_TERM', 'NO_EXPECTED_AMOUNT'] as const),
           id: faker.string.uuid(),
           state: faker.helpers.arrayElement(['SUBMITTED', 'CONFIRMED', 'RETURNED'] as const),
-          linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION'] as const),
+          linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION', 'LICENSE_LOT'] as const),
           requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           vendorId: faker.string.uuid(),
@@ -13535,7 +15634,7 @@ export const getPurchaseInvoiceMissingPeriodListResponseDtoMock = (
           linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION'] as const),
           requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-          label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL'] as const),
+          label: faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL', 'SEAT_PURCHASE'] as const),
           servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
           periodIndex: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
           periodCount: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
@@ -13587,10 +15686,14 @@ export const getInvoiceDiscrepancyListResponseDtoMock = (
         items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
           id: faker.string.uuid(),
           state: faker.helpers.arrayElement(['OPEN', 'CLOSED'] as const),
-          mismatches: faker.helpers.arrayElements(['QUANTITY', 'UNIT_PRICE'] as const),
+          mismatches: faker.helpers.arrayElements(['QUANTITY', 'UNIT_PRICE', 'EXPECTED_AMOUNT'] as const),
           openedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
           outcome: faker.helpers.arrayElement([
-            faker.helpers.arrayElement(['EXPLAINED', 'OUT_OF_PROCESS_SUSPECTED'] as const),
+            faker.helpers.arrayElement([
+              'EXPLAINED',
+              'OUT_OF_PROCESS_SUSPECTED',
+              'EXCHANGE_RATE_LINE_PRICE_UPDATED'
+            ] as const),
             null
           ]),
           purchaseInvoice: {
@@ -13598,7 +15701,7 @@ export const getInvoiceDiscrepancyListResponseDtoMock = (
             vendorId: faker.string.uuid(),
             vendorInvoiceNumber: faker.string.alpha({ length: { min: 10, max: 20 } }),
             servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION'] as const),
+            linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION', 'LICENSE_LOT'] as const),
             requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
             subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
             netAmount: {
@@ -13654,10 +15757,14 @@ export const getInvoiceDiscrepancyResponseDtoMock = (
       {
         id: faker.string.uuid(),
         state: faker.helpers.arrayElement(['OPEN', 'CLOSED'] as const),
-        mismatches: faker.helpers.arrayElements(['QUANTITY', 'UNIT_PRICE'] as const),
+        mismatches: faker.helpers.arrayElements(['QUANTITY', 'UNIT_PRICE', 'EXPECTED_AMOUNT'] as const),
         openedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         outcome: faker.helpers.arrayElement([
-          faker.helpers.arrayElement(['EXPLAINED', 'OUT_OF_PROCESS_SUSPECTED'] as const),
+          faker.helpers.arrayElement([
+            'EXPLAINED',
+            'OUT_OF_PROCESS_SUSPECTED',
+            'EXCHANGE_RATE_LINE_PRICE_UPDATED'
+          ] as const),
           null
         ]),
         purchaseInvoice: {
@@ -13665,7 +15772,7 @@ export const getInvoiceDiscrepancyResponseDtoMock = (
           vendorId: faker.string.uuid(),
           vendorInvoiceNumber: faker.string.alpha({ length: { min: 10, max: 20 } }),
           servicePeriodMonth: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION'] as const),
+          linkKind: faker.helpers.arrayElement(['REQUEST', 'SUBSCRIPTION', 'LICENSE_LOT'] as const),
           requestId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
           netAmount: {
@@ -13699,7 +15806,11 @@ export const getInvoiceDiscrepancyResponseDtoMock = (
         closure: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
-              outcome: faker.helpers.arrayElement(['EXPLAINED', 'OUT_OF_PROCESS_SUSPECTED'] as const),
+              outcome: faker.helpers.arrayElement([
+                'EXPLAINED',
+                'OUT_OF_PROCESS_SUSPECTED',
+                'EXCHANGE_RATE_LINE_PRICE_UPDATED'
+              ] as const),
               reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
               differenceAmount: {
                 amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -13723,7 +15834,11 @@ export const getInvoiceDiscrepancyResponseDtoMock = (
 export const getInvoiceDiscrepancyClosureBodyDtoMock = (
   overrideResponse: Partial<InvoiceDiscrepancyClosureBodyDto> = {}
 ): InvoiceDiscrepancyClosureBodyDto => ({
-  outcome: faker.helpers.arrayElement(['EXPLAINED', 'OUT_OF_PROCESS_SUSPECTED'] as const),
+  outcome: faker.helpers.arrayElement([
+    'EXPLAINED',
+    'OUT_OF_PROCESS_SUSPECTED',
+    'EXCHANGE_RATE_LINE_PRICE_UPDATED'
+  ] as const),
   reason: faker.string.alpha({ length: { min: 1, max: 1000 } }),
   differenceAmount: { amount: faker.string.alpha({ length: { min: 10, max: 40 } }) },
   ...overrideResponse
@@ -14454,6 +16569,21 @@ export const getGroupResponseDtoMock = (overrideResponse: Partial<GroupResponseD
               null
             ]),
             null
+          ]),
+          vendorChargeUntilRenewal: faker.helpers.arrayElement([
+            {
+              until: faker.date.past().toISOString().slice(0, 10),
+              amount: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              mode: faker.helpers.arrayElement(['ONE_OFF', 'MONTHLY'] as const),
+              tierStepSeats: faker.helpers.arrayElement([
+                faker.number.int({ min: 0, max: 9007199254740991 }),
+                undefined
+              ])
+            },
+            undefined
           ]),
           policy: {
             version: faker.number.int({ min: 0, max: 9007199254740991 }),
@@ -15901,6 +18031,10 @@ export const getMineResponseDtoMock = (overrideResponse: Partial<MineResponseDto
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
           },
+          runningUncommitted: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
           remainingBase: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               {
@@ -16092,6 +18226,10 @@ export const getBudgetSummaryResponseDtoMock = (
               amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
               currency: faker.string.alpha({ length: { min: 10, max: 20 } })
             },
+            runningUncommitted: {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
             remainingBase: {
               amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
               currency: faker.string.alpha({ length: { min: 10, max: 20 } })
@@ -16101,7 +18239,8 @@ export const getBudgetSummaryResponseDtoMock = (
               currency: faker.string.alpha({ length: { min: 10, max: 20 } })
             },
             costCenterCount: faker.number.int({ min: 0, max: 9007199254740991 }),
-            overBudgetCount: faker.number.int({ min: 0, max: 9007199254740991 })
+            overBudgetCount: faker.number.int({ min: 0, max: 9007199254740991 }),
+            noPriceRightCount: faker.number.int({ min: 0, max: 9007199254740991 })
           }
         },
         lastInvoiceRecordedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
@@ -16126,6 +18265,49 @@ export const getBudgetSummaryResponseDtoMock = (
           null
         ]),
         sharedPoolOverReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+        sharedPoolLines: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              idleCost: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              invoiceVariance: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              invoiceVarianceInReview: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              deviceLotPurchases: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              replacementKeys: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              total: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              reserve: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                  {
+                    amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                    currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                  },
+                  null
+                ]),
+                null
+              ]),
+              overReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+            },
+            null
+          ]),
+          null
+        ]),
         seatMonthsWithoutCostCenter: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
@@ -16228,6 +18410,10 @@ export const getBudgetTablePageResponseDtoMock = (
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
           },
+          runningUncommitted: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
           remainingBase: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               {
@@ -16260,6 +18446,7 @@ export const getBudgetTablePageResponseDtoMock = (
             null
           ]),
           overCommitted: faker.datatype.boolean(),
+          noPriceRightCount: faker.number.int({ min: 0, max: 9007199254740991 }),
           priorPeriodAdjustment: {
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
@@ -16377,7 +18564,9 @@ export const getReleaseListResponseDtoMock = (
             'REVOKED',
             'LATE_GRANT',
             'GRANTED_FROM_POOL',
-            'TRANSFER_EFFECTIVE'
+            'TRANSFER_EFFECTIVE',
+            'MONTH_END',
+            'YEAR_END_SEAT_MONTHS'
           ] as const),
           reasonText: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
           releasedBy: faker.helpers.arrayElement([
@@ -16512,7 +18701,7 @@ export const getInvoiceListResponseDtoMock = (
           matchResult: faker.helpers.arrayElement(['MATCHED', 'TAX_ONLY', 'PRICE_QUANTITY_EXCEPTION'] as const),
           servicePeriodMonth: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
           label: faker.helpers.arrayElement([
-            faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL'] as const),
+            faker.helpers.arrayElement(['NEW_PURCHASE', 'PERIOD', 'RENEWAL', 'SEAT_PURCHASE'] as const),
             null
           ]),
           paymentSource: faker.helpers.arrayElement([
@@ -16714,6 +18903,7 @@ export const getBaselineResponseDtoMock = (
           softwareTotal: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
           software: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
             subscriptionId: faker.string.uuid(),
+            planId: faker.string.uuid(),
             application: faker.string.alpha({ length: { min: 10, max: 20 } }),
             plan: faker.string.alpha({ length: { min: 10, max: 20 } }),
             seatsPurchased: faker.helpers.arrayElement([
@@ -16759,6 +18949,7 @@ export const getBaselineResponseDtoMock = (
               softwareTotal: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
               software: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
                 subscriptionId: faker.string.uuid(),
+                planId: faker.string.uuid(),
                 application: faker.string.alpha({ length: { min: 10, max: 20 } }),
                 plan: faker.string.alpha({ length: { min: 10, max: 20 } }),
                 seatsPurchased: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
@@ -17232,6 +19423,48 @@ export const getSeatMonthChargesResponseDtoMock = (
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
           },
+          idleCost: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              null
+            ]),
+            null
+          ]),
+          idleCostByLabel: {
+            missedAdjustment: {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            reducible: {
+              amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            lockedUntil: {
+              [faker.string.alphanumeric(5)]: {
+                amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+              }
+            }
+          },
+          invoiceVariance: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          invoiceVarianceInReview: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          deviceLotPurchases: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          replacementKeys: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
           unallocated: {
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
@@ -17239,7 +19472,8 @@ export const getSeatMonthChargesResponseDtoMock = (
           withoutCostCenter: {
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
-          }
+          },
+          flags: { NO_PRICE: faker.datatype.boolean(), NO_QUANTITY: faker.datatype.boolean() }
         }))
       },
       null
@@ -17325,6 +19559,49 @@ export const getReviewPeriodResponseDtoMock = (
                 null
               ]),
               sharedPoolOverReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+              sharedPoolLines: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                  {
+                    idleCost: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    invoiceVariance: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    invoiceVarianceInReview: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    deviceLotPurchases: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    replacementKeys: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    total: {
+                      amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                      currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                    },
+                    reserve: faker.helpers.arrayElement([
+                      faker.helpers.arrayElement([
+                        {
+                          amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                          currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                        },
+                        null
+                      ]),
+                      null
+                    ]),
+                    overReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+                  },
+                  null
+                ]),
+                null
+              ]),
               annualCeiling: faker.helpers.arrayElement([
                 faker.helpers.arrayElement([
                   {
@@ -17417,6 +19694,49 @@ export const getReviewPeriodListResponseDtoMock = (
                   null
                 ]),
                 sharedPoolOverReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+                sharedPoolLines: faker.helpers.arrayElement([
+                  faker.helpers.arrayElement([
+                    {
+                      idleCost: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      invoiceVariance: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      invoiceVarianceInReview: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      deviceLotPurchases: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      replacementKeys: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      total: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      reserve: faker.helpers.arrayElement([
+                        faker.helpers.arrayElement([
+                          {
+                            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                          },
+                          null
+                        ]),
+                        null
+                      ]),
+                      overReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+                    },
+                    null
+                  ]),
+                  null
+                ]),
                 annualCeiling: faker.helpers.arrayElement([
                   faker.helpers.arrayElement([
                     {
@@ -17516,6 +19836,49 @@ export const getReviewPeriodDetailResponseDtoMock = (
                   null
                 ]),
                 sharedPoolOverReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+                sharedPoolLines: faker.helpers.arrayElement([
+                  faker.helpers.arrayElement([
+                    {
+                      idleCost: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      invoiceVariance: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      invoiceVarianceInReview: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      deviceLotPurchases: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      replacementKeys: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      total: {
+                        amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                        currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                      },
+                      reserve: faker.helpers.arrayElement([
+                        faker.helpers.arrayElement([
+                          {
+                            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+                          },
+                          null
+                        ]),
+                        null
+                      ]),
+                      overReserve: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+                    },
+                    null
+                  ]),
+                  null
+                ]),
                 annualCeiling: faker.helpers.arrayElement([
                   faker.helpers.arrayElement([
                     {
@@ -17558,6 +19921,10 @@ export const getReviewPeriodDetailResponseDtoMock = (
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
           },
           spentAfterMonth: {
+            amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            currency: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          priorYearReleased: {
             amount: faker.string.alpha({ length: { min: 10, max: 20 } }),
             currency: faker.string.alpha({ length: { min: 10, max: 20 } })
           },
@@ -17950,11 +20317,17 @@ export const getMonitoringNoticeResponseDtoMock = (
 export const getDeviceCreateBodyDtoMock = (
   overrideResponse: Partial<DeviceCreateBodyDto> = {}
 ): DeviceCreateBodyDto => ({
-  assetCode: faker.string.alpha({ length: { min: 1, max: 60 } }),
+  deviceType: faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const),
   hostname: faker.string.alpha({ length: { min: 1, max: 63 } }),
   os: faker.string.alpha({ length: { min: 1, max: 60 } }),
-  holderEmployeeId: faker.string.uuid(),
+  serialNumber: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 100 } }), undefined]),
+  bundledPlanIds: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => faker.string.uuid()),
+    undefined
+  ]),
+  holderEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
   handedOverOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), undefined]),
+  collectorInstalled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
   ...overrideResponse
 })
 
@@ -17968,8 +20341,21 @@ export const getDeviceDetailResponseDtoMock = (
       {
         id: faker.string.uuid(),
         assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        deviceType: faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const),
+        serialNumber: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        assetCodeOrigin: faker.helpers.arrayElement(['GENERATED', 'LEGACY'] as const),
         hostname: faker.string.alpha({ length: { min: 10, max: 20 } }),
         os: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+        custody: faker.helpers.arrayElement(['VOIDED', 'RETIRED', 'AWAITING_RETURN', 'ASSIGNED', 'IN_STOCK'] as const),
+        retirementKind: faker.helpers.arrayElement([faker.helpers.arrayElement(['DISPOSED', 'LOST'] as const), null]),
+        currentDepartment: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+            null
+          ]),
+          null
+        ]),
         holder: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
@@ -17986,6 +20372,7 @@ export const getDeviceDetailResponseDtoMock = (
         state: faker.helpers.arrayElement([
           'RETIRED',
           'UNREGISTERED',
+          'NO_COLLECTOR',
           'COLLECTION_STOPPED',
           'ACTIVE',
           'AWAITING_ACKNOWLEDGEMENT'
@@ -17994,6 +20381,7 @@ export const getDeviceDetailResponseDtoMock = (
           state: faker.helpers.arrayElement([
             'RETIRED',
             'UNREGISTERED',
+            'NO_COLLECTOR',
             'COLLECTION_STOPPED',
             'ACTIVE',
             'AWAITING_ACKNOWLEDGEMENT'
@@ -18001,6 +20389,7 @@ export const getDeviceDetailResponseDtoMock = (
           lastAcceptedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
         },
         signatureRecorded: faker.datatype.boolean(),
+        signatureMissing: faker.datatype.boolean(),
         retiredAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
         acknowledgedFrom: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
         latestAcknowledgement: faker.helpers.arrayElement([
@@ -18040,14 +20429,36 @@ export const getDeviceDetailResponseDtoMock = (
                 'DEVICE_RETIRED',
                 'DEPARTURE',
                 'EMPLOYEE_LEFT',
-                'DEPARTURE_BLOCKED'
+                'DEPARTURE_BLOCKED',
+                'RETURNED'
               ] as const)
             },
             null
           ]),
           null
         ]),
-        retirementReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null])
+        retirementReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        conditionNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        voidedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+        voidReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        collectorInstalled: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+        openReturnTask: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              id: faker.string.uuid(),
+              dueOn: faker.date.past().toISOString().slice(0, 10),
+              departmentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+              actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+                id: faker.string.uuid(),
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+              })),
+              waiting: faker.datatype.boolean()
+            },
+            null
+          ]),
+          null
+        ])
       },
       null
     ]),
@@ -18067,8 +20478,27 @@ export const getDevicePageResponseDtoMock = (
         items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
           id: faker.string.uuid(),
           assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          deviceType: faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const),
+          serialNumber: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          assetCodeOrigin: faker.helpers.arrayElement(['GENERATED', 'LEGACY'] as const),
           hostname: faker.string.alpha({ length: { min: 10, max: 20 } }),
           os: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+          custody: faker.helpers.arrayElement([
+            'VOIDED',
+            'RETIRED',
+            'AWAITING_RETURN',
+            'ASSIGNED',
+            'IN_STOCK'
+          ] as const),
+          retirementKind: faker.helpers.arrayElement([faker.helpers.arrayElement(['DISPOSED', 'LOST'] as const), null]),
+          currentDepartment: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
           holder: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
               {
@@ -18085,6 +20515,7 @@ export const getDevicePageResponseDtoMock = (
           state: faker.helpers.arrayElement([
             'RETIRED',
             'UNREGISTERED',
+            'NO_COLLECTOR',
             'COLLECTION_STOPPED',
             'ACTIVE',
             'AWAITING_ACKNOWLEDGEMENT'
@@ -18093,6 +20524,7 @@ export const getDevicePageResponseDtoMock = (
             state: faker.helpers.arrayElement([
               'RETIRED',
               'UNREGISTERED',
+              'NO_COLLECTOR',
               'COLLECTION_STOPPED',
               'ACTIVE',
               'AWAITING_ACKNOWLEDGEMENT'
@@ -18100,6 +20532,7 @@ export const getDevicePageResponseDtoMock = (
             lastAcceptedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
           },
           signatureRecorded: faker.datatype.boolean(),
+          signatureMissing: faker.datatype.boolean(),
           retiredAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
         })),
         pagination: {
@@ -18146,13 +20579,16 @@ export const getDeviceRegistrationPageResponseDtoMock = (
               'DEVICE_RETIRED',
               'DEPARTURE',
               'EMPLOYEE_LEFT',
-              'DEPARTURE_BLOCKED'
+              'DEPARTURE_BLOCKED',
+              'RETURNED'
             ] as const),
             null
           ]),
           acknowledgedFrom: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
           collectionStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          collectorInstalled: faker.datatype.boolean(),
           signatureRecorded: faker.datatype.boolean(),
+          signatureMissing: faker.datatype.boolean(),
           lastAcceptedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
         })),
         pagination: {
@@ -18169,12 +20605,644 @@ export const getDeviceRegistrationPageResponseDtoMock = (
   ...overrideResponse
 })
 
+export const getDeviceInitialRecordBodyDtoMock = (
+  overrideResponse: Partial<DeviceInitialRecordBodyDto> = {}
+): DeviceInitialRecordBodyDto => ({
+  deviceType: faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const),
+  hostname: faker.string.alpha({ length: { min: 1, max: 63 } }),
+  os: faker.string.alpha({ length: { min: 1, max: 60 } }),
+  serialNumber: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 100 } }), undefined]),
+  bundledPlanIds: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => faker.string.uuid()),
+    undefined
+  ]),
+  holderEmployeeId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  handedOverOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), undefined]),
+  collectorInstalled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
+  assetCode: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 64 } }), undefined]),
+  keyActivations: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(() => ({
+      ...getDeviceInitialRecordBodyDtoResponseKeyActivationsItemMock()
+    })),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
 export const getHolderChangeBodyDtoMock = (
   overrideResponse: Partial<HolderChangeBodyDto> = {}
-): HolderChangeBodyDto => ({ holderEmployeeId: faker.string.uuid(), ...overrideResponse })
+): HolderChangeBodyDto => ({
+  holderEmployeeId: faker.string.uuid(),
+  collectorInstalled: faker.datatype.boolean(),
+  softwareRemoval: faker.helpers.arrayElement([
+    {
+      outcome: faker.helpers.arrayElement(['REMOVED', 'NOT_REMOVABLE'] as const),
+      note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 1000 } }), undefined])
+    },
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceReplacementBodyDtoMock = (
+  overrideResponse: Partial<DeviceReplacementBodyDto> = {}
+): DeviceReplacementBodyDto => ({
+  replacementDeviceId: faker.string.uuid(),
+  condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+  conditionNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  softwareRemoval: {
+    outcome: faker.helpers.arrayElement(['REMOVED', 'NOT_REMOVABLE'] as const),
+    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 1000 } }), undefined])
+  },
+  collectorInstalled: faker.datatype.boolean(),
+  activations: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+      ...getDeviceReplacementBodyDtoResponseActivationsItemMock()
+    })),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceReplacementResponseDtoMock = (
+  overrideResponse: Partial<DeviceReplacementResponseDto> = {}
+): DeviceReplacementResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        returnedDeviceId: faker.string.uuid(),
+        replacementDevice: {
+          id: faker.string.uuid(),
+          assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          deviceType: faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const),
+          serialNumber: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          assetCodeOrigin: faker.helpers.arrayElement(['GENERATED', 'LEGACY'] as const),
+          hostname: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          os: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+          custody: faker.helpers.arrayElement([
+            'VOIDED',
+            'RETIRED',
+            'AWAITING_RETURN',
+            'ASSIGNED',
+            'IN_STOCK'
+          ] as const),
+          retirementKind: faker.helpers.arrayElement([faker.helpers.arrayElement(['DISPOSED', 'LOST'] as const), null]),
+          currentDepartment: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          holder: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+              },
+              null
+            ]),
+            null
+          ]),
+          registrationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          registeredFrom: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+          state: faker.helpers.arrayElement([
+            'RETIRED',
+            'UNREGISTERED',
+            'NO_COLLECTOR',
+            'COLLECTION_STOPPED',
+            'ACTIVE',
+            'AWAITING_ACKNOWLEDGEMENT'
+          ] as const),
+          collection: {
+            state: faker.helpers.arrayElement([
+              'RETIRED',
+              'UNREGISTERED',
+              'NO_COLLECTOR',
+              'COLLECTION_STOPPED',
+              'ACTIVE',
+              'AWAITING_ACKNOWLEDGEMENT'
+            ] as const),
+            lastAcceptedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
+          },
+          signatureRecorded: faker.datatype.boolean(),
+          signatureMissing: faker.datatype.boolean(),
+          retiredAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          acknowledgedFrom: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          latestAcknowledgement: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                noticeVersionNumber: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+                acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+              },
+              null
+            ]),
+            null
+          ]),
+          latestSignatureRecord: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                documentId: faker.string.uuid(),
+                noticeVersionNumber: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+                recordedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+              },
+              null
+            ]),
+            null
+          ]),
+          lastEnd: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                holder: {
+                  id: faker.string.uuid(),
+                  employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                  fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+                },
+                validUntil: faker.date.past().toISOString().slice(0, 10),
+                endedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+                endCause: faker.helpers.arrayElement([
+                  'HOLDER_CHANGED',
+                  'DEVICE_RETIRED',
+                  'DEPARTURE',
+                  'EMPLOYEE_LEFT',
+                  'DEPARTURE_BLOCKED',
+                  'RETURNED'
+                ] as const)
+              },
+              null
+            ]),
+            null
+          ]),
+          retirementReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          conditionNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          voidedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          voidReason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          collectorInstalled: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+          openReturnTask: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                dueOn: faker.date.past().toISOString().slice(0, 10),
+                departmentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+                actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(
+                  () => ({ id: faker.string.uuid(), fullName: faker.string.alpha({ length: { min: 10, max: 20 } }) })
+                ),
+                waiting: faker.datatype.boolean()
+              },
+              null
+            ]),
+            null
+          ])
+        },
+        movedActivations: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          activationId: faker.string.uuid(),
+          overActivationCap: faker.datatype.boolean()
+        }))
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceReturnBodyDtoMock = (
+  overrideResponse: Partial<DeviceReturnBodyDto> = {}
+): DeviceReturnBodyDto => ({
+  condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+  conditionNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  softwareRemoval: {
+    outcome: faker.helpers.arrayElement(['REMOVED', 'NOT_REMOVABLE'] as const),
+    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 1000 } }), undefined])
+  },
+  ...overrideResponse
+})
+
+export const getConditionChangeBodyDtoMock = (
+  overrideResponse: Partial<ConditionChangeBodyDto> = {}
+): ConditionChangeBodyDto => ({
+  condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+  note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  ...overrideResponse
+})
 
 export const getRetirementBodyDtoMock = (overrideResponse: Partial<RetirementBodyDto> = {}): RetirementBodyDto => ({
+  retirementKind: faker.helpers.arrayElement(['DISPOSED', 'LOST'] as const),
   reason: faker.string.alpha({ length: { min: 1, max: 1000 } }),
+  activationDecisions: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+      ...getRetirementBodyDtoResponseActivationDecisionsItemMock()
+    })),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceVoidBodyDtoMock = (overrideResponse: Partial<DeviceVoidBodyDto> = {}): DeviceVoidBodyDto => ({
+  reason: faker.string.alpha({ length: { min: 1, max: 1000 } }),
+  ...overrideResponse
+})
+
+export const getDeviceReturnTaskPageResponseDtoMock = (
+  overrideResponse: Partial<DeviceReturnTaskPageResponseDto> = {}
+): DeviceReturnTaskPageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          device: {
+            id: faker.string.uuid(),
+            assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            hostname: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          employee: {
+            id: faker.string.uuid(),
+            employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          offboardingCaseId: faker.string.uuid(),
+          department: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            bySubstitute: faker.datatype.boolean()
+          })),
+          waiting: faker.datatype.boolean(),
+          dueOn: faker.date.past().toISOString().slice(0, 10),
+          overdue: faker.datatype.boolean(),
+          state: faker.helpers.arrayElement(['OPEN', 'RECEIVED', 'NOT_RECOVERED', 'CANCELLED'] as const),
+          handledAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceReturnTaskCompleteBodyDtoMock = (
+  overrideResponse: Partial<DeviceReturnTaskCompleteBodyDto> = {}
+): DeviceReturnTaskCompleteBodyDto => ({
+  outcome: faker.helpers.arrayElement(['RECEIVED', 'NOT_RECOVERED'] as const),
+  condition: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const),
+    undefined
+  ]),
+  conditionNote: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  softwareRemoval: faker.helpers.arrayElement([
+    {
+      outcome: faker.helpers.arrayElement(['REMOVED', 'NOT_REMOVABLE'] as const),
+      note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 1000 } }), undefined])
+    },
+    undefined
+  ]),
+  reason: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 1000 } }), undefined]),
+  activationDecisions: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({
+      ...getDeviceReturnTaskCompleteBodyDtoResponseActivationDecisionsItemMock()
+    })),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceReturnTaskResponseDtoMock = (
+  overrideResponse: Partial<DeviceReturnTaskResponseDto> = {}
+): DeviceReturnTaskResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        task: {
+          id: faker.string.uuid(),
+          device: {
+            id: faker.string.uuid(),
+            assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            hostname: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          employee: {
+            id: faker.string.uuid(),
+            employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          offboardingCaseId: faker.string.uuid(),
+          department: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+              null
+            ]),
+            null
+          ]),
+          actingItAdmins: Array.from({ length: faker.number.int({ min: 1, max: 2 }) }, (_, i) => i + 1).map(() => ({
+            id: faker.string.uuid(),
+            fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            bySubstitute: faker.datatype.boolean()
+          })),
+          waiting: faker.datatype.boolean(),
+          dueOn: faker.date.past().toISOString().slice(0, 10),
+          overdue: faker.datatype.boolean(),
+          state: faker.helpers.arrayElement(['OPEN', 'RECEIVED', 'NOT_RECOVERED', 'CANCELLED'] as const),
+          handledAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceHolderSoftwarePageResponseDtoMock = (
+  overrideResponse: Partial<DeviceHolderSoftwarePageResponseDto> = {}
+): DeviceHolderSoftwarePageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        holder: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            {
+              id: faker.string.uuid(),
+              employeeCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              fullName: faker.string.alpha({ length: { min: 10, max: 20 } })
+            },
+            null
+          ]),
+          null
+        ]),
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          assignmentId: faker.string.uuid(),
+          applicationName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          planName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          grantedOn: faker.date.past().toISOString().slice(0, 10),
+          endsOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null])
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getOpenDeviceActivationBodyDtoMock = (
+  overrideResponse: Partial<OpenDeviceActivationBodyDto> = {}
+): OpenDeviceActivationBodyDto => ({
+  planId: faker.string.uuid(),
+  licenseKeyId: faker.helpers.arrayElement([faker.string.uuid(), undefined]),
+  ...overrideResponse
+})
+
+export const getOpenedDeviceActivationResponseDtoMock = (
+  overrideResponse: Partial<OpenedDeviceActivationResponseDto> = {}
+): OpenedDeviceActivationResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        activation: {
+          id: faker.string.uuid(),
+          deviceId: faker.string.uuid(),
+          planId: faker.string.uuid(),
+          licenseKeyId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          keyMasked: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          keyWithdrawn: faker.datatype.boolean(),
+          origin: faker.helpers.arrayElement(['OPERATION', 'INITIAL'] as const),
+          movedFromActivationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          activatedOn: faker.date.past().toISOString().slice(0, 10),
+          activatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          overActivationCap: faker.datatype.boolean(),
+          deactivatedOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+          deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          endCause: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              'DEACTIVATED',
+              'MOVED',
+              'DEVICE_DISPOSED',
+              'DEVICE_LOST',
+              'DEVICE_VOIDED'
+            ] as const),
+            null
+          ]),
+          licenseReleased: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+        },
+        activationsUsed: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+        maxActivations: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 9007199254740991 }), null]),
+        overActivationCap: faker.datatype.boolean()
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceActivationPageResponseDtoMock = (
+  overrideResponse: Partial<DeviceActivationPageResponseDto> = {}
+): DeviceActivationPageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          id: faker.string.uuid(),
+          device: {
+            id: faker.string.uuid(),
+            assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            custody: faker.helpers.arrayElement([
+              'VOIDED',
+              'RETIRED',
+              'AWAITING_RETURN',
+              'ASSIGNED',
+              'IN_STOCK'
+            ] as const),
+            condition: faker.helpers.arrayElement(['USABLE', 'IN_REPAIR', 'BROKEN'] as const)
+          },
+          plan: {
+            id: faker.string.uuid(),
+            name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            keyBinding: faker.helpers.arrayElement(['DEVICE_KEY', 'DEVICE_BUNDLED'] as const)
+          },
+          application: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          licenseKey: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              {
+                id: faker.string.uuid(),
+                masked: faker.string.alpha({ length: { min: 10, max: 20 } }),
+                withdrawn: faker.datatype.boolean()
+              },
+              null
+            ]),
+            null
+          ]),
+          lotId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          origin: faker.helpers.arrayElement(['OPERATION', 'INITIAL'] as const),
+          activatedOn: faker.date.past().toISOString().slice(0, 10),
+          deactivatedOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+          endCause: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([
+              'DEACTIVATED',
+              'MOVED',
+              'DEVICE_DISPOSED',
+              'DEVICE_LOST',
+              'DEVICE_VOIDED'
+            ] as const),
+            null
+          ]),
+          licenseReleased: faker.helpers.arrayElement([faker.datatype.boolean(), null]),
+          overActivationCap: faker.datatype.boolean(),
+          needsKeyReplacement: faker.datatype.boolean()
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeactivateDeviceActivationBodyDtoMock = (
+  overrideResponse: Partial<DeactivateDeviceActivationBodyDto> = {}
+): DeactivateDeviceActivationBodyDto => ({
+  licenseRelease: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['RETURN_TO_LOT', 'LOST_WITH_DEVICE'] as const),
+    undefined
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceActivationResponseDtoMock = (
+  overrideResponse: Partial<DeviceActivationResponseDto> = {}
+): DeviceActivationResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        id: faker.string.uuid(),
+        deviceId: faker.string.uuid(),
+        planId: faker.string.uuid(),
+        licenseKeyId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        subscriptionId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        keyMasked: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        keyWithdrawn: faker.datatype.boolean(),
+        origin: faker.helpers.arrayElement(['OPERATION', 'INITIAL'] as const),
+        movedFromActivationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        activatedOn: faker.date.past().toISOString().slice(0, 10),
+        activatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        overActivationCap: faker.datatype.boolean(),
+        deactivatedOn: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+        deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+        endCause: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            'DEACTIVATED',
+            'MOVED',
+            'DEVICE_DISPOSED',
+            'DEVICE_LOST',
+            'DEVICE_VOIDED'
+          ] as const),
+          null
+        ]),
+        licenseReleased: faker.helpers.arrayElement([faker.datatype.boolean(), null])
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getMoveDeviceActivationBodyDtoMock = (
+  overrideResponse: Partial<MoveDeviceActivationBodyDto> = {}
+): MoveDeviceActivationBodyDto => ({ targetDeviceId: faker.string.uuid(), ...overrideResponse })
+
+export const getMeDeviceSoftwarePageResponseDtoMock = (
+  overrideResponse: Partial<MeDeviceSoftwarePageResponseDto> = {}
+): MeDeviceSoftwarePageResponseDto => ({
+  success: faker.helpers.arrayElement([true] as const),
+  message: faker.helpers.fromRegExp('^[A-Z][A-Z0-9_]*(\\.[A-Z0-9_]+)+$'),
+  data: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      {
+        items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          activationId: faker.string.uuid(),
+          device: {
+            id: faker.string.uuid(),
+            assetCode: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            hostname: faker.string.alpha({ length: { min: 10, max: 20 } })
+          },
+          plan: {
+            id: faker.string.uuid(),
+            name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            keyBinding: faker.helpers.arrayElement(['DEVICE_KEY', 'DEVICE_BUNDLED'] as const)
+          },
+          application: { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+          activatedOn: faker.date.past().toISOString().slice(0, 10)
+        })),
+        pagination: {
+          page: faker.number.int({ min: 0, max: 9007199254740991 }),
+          pageSize: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalItems: faker.number.int({ min: 0, max: 9007199254740991 }),
+          totalPages: faker.number.int({ min: 0, max: 9007199254740991 })
+        }
+      },
+      null
+    ]),
+    null
+  ]),
+  ...overrideResponse
+})
+
+export const getDeviceAttributesBodyDtoMock = (
+  overrideResponse: Partial<DeviceAttributesBodyDto> = {}
+): DeviceAttributesBodyDto => ({
+  expectedUpdatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  hostname: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 63 } }), undefined]),
+  os: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 60 } }), undefined]),
+  serialNumber: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 1, max: 100 } }), null]),
+    undefined
+  ]),
+  deviceType: faker.helpers.arrayElement([faker.helpers.arrayElement(['LAP', 'PC', 'OTH'] as const), undefined]),
   ...overrideResponse
 })
 
@@ -18251,7 +21319,8 @@ export const getMyDevicePageResponseDtoMock = (
             'UNACKNOWLEDGED',
             'ACKNOWLEDGED',
             'STOPPED',
-            'ENDED'
+            'ENDED',
+            'NOT_REQUIRED'
           ] as const),
           acknowledgedVersionNumber: faker.helpers.arrayElement([
             faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
@@ -18262,6 +21331,7 @@ export const getMyDevicePageResponseDtoMock = (
           canAcknowledge: faker.datatype.boolean(),
           blockedReason: faker.helpers.arrayElement([
             faker.helpers.arrayElement([
+              'COLLECTOR_NOT_INSTALLED',
               'SIGNATURE_RECORD_MISSING',
               'NOTICE_NOT_PUBLISHED',
               'REGISTRATION_ENDED',
@@ -20908,7 +23978,7 @@ export const getOnboardingChecklistResponseDtoMock = (
     faker.helpers.arrayElement([
       {
         steps: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
-          step: faker.number.int({ min: 1, max: 5 }),
+          step: faker.number.int({ min: 1, max: 6 }),
           key: faker.string.alpha({ length: { min: 10, max: 20 } }),
           status: faker.helpers.arrayElement(['DONE', 'INCOMPLETE', 'BLOCKED', 'NOT_AVAILABLE'] as const),
           reasons: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
@@ -20941,6 +24011,10 @@ export const getOnboardingChecklistResponseDtoMock = (
                 assignments: faker.number.int({ min: 0, max: 9007199254740991 }),
                 closed: faker.datatype.boolean(),
                 closedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])
+              },
+              {
+                initialRecords: faker.number.int({ min: 0, max: 9007199254740991 }),
+                signaturesMissing: faker.number.int({ min: 0, max: 9007199254740991 })
               }
             ]),
             undefined
@@ -22719,7 +25793,8 @@ export const getEscalationResponseDtoMock = (
               'MACHINE_ACCOUNT',
               'TRANSFER_GRACE',
               'LEAVE_OR_HANDOVER',
-              'NO_DEPARTMENT'
+              'NO_DEPARTMENT',
+              'NOT_IN_CHARGE'
             ] as const),
             null
           ]),
@@ -23154,6 +26229,22 @@ export const getItAdminDashboardResponseDtoMock = (
                 ] as const),
                 null
               ])
+            },
+            revocationFailed: {
+              state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+              count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+              sourceOperationId: faker.helpers.arrayElement([
+                faker.string.alpha({ length: { min: 10, max: 20 } }),
+                null
+              ]),
+              reason: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                  'FINANCE_FIGURES_NOT_DELIVERED',
+                  'USAGE_DATA_NOT_DELIVERED',
+                  'NO_DATA_SOURCE'
+                ] as const),
+                null
+              ])
             }
           },
           seatsReturned: {
@@ -23191,6 +26282,19 @@ export const getItAdminDashboardResponseDtoMock = (
             }
           },
           plansBelowVendorAdminMinimum: {
+            state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+            count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+            sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+            reason: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'FINANCE_FIGURES_NOT_DELIVERED',
+                'USAGE_DATA_NOT_DELIVERED',
+                'NO_DATA_SOURCE'
+              ] as const),
+              null
+            ])
+          },
+          workspacesBelowVendorAdminMinimum: {
             state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
             count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
             sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -23347,6 +26451,32 @@ export const getItAdminDashboardResponseDtoMock = (
             ])
           },
           ghostSeats: {
+            state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+            count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+            sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+            reason: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'FINANCE_FIGURES_NOT_DELIVERED',
+                'USAGE_DATA_NOT_DELIVERED',
+                'NO_DATA_SOURCE'
+              ] as const),
+              null
+            ])
+          },
+          deviceReturnTasksOpen: {
+            state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+            count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+            sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+            reason: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'FINANCE_FIGURES_NOT_DELIVERED',
+                'USAGE_DATA_NOT_DELIVERED',
+                'NO_DATA_SOURCE'
+              ] as const),
+              null
+            ])
+          },
+          deviceReturnTasksOverdue: {
             state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
             count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
             sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -23528,6 +26658,22 @@ export const getSuperAdminDashboardResponseDtoMock = (
                 ] as const),
                 null
               ])
+            },
+            revocationFailed: {
+              state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+              count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+              sourceOperationId: faker.helpers.arrayElement([
+                faker.string.alpha({ length: { min: 10, max: 20 } }),
+                null
+              ]),
+              reason: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                  'FINANCE_FIGURES_NOT_DELIVERED',
+                  'USAGE_DATA_NOT_DELIVERED',
+                  'NO_DATA_SOURCE'
+                ] as const),
+                null
+              ])
             }
           },
           seatsReturned: {
@@ -23565,6 +26711,19 @@ export const getSuperAdminDashboardResponseDtoMock = (
             }
           },
           plansBelowVendorAdminMinimum: {
+            state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
+            count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
+            sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+            reason: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'FINANCE_FIGURES_NOT_DELIVERED',
+                'USAGE_DATA_NOT_DELIVERED',
+                'NO_DATA_SOURCE'
+              ] as const),
+              null
+            ])
+          },
+          workspacesBelowVendorAdminMinimum: {
             state: faker.helpers.arrayElement(['COUNTED', 'AT_SOURCE', 'NOT_AVAILABLE'] as const),
             count: faker.helpers.arrayElement([faker.number.int({ min: 0, max: 9007199254740991 }), null]),
             sourceOperationId: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -23800,6 +26959,10 @@ export const getDepartmentResponseDtoResponseMock = (): DepartmentResponseDtoRes
 
 export const getUpdateDepartmentRequestMock = (): UpdateDepartmentRequest => ({ ...getUpdateDepartmentBodyDtoMock() })
 
+export const getDepartmentUpdateResponseDtoResponseMock = (): DepartmentUpdateResponseDtoResponse => ({
+  ...getDepartmentUpdateResponseDtoMock()
+})
+
 export const getDeactivateDepartmentRequestMock = (): DeactivateDepartmentRequest => ({
   ...getDeactivateDepartmentBodyDtoMock()
 })
@@ -23825,6 +26988,34 @@ export const getDesignateSuccessorRequestMock = (): DesignateSuccessorRequest =>
 
 export const getClearSuccessorRequestMock = (): ClearSuccessorRequest => ({ ...getClearSuccessorBodyDtoMock() })
 
+export const getAppointDepartmentItSubstituteRequestMock = (): AppointDepartmentItSubstituteRequest => ({
+  ...getAppointDepartmentItSubstituteBodyDtoMock()
+})
+
+export const getAppointDepartmentItSubstituteResponseDtoResponseMock =
+  (): AppointDepartmentItSubstituteResponseDtoResponse => ({ ...getAppointDepartmentItSubstituteResponseDtoMock() })
+
+export const getDepartmentItSubstituteResponseDtoResponseMock = (): DepartmentItSubstituteResponseDtoResponse => ({
+  ...getDepartmentItSubstituteResponseDtoMock()
+})
+
+export const getDepartmentItSubstitutePageResponseDtoResponseMock =
+  (): DepartmentItSubstitutePageResponseDtoResponse => ({ ...getDepartmentItSubstitutePageResponseDtoMock() })
+
+export const getAppointUnplacedWorkDesignationRequestMock = (): AppointUnplacedWorkDesignationRequest => ({
+  ...getAppointUnplacedWorkDesignationBodyDtoMock()
+})
+
+export const getAppointUnplacedWorkDesignationResponseDtoResponseMock =
+  (): AppointUnplacedWorkDesignationResponseDtoResponse => ({ ...getAppointUnplacedWorkDesignationResponseDtoMock() })
+
+export const getUnplacedWorkDesignationPageResponseDtoResponseMock =
+  (): UnplacedWorkDesignationPageResponseDtoResponse => ({ ...getUnplacedWorkDesignationPageResponseDtoMock() })
+
+export const getUnplacedWorkDesignationResponseDtoResponseMock = (): UnplacedWorkDesignationResponseDtoResponse => ({
+  ...getUnplacedWorkDesignationResponseDtoMock()
+})
+
 export const getRecordTransferRequestMock = (): RecordTransferRequest => ({ ...getRecordTransferBodyDtoMock() })
 
 export const getTransferRecordedResponseDtoResponseMock = (): TransferRecordedResponseDtoResponse => ({
@@ -23848,6 +27039,9 @@ export const getRescheduleTransferRequestMock = (): RescheduleTransferRequest =>
 })
 
 export const getCancelTransferRequestMock = (): CancelTransferRequest => ({ ...getCancelTransferBodyDtoMock() })
+
+export const getTransferRevocationReopenedResponseDtoResponseMock =
+  (): TransferRevocationReopenedResponseDtoResponse => ({ ...getTransferRevocationReopenedResponseDtoMock() })
 
 export const getStartLeaveRequestMock = (): StartLeaveRequest => ({ ...getStartLeaveBodyDtoMock() })
 
@@ -23969,6 +27163,30 @@ export const getRejectNoticeRequestMock = (): RejectNoticeRequest => ({ ...getRe
 export const getRecordNoticeRequestMock = (): RecordNoticeRequest => ({ ...getRecordNoticeBodyDtoMock() })
 
 export const getLinkNoticeRequestMock = (): LinkNoticeRequest => ({ ...getLinkNoticeBodyDtoMock() })
+
+export const getLicenseLotPageResponseDtoResponseMock = (): LicenseLotPageResponseDtoResponse => ({
+  ...getLicenseLotPageResponseDtoMock()
+})
+
+export const getCreateLicenseLotRequestMock = (): CreateLicenseLotRequest => ({ ...getCreateLicenseLotBodyDtoMock() })
+
+export const getLicenseLotCreatedResponseDtoResponseMock = (): LicenseLotCreatedResponseDtoResponse => ({
+  ...getLicenseLotCreatedResponseDtoMock()
+})
+
+export const getLicenseLotDetailResponseDtoResponseMock = (): LicenseLotDetailResponseDtoResponse => ({
+  ...getLicenseLotDetailResponseDtoMock()
+})
+
+export const getUpdateLicenseLotRequestMock = (): UpdateLicenseLotRequest => ({ ...getUpdateLicenseLotBodyDtoMock() })
+
+export const getChangeLicenseLotResponsibleRequestMock = (): ChangeLicenseLotResponsibleRequest => ({
+  ...getChangeLicenseLotResponsibleBodyDtoMock()
+})
+
+export const getLicenseLotChangeResponseDtoResponseMock = (): LicenseLotChangeResponseDtoResponse => ({
+  ...getLicenseLotChangeResponseDtoMock()
+})
 
 export const getVendorGroupPageResponseDtoResponseMock = (): VendorGroupPageResponseDtoResponse => ({
   ...getVendorGroupPageResponseDtoMock()
@@ -24128,6 +27346,61 @@ export const getUpdateSubscriptionRequestMock = (): UpdateSubscriptionRequest =>
   ...getUpdateSubscriptionBodyDtoMock()
 })
 
+export const getAddSubscriptionLineRequestMock = (): AddSubscriptionLineRequest => ({
+  ...getAddSubscriptionLineBodyDtoMock()
+})
+
+export const getSubscriptionLineResponseDtoResponseMock = (): SubscriptionLineResponseDtoResponse => ({
+  ...getSubscriptionLineResponseDtoMock()
+})
+
+export const getUpdateSubscriptionLineRequestMock = (): UpdateSubscriptionLineRequest => ({
+  ...getUpdateSubscriptionLineBodyDtoMock()
+})
+
+export const getSeatChangePageResponseDtoResponseMock = (): SeatChangePageResponseDtoResponse => ({
+  ...getSeatChangePageResponseDtoMock()
+})
+
+export const getSeatCorrectionRequestMock = (): SeatCorrectionRequest => ({ ...getSeatCorrectionBodyDtoMock() })
+
+export const getSeatCorrectionResponseDtoResponseMock = (): SeatCorrectionResponseDtoResponse => ({
+  ...getSeatCorrectionResponseDtoMock()
+})
+
+export const getSeatReductionRequestMock = (): SeatReductionRequest => ({ ...getSeatReductionBodyDtoMock() })
+
+export const getChangeResponsibleRequestMock = (): ChangeResponsibleRequest => ({
+  ...getChangeResponsibleBodyDtoMock()
+})
+
+export const getSubscriptionResponsibleChangeResponseDtoResponseMock =
+  (): SubscriptionResponsibleChangeResponseDtoResponse => ({ ...getSubscriptionResponsibleChangeResponseDtoMock() })
+
+export const getWorkspacePageResponseDtoResponseMock = (): WorkspacePageResponseDtoResponse => ({
+  ...getWorkspacePageResponseDtoMock()
+})
+
+export const getCreateWorkspaceRequestMock = (): CreateWorkspaceRequest => ({ ...getCreateWorkspaceBodyDtoMock() })
+
+export const getWorkspaceDetailResponseDtoResponseMock = (): WorkspaceDetailResponseDtoResponse => ({
+  ...getWorkspaceDetailResponseDtoMock()
+})
+
+export const getUpdateWorkspaceRequestMock = (): UpdateWorkspaceRequest => ({ ...getUpdateWorkspaceBodyDtoMock() })
+
+export const getSetWorkspaceAdminsRequestMock = (): SetWorkspaceAdminsRequest => ({
+  ...getSetWorkspaceAdminsBodyDtoMock()
+})
+
+export const getChangeWorkspaceResponsibleRequestMock = (): ChangeWorkspaceResponsibleRequest => ({
+  ...getChangeWorkspaceResponsibleBodyDtoMock()
+})
+
+export const getWorkspaceChangeResponseDtoResponseMock = (): WorkspaceChangeResponseDtoResponse => ({
+  ...getWorkspaceChangeResponseDtoMock()
+})
+
 export const getRetirementResponseDtoResponseMock = (): RetirementResponseDtoResponse => ({
   ...getRetirementResponseDtoMock()
 })
@@ -24285,6 +27558,10 @@ export const getWithdrawalRequestMock = (): WithdrawalRequest => ({ ...getWithdr
 
 export const getKeyResponseDtoResponseMock = (): KeyResponseDtoResponse => ({ ...getKeyResponseDtoMock() })
 
+export const getUpdateKeyRequestMock = (): UpdateKeyRequest => ({ ...getUpdateKeyBodyDtoMock() })
+
+export const getImportIntoLotRequestMock = (): ImportIntoLotRequest => ({ ...getImportIntoLotBodyDtoMock() })
+
 export const getExpiryQueuePageResponseDtoResponseMock = (): ExpiryQueuePageResponseDtoResponse => ({
   ...getExpiryQueuePageResponseDtoMock()
 })
@@ -24356,8 +27633,19 @@ export const getSubscriptionRenewalOutcomeRequestMock = (): SubscriptionRenewalO
 export const getSubscriptionDeadlineEventPageResponseDtoResponseMock =
   (): SubscriptionDeadlineEventPageResponseDtoResponse => ({ ...getSubscriptionDeadlineEventPageResponseDtoMock() })
 
+export const getSubscriptionRenewalMissedAdjustmentKpiResponseDtoResponseMock =
+  (): SubscriptionRenewalMissedAdjustmentKpiResponseDtoResponse => ({
+    ...getSubscriptionRenewalMissedAdjustmentKpiResponseDtoMock()
+  })
+
 export const getStockSummaryResponseDtoResponseMock = (): StockSummaryResponseDtoResponse => ({
   ...getStockSummaryResponseDtoMock()
+})
+
+export const getSeatPurchaseRequestMock = (): SeatPurchaseRequest => ({ ...getSeatPurchaseBodyDtoMock() })
+
+export const getSeatPurchaseResponseDtoResponseMock = (): SeatPurchaseResponseDtoResponse => ({
+  ...getSeatPurchaseResponseDtoMock()
 })
 
 export const getAugmentedZodRequestMock = (): AugmentedZodRequest => ({ ...getAugmentedZodDtoMock() })
@@ -24800,9 +28088,73 @@ export const getDeviceRegistrationPageResponseDtoResponseMock = (): DeviceRegist
   ...getDeviceRegistrationPageResponseDtoMock()
 })
 
+export const getDeviceAttributesRequestMock = (): DeviceAttributesRequest => ({ ...getDeviceAttributesBodyDtoMock() })
+
+export const getDeviceInitialRecordRequestMock = (): DeviceInitialRecordRequest => ({
+  ...getDeviceInitialRecordBodyDtoMock()
+})
+
 export const getHolderChangeRequestMock = (): HolderChangeRequest => ({ ...getHolderChangeBodyDtoMock() })
 
+export const getDeviceReplacementRequestMock = (): DeviceReplacementRequest => ({
+  ...getDeviceReplacementBodyDtoMock()
+})
+
+export const getDeviceReplacementResponseDtoResponseMock = (): DeviceReplacementResponseDtoResponse => ({
+  ...getDeviceReplacementResponseDtoMock()
+})
+
+export const getDeviceReturnRequestMock = (): DeviceReturnRequest => ({ ...getDeviceReturnBodyDtoMock() })
+
+export const getConditionChangeRequestMock = (): ConditionChangeRequest => ({ ...getConditionChangeBodyDtoMock() })
+
 export const getRetirementRequestMock = (): RetirementRequest => ({ ...getRetirementBodyDtoMock() })
+
+export const getDeviceVoidRequestMock = (): DeviceVoidRequest => ({ ...getDeviceVoidBodyDtoMock() })
+
+export const getDeviceReturnTaskPageResponseDtoResponseMock = (): DeviceReturnTaskPageResponseDtoResponse => ({
+  ...getDeviceReturnTaskPageResponseDtoMock()
+})
+
+export const getDeviceReturnTaskCompleteRequestMock = (): DeviceReturnTaskCompleteRequest => ({
+  ...getDeviceReturnTaskCompleteBodyDtoMock()
+})
+
+export const getDeviceReturnTaskResponseDtoResponseMock = (): DeviceReturnTaskResponseDtoResponse => ({
+  ...getDeviceReturnTaskResponseDtoMock()
+})
+
+export const getDeviceHolderSoftwarePageResponseDtoResponseMock = (): DeviceHolderSoftwarePageResponseDtoResponse => ({
+  ...getDeviceHolderSoftwarePageResponseDtoMock()
+})
+
+export const getOpenDeviceActivationRequestMock = (): OpenDeviceActivationRequest => ({
+  ...getOpenDeviceActivationBodyDtoMock()
+})
+
+export const getOpenedDeviceActivationResponseDtoResponseMock = (): OpenedDeviceActivationResponseDtoResponse => ({
+  ...getOpenedDeviceActivationResponseDtoMock()
+})
+
+export const getDeviceActivationPageResponseDtoResponseMock = (): DeviceActivationPageResponseDtoResponse => ({
+  ...getDeviceActivationPageResponseDtoMock()
+})
+
+export const getDeactivateDeviceActivationRequestMock = (): DeactivateDeviceActivationRequest => ({
+  ...getDeactivateDeviceActivationBodyDtoMock()
+})
+
+export const getDeviceActivationResponseDtoResponseMock = (): DeviceActivationResponseDtoResponse => ({
+  ...getDeviceActivationResponseDtoMock()
+})
+
+export const getMoveDeviceActivationRequestMock = (): MoveDeviceActivationRequest => ({
+  ...getMoveDeviceActivationBodyDtoMock()
+})
+
+export const getMeDeviceSoftwarePageResponseDtoResponseMock = (): MeDeviceSoftwarePageResponseDtoResponse => ({
+  ...getMeDeviceSoftwarePageResponseDtoMock()
+})
 
 export const getSignatureRecordRequestMock = (): SignatureRecordRequest => ({ ...getSignatureRecordBodyDtoMock() })
 

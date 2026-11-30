@@ -11,10 +11,13 @@ import type { SubscriptionResponseDtoDataCommitmentTermMonths } from './subscrip
 import type { SubscriptionResponseDtoDataDeadlineKind } from './subscriptionResponseDtoDataDeadlineKind'
 import type { SubscriptionResponseDtoDataExpiry } from './subscriptionResponseDtoDataExpiry'
 import type { SubscriptionResponseDtoDataKind } from './subscriptionResponseDtoDataKind'
+import type { SubscriptionResponseDtoDataLinesItem } from './subscriptionResponseDtoDataLinesItem'
 import type { SubscriptionResponseDtoDataMissingItem } from './subscriptionResponseDtoDataMissingItem'
+import type { SubscriptionResponseDtoDataMonthlyUnitPrice } from './subscriptionResponseDtoDataMonthlyUnitPrice'
 import type { SubscriptionResponseDtoDataNoticeDeadline } from './subscriptionResponseDtoDataNoticeDeadline'
 import type { SubscriptionResponseDtoDataOriginalPrice } from './subscriptionResponseDtoDataOriginalPrice'
 import type { SubscriptionResponseDtoDataResponsibleItAdmin } from './subscriptionResponseDtoDataResponsibleItAdmin'
+import type { SubscriptionResponseDtoDataSeatCounting } from './subscriptionResponseDtoDataSeatCounting'
 import type { SubscriptionResponseDtoDataSeats } from './subscriptionResponseDtoDataSeats'
 import type { SubscriptionResponseDtoDataStatus } from './subscriptionResponseDtoDataStatus'
 import type { SubscriptionResponseDtoDataTaxEstimate } from './subscriptionResponseDtoDataTaxEstimate'
@@ -23,6 +26,7 @@ import type { SubscriptionResponseDtoDataUnitPrice } from './subscriptionRespons
 import type { SubscriptionResponseDtoDataVendor } from './subscriptionResponseDtoDataVendor'
 import type { SubscriptionResponseDtoDataVendorAdminsItem } from './subscriptionResponseDtoDataVendorAdminsItem'
 import type { SubscriptionResponseDtoDataWarningsItem } from './subscriptionResponseDtoDataWarningsItem'
+import type { SubscriptionResponseDtoDataWorkspace } from './subscriptionResponseDtoDataWorkspace'
 
 /**
  * @nullable
@@ -51,6 +55,8 @@ export type SubscriptionResponseDtoData = {
   purchasedQuantity: number | null
   /** @nullable */
   unitPrice: SubscriptionResponseDtoDataUnitPrice
+  /** @nullable */
+  monthlyUnitPrice: SubscriptionResponseDtoDataMonthlyUnitPrice
   /** @nullable */
   originalPrice: SubscriptionResponseDtoDataOriginalPrice
   /** @nullable */
@@ -85,6 +91,17 @@ export type SubscriptionResponseDtoData = {
    * @nullable
    */
   vendorMinimumSeats: number | null
+  /** @nullable */
+  workspace: SubscriptionResponseDtoDataWorkspace
+  /** FIXED: a number of seats bought (the default). MEMBERS: the members the vendor counts; a one-month commitment only, with the payment day in renewalDate. It cannot change once the subscription is active. */
+  seatCounting: SubscriptionResponseDtoDataSeatCounting
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  minimumSeatsTotal: number | null
+  invoicedLater: boolean
   isPrimaryForPlan: boolean
   /**
    * SOON from the point of adjustment to the last day of the period (a plan by the year stays SOON past its deadline to cancel); EXPIRED the day after the last day of the period (the renewal day, else the end day; for a plan by the month that does not renew itself, its end day) while seats are still held; null before the point, for a purchase made once and when no date is known to count from.
@@ -125,4 +142,6 @@ export type SubscriptionResponseDtoData = {
   taxEstimate: SubscriptionResponseDtoDataTaxEstimate
   createdAt: string
   updatedAt: string
+  /** @maxItems 20 */
+  lines: SubscriptionResponseDtoDataLinesItem[]
 } | null

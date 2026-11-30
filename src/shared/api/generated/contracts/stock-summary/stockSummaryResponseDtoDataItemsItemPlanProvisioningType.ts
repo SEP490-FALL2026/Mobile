@@ -10,7 +10,6 @@ export type StockSummaryResponseDtoDataItemsItemPlanProvisioningType =
   (typeof StockSummaryResponseDtoDataItemsItemPlanProvisioningType)[keyof typeof StockSummaryResponseDtoDataItemsItemPlanProvisioningType]
 
 export const StockSummaryResponseDtoDataItemsItemPlanProvisioningType = {
-  K1: 'K1',
   K2: 'K2',
   K4: 'K4'
 } as const

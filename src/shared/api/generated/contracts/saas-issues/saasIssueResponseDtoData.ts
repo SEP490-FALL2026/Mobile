@@ -31,6 +31,10 @@ export type SaasIssueResponseDtoData = {
   reporter: SaasIssueResponseDtoDataReporter
   /** @nullable */
   department: SaasIssueResponseDtoDataDepartment
+  /**
+   * The IT Admin assigned to handle the report, or null while awaiting an IT Admin.
+   * @nullable
+   */
   assignedItAdmin: SaasIssueResponseDtoDataAssignedItAdmin
   responseDueOn: string
   overdue: boolean

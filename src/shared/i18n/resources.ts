@@ -481,6 +481,8 @@ export const resources = {
           },
           term: 'Request duration',
           termCostTitle: 'Cost by contract year',
+          vendorChargeMonthly: 'Estimated vendor charge until {{until}}: {{amount}} (billed monthly)',
+          vendorChargeOneOff: 'Estimated vendor charge until {{until}}: {{amount}} (one-time charge)',
           termCutAt: 'Contract-adjusted end date',
           tax: 'Estimated tax',
           totalPayable: 'Estimated total payable',
@@ -578,6 +580,14 @@ export const resources = {
           dateUnavailable: 'Invalid date returned by the server',
           plan: 'Plan: {{plan}}',
           provisioning: 'Provisioning type: {{type}}',
+          provisioningTypes: {
+            K1: 'Individual plan',
+            K2: 'Team plan',
+            K3: 'Enterprise plan',
+            K4: 'License key',
+            K5: 'Internal software'
+          },
+          unknownProvisioning: 'Provisioning type unavailable',
           unknownStatus: 'Unknown server status: {{status}}',
           start: 'Effective from: {{date}}',
           end: 'Expected end: {{date}}',
@@ -672,8 +682,15 @@ export const resources = {
             TERM_MONTHS_OUT_OF_RANGE: 'The duration is outside the permitted range.',
             TERM_NOT_ASKED: 'This plan does not require a duration.',
             TERM_LONG_TERM_NOT_ALLOWED: 'Your account must request a fixed duration.',
-            TERM_CONTRACT_ENDED: 'Your contract has ended. Contact your administrator.'
+            TERM_CONTRACT_ENDED: 'Your contract has ended. Contact your administrator.',
+            K1_ANNUAL_TERM_FIXED: 'Annual individual subscriptions have a fixed duration of 12 months.',
+            K1_ANNUAL_CONTRACT_TOO_SHORT: 'Your contract has fewer than 12 months remaining. Choose a monthly plan.'
           },
+          unknownTermRefusal: 'The server rejected the requested duration. Check the duration and review again.',
+          notStarted: 'You have not reached your start date in the department.',
+          deviceBound: 'This software comes with a company device. Contact IT Admin for access.',
+          reloadCatalog: 'Return to catalog and reload',
+          openCatalog: 'Choose another plan',
           refusals: {
             HAS_OPEN_REQUEST: 'You already have an open request for this plan.',
             OPEN_LIMIT_REACHED: 'You have reached the weekly request limit.'
@@ -753,6 +770,9 @@ export const resources = {
             ineligible: 'The server rejected this request because your account is not eligible.',
             limit: 'The server rejected this request because the weekly limit has been reached.',
             term: 'The server rejected the requested duration. Check the duration and review again.',
+            annualFixed:
+              'Annual individual subscriptions have a fixed duration of 12 months. Review the request again.',
+            annualTooShort: 'Your contract has fewer than 12 months remaining. Choose a monthly plan.',
             invalid: 'The server rejected the request details. Check them and review again.'
           },
           recheckRejected: 'Edit and check again',
@@ -1378,6 +1398,8 @@ export const resources = {
           },
           term: 'Thời hạn yêu cầu',
           termCostTitle: 'Chi phí theo năm hợp đồng',
+          vendorChargeMonthly: 'Nhà cung cấp thu tới {{until}}: khoảng {{amount}} (thu theo tháng)',
+          vendorChargeOneOff: 'Nhà cung cấp thu tới {{until}}: khoảng {{amount}} (thu một lần)',
           termCutAt: 'Ngày kết thúc theo hợp đồng',
           tax: 'Thuế ước tính',
           totalPayable: 'Tổng số tiền phải trả ước tính',
@@ -1476,6 +1498,14 @@ export const resources = {
           dateUnavailable: 'Ngày không hợp lệ từ máy chủ',
           plan: 'Gói: {{plan}}',
           provisioning: 'Loại cấp phát: {{type}}',
+          provisioningTypes: {
+            K1: 'Gói cá nhân',
+            K2: 'Gói nhóm',
+            K3: 'Gói doanh nghiệp',
+            K4: 'Khóa bản quyền',
+            K5: 'Phần mềm nội bộ'
+          },
+          unknownProvisioning: 'Chưa có thông tin loại cấp phát',
           unknownStatus: 'Trạng thái máy chủ chưa được hỗ trợ: {{status}}',
           start: 'Hiệu lực từ: {{date}}',
           end: 'Dự kiến kết thúc: {{date}}',
@@ -1569,8 +1599,15 @@ export const resources = {
             TERM_MONTHS_OUT_OF_RANGE: 'Thời gian dùng vượt giới hạn cho phép.',
             TERM_NOT_ASKED: 'Gói này không yêu cầu thời gian dùng.',
             TERM_LONG_TERM_NOT_ALLOWED: 'Tài khoản của bạn cần chọn thời gian dùng có thời hạn.',
-            TERM_CONTRACT_ENDED: 'Hợp đồng của bạn đã kết thúc. Vui lòng liên hệ quản trị viên.'
+            TERM_CONTRACT_ENDED: 'Hợp đồng của bạn đã kết thúc. Vui lòng liên hệ quản trị viên.',
+            K1_ANNUAL_TERM_FIXED: 'Gói thuê bao cá nhân theo năm có thời gian dùng cố định 12 tháng.',
+            K1_ANNUAL_CONTRACT_TOO_SHORT: 'Hợp đồng của bạn còn dưới 12 tháng. Hãy chọn gói theo tháng.'
           },
+          unknownTermRefusal: 'Máy chủ từ chối thời gian sử dụng. Hãy kiểm tra và xem lại yêu cầu.',
+          notStarted: 'Nhân viên chưa tới ngày bắt đầu làm việc ở phòng.',
+          deviceBound: 'Phần mềm này đi theo máy công ty, không xin cấp theo người. Hãy liên hệ IT Admin.',
+          reloadCatalog: 'Về danh mục và tải lại',
+          openCatalog: 'Chọn gói khác',
           refusals: {
             HAS_OPEN_REQUEST: 'Bạn đã có yêu cầu đang xử lý cho gói này.',
             OPEN_LIMIT_REACHED: 'Bạn đã đạt giới hạn yêu cầu trong tuần.'
@@ -1650,6 +1687,8 @@ export const resources = {
             ineligible: 'Máy chủ từ chối vì tài khoản không đủ điều kiện gửi yêu cầu.',
             limit: 'Máy chủ từ chối vì đã đạt giới hạn yêu cầu trong tuần.',
             term: 'Máy chủ từ chối thời gian sử dụng. Hãy kiểm tra và xem lại yêu cầu.',
+            annualFixed: 'Gói thuê bao cá nhân theo năm có thời gian dùng cố định 12 tháng. Hãy xem lại yêu cầu.',
+            annualTooShort: 'Hợp đồng của bạn còn dưới 12 tháng. Hãy chọn gói theo tháng.',
             invalid: 'Máy chủ từ chối thông tin yêu cầu. Hãy kiểm tra và xem lại.'
           },
           recheckRejected: 'Chỉnh sửa và kiểm tra lại',

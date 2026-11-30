@@ -13,6 +13,7 @@ import type { BudgetSummaryResponseDtoDataTotalsRemaining } from './budgetSummar
 import type { BudgetSummaryResponseDtoDataTotalsRemainingBase } from './budgetSummaryResponseDtoDataTotalsRemainingBase'
 import type { BudgetSummaryResponseDtoDataTotalsRemainingWithReserve } from './budgetSummaryResponseDtoDataTotalsRemainingWithReserve'
 import type { BudgetSummaryResponseDtoDataTotalsReserve } from './budgetSummaryResponseDtoDataTotalsReserve'
+import type { BudgetSummaryResponseDtoDataTotalsRunningUncommitted } from './budgetSummaryResponseDtoDataTotalsRunningUncommitted'
 import type { BudgetSummaryResponseDtoDataTotalsSpent } from './budgetSummaryResponseDtoDataTotalsSpent'
 import type { BudgetSummaryResponseDtoDataTotalsTotal } from './budgetSummaryResponseDtoDataTotalsTotal'
 
@@ -27,6 +28,7 @@ export type BudgetSummaryResponseDtoDataTotals = {
     spent: BudgetSummaryResponseDtoDataTotalsSpent
     remaining: BudgetSummaryResponseDtoDataTotalsRemaining
     pendingSpend: BudgetSummaryResponseDtoDataTotalsPendingSpend
+    runningUncommitted: BudgetSummaryResponseDtoDataTotalsRunningUncommitted
     remainingBase: BudgetSummaryResponseDtoDataTotalsRemainingBase
     remainingWithReserve: BudgetSummaryResponseDtoDataTotalsRemainingWithReserve
     /**
@@ -39,5 +41,11 @@ export type BudgetSummaryResponseDtoDataTotals = {
      * @maximum 9007199254740991
      */
     overBudgetCount: number
+    /**
+     * Direct-license rights in force without an associated request or plan reference price, excluded from running uncommitted cost.
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+    noPriceRightCount: number
   }
 }

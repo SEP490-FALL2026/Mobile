@@ -22,6 +22,8 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  AppointDepartmentItSubstituteBodyDto,
+  AppointUnplacedWorkDesignationBodyDto,
   AssignHeadBodyDto,
   ClearSuccessorBodyDto,
   CreateDepartmentBodyDto,
@@ -34,6 +36,10 @@ import type {
   DepartmentGet200,
   DepartmentHeadAssign200,
   DepartmentHeadVacate200,
+  DepartmentItSubstituteAppoint201,
+  DepartmentItSubstituteEnd201,
+  DepartmentItSubstituteList200,
+  DepartmentItSubstituteListParams,
   DepartmentList200,
   DepartmentListParams,
   DepartmentMemberGet200,
@@ -54,6 +60,10 @@ import type {
   DepartmentWarningListParams,
   DesignateSuccessorBodyDto,
   ErrorEnvelopeDto,
+  UnplacedWorkDesignationAppoint201,
+  UnplacedWorkDesignationEnd201,
+  UnplacedWorkDesignationList200,
+  UnplacedWorkDesignationListParams,
   UpdateDepartmentBodyDto,
   VacateHeadBodyDto
 } from '../../contracts'
@@ -2502,6 +2512,1003 @@ export const useDepartmentSuccessorClear = <
   TContext
 > => {
   return useMutation(getDepartmentSuccessorClearMutationOptions(options), queryClient)
+}
+export type departmentItSubstituteAppointResponse201 = {
+  data: DepartmentItSubstituteAppoint201
+  status: 201
+}
+
+export type departmentItSubstituteAppointResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type departmentItSubstituteAppointResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type departmentItSubstituteAppointResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type departmentItSubstituteAppointResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type departmentItSubstituteAppointResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type departmentItSubstituteAppointResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type departmentItSubstituteAppointResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type departmentItSubstituteAppointResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type departmentItSubstituteAppointResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type departmentItSubstituteAppointResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type departmentItSubstituteAppointResponseSuccess = departmentItSubstituteAppointResponse201 & {
+  headers: Headers
+}
+export type departmentItSubstituteAppointResponseError = (
+  | departmentItSubstituteAppointResponse400
+  | departmentItSubstituteAppointResponse401
+  | departmentItSubstituteAppointResponse403
+  | departmentItSubstituteAppointResponse404
+  | departmentItSubstituteAppointResponse409
+  | departmentItSubstituteAppointResponse413
+  | departmentItSubstituteAppointResponse415
+  | departmentItSubstituteAppointResponse422
+  | departmentItSubstituteAppointResponse429
+  | departmentItSubstituteAppointResponse503
+) & {
+  headers: Headers
+}
+
+export const getDepartmentItSubstituteAppointUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/departments/${id}/it-substitutes`
+}
+
+/**
+ * @summary Appoint a temporary IT Admin substitute for a department
+ */
+export const departmentItSubstituteAppoint = async (
+  id: string,
+  appointDepartmentItSubstituteBodyDto: AppointDepartmentItSubstituteBodyDto,
+  options?: RequestInit
+): Promise<departmentItSubstituteAppointResponseSuccess> => {
+  const res = await fetch(getDepartmentItSubstituteAppointUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(appointDepartmentItSubstituteBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: departmentItSubstituteAppointResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: departmentItSubstituteAppointResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: departmentItSubstituteAppointResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as departmentItSubstituteAppointResponseSuccess
+}
+
+export const getDepartmentItSubstituteAppointMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof departmentItSubstituteAppoint>>,
+    TError,
+    { id: string; data: AppointDepartmentItSubstituteBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof departmentItSubstituteAppoint>>,
+  TError,
+  { id: string; data: AppointDepartmentItSubstituteBodyDto },
+  TContext
+> => {
+  const mutationKey = ['departmentItSubstituteAppoint']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof departmentItSubstituteAppoint>>,
+    { id: string; data: AppointDepartmentItSubstituteBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return departmentItSubstituteAppoint(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DepartmentItSubstituteAppointMutationResult = NonNullable<
+  Awaited<ReturnType<typeof departmentItSubstituteAppoint>>
+>
+export type DepartmentItSubstituteAppointMutationBody = AppointDepartmentItSubstituteBodyDto
+export type DepartmentItSubstituteAppointMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Appoint a temporary IT Admin substitute for a department
+ */
+export const useDepartmentItSubstituteAppoint = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof departmentItSubstituteAppoint>>,
+      TError,
+      { id: string; data: AppointDepartmentItSubstituteBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof departmentItSubstituteAppoint>>,
+  TError,
+  { id: string; data: AppointDepartmentItSubstituteBodyDto },
+  TContext
+> => {
+  return useMutation(getDepartmentItSubstituteAppointMutationOptions(options), queryClient)
+}
+export type departmentItSubstituteEndResponse201 = {
+  data: DepartmentItSubstituteEnd201
+  status: 201
+}
+
+export type departmentItSubstituteEndResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type departmentItSubstituteEndResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type departmentItSubstituteEndResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type departmentItSubstituteEndResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type departmentItSubstituteEndResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type departmentItSubstituteEndResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type departmentItSubstituteEndResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type departmentItSubstituteEndResponseSuccess = departmentItSubstituteEndResponse201 & {
+  headers: Headers
+}
+export type departmentItSubstituteEndResponseError = (
+  | departmentItSubstituteEndResponse401
+  | departmentItSubstituteEndResponse403
+  | departmentItSubstituteEndResponse404
+  | departmentItSubstituteEndResponse409
+  | departmentItSubstituteEndResponse422
+  | departmentItSubstituteEndResponse429
+  | departmentItSubstituteEndResponse503
+) & {
+  headers: Headers
+}
+
+export const getDepartmentItSubstituteEndUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/department-it-substitutes/${id}/end`
+}
+
+/**
+ * @summary End a temporary department IT Admin substitute appointment
+ */
+export const departmentItSubstituteEnd = async (
+  id: string,
+  options?: RequestInit
+): Promise<departmentItSubstituteEndResponseSuccess> => {
+  const res = await fetch(getDepartmentItSubstituteEndUrl(id), {
+    ...options,
+    method: 'POST'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: departmentItSubstituteEndResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: departmentItSubstituteEndResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: departmentItSubstituteEndResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as departmentItSubstituteEndResponseSuccess
+}
+
+export const getDepartmentItSubstituteEndMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof departmentItSubstituteEnd>>, TError, { id: string }, TContext>
+  fetch?: RequestInit
+}): UseMutationOptions<Awaited<ReturnType<typeof departmentItSubstituteEnd>>, TError, { id: string }, TContext> => {
+  const mutationKey = ['departmentItSubstituteEnd']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof departmentItSubstituteEnd>>, { id: string }> = (
+    props
+  ) => {
+    const { id } = props ?? {}
+
+    return departmentItSubstituteEnd(id, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DepartmentItSubstituteEndMutationResult = NonNullable<Awaited<ReturnType<typeof departmentItSubstituteEnd>>>
+
+export type DepartmentItSubstituteEndMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary End a temporary department IT Admin substitute appointment
+ */
+export const useDepartmentItSubstituteEnd = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof departmentItSubstituteEnd>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof departmentItSubstituteEnd>>, TError, { id: string }, TContext> => {
+  return useMutation(getDepartmentItSubstituteEndMutationOptions(options), queryClient)
+}
+export type departmentItSubstituteListResponse200 = {
+  data: DepartmentItSubstituteList200
+  status: 200
+}
+
+export type departmentItSubstituteListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type departmentItSubstituteListResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type departmentItSubstituteListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type departmentItSubstituteListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type departmentItSubstituteListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type departmentItSubstituteListResponseSuccess = departmentItSubstituteListResponse200 & {
+  headers: Headers
+}
+export type departmentItSubstituteListResponseError = (
+  | departmentItSubstituteListResponse401
+  | departmentItSubstituteListResponse403
+  | departmentItSubstituteListResponse422
+  | departmentItSubstituteListResponse429
+  | departmentItSubstituteListResponse503
+) & {
+  headers: Headers
+}
+
+export const getDepartmentItSubstituteListUrl = (params?: DepartmentItSubstituteListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/department-it-substitutes?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/department-it-substitutes`
+}
+
+/**
+ * @summary List department IT Admin substitute appointments
+ */
+export const departmentItSubstituteList = async (
+  params?: DepartmentItSubstituteListParams,
+  options?: RequestInit
+): Promise<departmentItSubstituteListResponseSuccess> => {
+  const res = await fetch(getDepartmentItSubstituteListUrl(params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: departmentItSubstituteListResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: departmentItSubstituteListResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: departmentItSubstituteListResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as departmentItSubstituteListResponseSuccess
+}
+
+export const getDepartmentItSubstituteListQueryKey = (params?: DepartmentItSubstituteListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/department-it-substitutes`, ...(params ? [params] : [])] as const
+}
+
+export const getDepartmentItSubstituteListQueryOptions = <
+  TData = Awaited<ReturnType<typeof departmentItSubstituteList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DepartmentItSubstituteListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof departmentItSubstituteList>>, TError, TData>>
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDepartmentItSubstituteListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof departmentItSubstituteList>>> = ({ signal }) =>
+    departmentItSubstituteList(params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof departmentItSubstituteList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DepartmentItSubstituteListQueryResult = NonNullable<Awaited<ReturnType<typeof departmentItSubstituteList>>>
+export type DepartmentItSubstituteListQueryError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+export function useDepartmentItSubstituteList<
+  TData = Awaited<ReturnType<typeof departmentItSubstituteList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params: undefined | DepartmentItSubstituteListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof departmentItSubstituteList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof departmentItSubstituteList>>,
+          TError,
+          Awaited<ReturnType<typeof departmentItSubstituteList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDepartmentItSubstituteList<
+  TData = Awaited<ReturnType<typeof departmentItSubstituteList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DepartmentItSubstituteListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof departmentItSubstituteList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof departmentItSubstituteList>>,
+          TError,
+          Awaited<ReturnType<typeof departmentItSubstituteList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDepartmentItSubstituteList<
+  TData = Awaited<ReturnType<typeof departmentItSubstituteList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DepartmentItSubstituteListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof departmentItSubstituteList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List department IT Admin substitute appointments
+ */
+
+export function useDepartmentItSubstituteList<
+  TData = Awaited<ReturnType<typeof departmentItSubstituteList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DepartmentItSubstituteListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof departmentItSubstituteList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDepartmentItSubstituteListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type unplacedWorkDesignationAppointResponse201 = {
+  data: UnplacedWorkDesignationAppoint201
+  status: 201
+}
+
+export type unplacedWorkDesignationAppointResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type unplacedWorkDesignationAppointResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type unplacedWorkDesignationAppointResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type unplacedWorkDesignationAppointResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type unplacedWorkDesignationAppointResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type unplacedWorkDesignationAppointResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type unplacedWorkDesignationAppointResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type unplacedWorkDesignationAppointResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type unplacedWorkDesignationAppointResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type unplacedWorkDesignationAppointResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type unplacedWorkDesignationAppointResponseSuccess = unplacedWorkDesignationAppointResponse201 & {
+  headers: Headers
+}
+export type unplacedWorkDesignationAppointResponseError = (
+  | unplacedWorkDesignationAppointResponse400
+  | unplacedWorkDesignationAppointResponse401
+  | unplacedWorkDesignationAppointResponse403
+  | unplacedWorkDesignationAppointResponse404
+  | unplacedWorkDesignationAppointResponse409
+  | unplacedWorkDesignationAppointResponse413
+  | unplacedWorkDesignationAppointResponse415
+  | unplacedWorkDesignationAppointResponse422
+  | unplacedWorkDesignationAppointResponse429
+  | unplacedWorkDesignationAppointResponse503
+) & {
+  headers: Headers
+}
+
+export const getUnplacedWorkDesignationAppointUrl = () => {
+  return `${env.API_BASE_URL}/api/v1/unplaced-work-designations`
+}
+
+/**
+ * @summary Designate an IT Admin for specific works of a never-placed employee
+ */
+export const unplacedWorkDesignationAppoint = async (
+  appointUnplacedWorkDesignationBodyDto: AppointUnplacedWorkDesignationBodyDto,
+  options?: RequestInit
+): Promise<unplacedWorkDesignationAppointResponseSuccess> => {
+  const res = await fetch(getUnplacedWorkDesignationAppointUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(appointUnplacedWorkDesignationBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: unplacedWorkDesignationAppointResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: unplacedWorkDesignationAppointResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: unplacedWorkDesignationAppointResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as unplacedWorkDesignationAppointResponseSuccess
+}
+
+export const getUnplacedWorkDesignationAppointMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>,
+    TError,
+    { data: AppointUnplacedWorkDesignationBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>,
+  TError,
+  { data: AppointUnplacedWorkDesignationBodyDto },
+  TContext
+> => {
+  const mutationKey = ['unplacedWorkDesignationAppoint']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>,
+    { data: AppointUnplacedWorkDesignationBodyDto }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return unplacedWorkDesignationAppoint(data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type UnplacedWorkDesignationAppointMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>
+>
+export type UnplacedWorkDesignationAppointMutationBody = AppointUnplacedWorkDesignationBodyDto
+export type UnplacedWorkDesignationAppointMutationError = globalThis.Error & {
+  info?: ErrorEnvelopeDto
+  status?: number
+}
+
+/**
+ * @summary Designate an IT Admin for specific works of a never-placed employee
+ */
+export const useUnplacedWorkDesignationAppoint = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>,
+      TError,
+      { data: AppointUnplacedWorkDesignationBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof unplacedWorkDesignationAppoint>>,
+  TError,
+  { data: AppointUnplacedWorkDesignationBodyDto },
+  TContext
+> => {
+  return useMutation(getUnplacedWorkDesignationAppointMutationOptions(options), queryClient)
+}
+export type unplacedWorkDesignationListResponse200 = {
+  data: UnplacedWorkDesignationList200
+  status: 200
+}
+
+export type unplacedWorkDesignationListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type unplacedWorkDesignationListResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type unplacedWorkDesignationListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type unplacedWorkDesignationListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type unplacedWorkDesignationListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type unplacedWorkDesignationListResponseSuccess = unplacedWorkDesignationListResponse200 & {
+  headers: Headers
+}
+export type unplacedWorkDesignationListResponseError = (
+  | unplacedWorkDesignationListResponse401
+  | unplacedWorkDesignationListResponse403
+  | unplacedWorkDesignationListResponse422
+  | unplacedWorkDesignationListResponse429
+  | unplacedWorkDesignationListResponse503
+) & {
+  headers: Headers
+}
+
+export const getUnplacedWorkDesignationListUrl = (params?: UnplacedWorkDesignationListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/unplaced-work-designations?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/unplaced-work-designations`
+}
+
+/**
+ * @summary List unplaced-work IT Admin designations
+ */
+export const unplacedWorkDesignationList = async (
+  params?: UnplacedWorkDesignationListParams,
+  options?: RequestInit
+): Promise<unplacedWorkDesignationListResponseSuccess> => {
+  const res = await fetch(getUnplacedWorkDesignationListUrl(params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: unplacedWorkDesignationListResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: unplacedWorkDesignationListResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: unplacedWorkDesignationListResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as unplacedWorkDesignationListResponseSuccess
+}
+
+export const getUnplacedWorkDesignationListQueryKey = (params?: UnplacedWorkDesignationListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/unplaced-work-designations`, ...(params ? [params] : [])] as const
+}
+
+export const getUnplacedWorkDesignationListQueryOptions = <
+  TData = Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: UnplacedWorkDesignationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof unplacedWorkDesignationList>>, TError, TData>>
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getUnplacedWorkDesignationListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof unplacedWorkDesignationList>>> = ({ signal }) =>
+    unplacedWorkDesignationList(params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UnplacedWorkDesignationListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof unplacedWorkDesignationList>>
+>
+export type UnplacedWorkDesignationListQueryError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+export function useUnplacedWorkDesignationList<
+  TData = Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params: undefined | UnplacedWorkDesignationListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof unplacedWorkDesignationList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+          TError,
+          Awaited<ReturnType<typeof unplacedWorkDesignationList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUnplacedWorkDesignationList<
+  TData = Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: UnplacedWorkDesignationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof unplacedWorkDesignationList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+          TError,
+          Awaited<ReturnType<typeof unplacedWorkDesignationList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUnplacedWorkDesignationList<
+  TData = Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: UnplacedWorkDesignationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof unplacedWorkDesignationList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List unplaced-work IT Admin designations
+ */
+
+export function useUnplacedWorkDesignationList<
+  TData = Awaited<ReturnType<typeof unplacedWorkDesignationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: UnplacedWorkDesignationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof unplacedWorkDesignationList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getUnplacedWorkDesignationListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type unplacedWorkDesignationEndResponse201 = {
+  data: UnplacedWorkDesignationEnd201
+  status: 201
+}
+
+export type unplacedWorkDesignationEndResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type unplacedWorkDesignationEndResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type unplacedWorkDesignationEndResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type unplacedWorkDesignationEndResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type unplacedWorkDesignationEndResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type unplacedWorkDesignationEndResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type unplacedWorkDesignationEndResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type unplacedWorkDesignationEndResponseSuccess = unplacedWorkDesignationEndResponse201 & {
+  headers: Headers
+}
+export type unplacedWorkDesignationEndResponseError = (
+  | unplacedWorkDesignationEndResponse401
+  | unplacedWorkDesignationEndResponse403
+  | unplacedWorkDesignationEndResponse404
+  | unplacedWorkDesignationEndResponse409
+  | unplacedWorkDesignationEndResponse422
+  | unplacedWorkDesignationEndResponse429
+  | unplacedWorkDesignationEndResponse503
+) & {
+  headers: Headers
+}
+
+export const getUnplacedWorkDesignationEndUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/unplaced-work-designations/${id}/end`
+}
+
+/**
+ * @summary End an active unplaced-work IT Admin designation
+ */
+export const unplacedWorkDesignationEnd = async (
+  id: string,
+  options?: RequestInit
+): Promise<unplacedWorkDesignationEndResponseSuccess> => {
+  const res = await fetch(getUnplacedWorkDesignationEndUrl(id), {
+    ...options,
+    method: 'POST'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: unplacedWorkDesignationEndResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: unplacedWorkDesignationEndResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: unplacedWorkDesignationEndResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as unplacedWorkDesignationEndResponseSuccess
+}
+
+export const getUnplacedWorkDesignationEndMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>,
+    TError,
+    { id: string },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>, TError, { id: string }, TContext> => {
+  const mutationKey = ['unplacedWorkDesignationEnd']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>, { id: string }> = (
+    props
+  ) => {
+    const { id } = props ?? {}
+
+    return unplacedWorkDesignationEnd(id, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type UnplacedWorkDesignationEndMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>
+>
+
+export type UnplacedWorkDesignationEndMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary End an active unplaced-work IT Admin designation
+ */
+export const useUnplacedWorkDesignationEnd = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof unplacedWorkDesignationEnd>>, TError, { id: string }, TContext> => {
+  return useMutation(getUnplacedWorkDesignationEndMutationOptions(options), queryClient)
 }
 export type departmentMemberGetResponse200 = {
   data: DepartmentMemberGet200

@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { GrantResponseDtoDataTaskActingItAdminsItem } from './grantResponseDtoDataTaskActingItAdminsItem'
 import type { GrantResponseDtoDataTaskAvailableDecisionsItem } from './grantResponseDtoDataTaskAvailableDecisionsItem'
 import type { GrantResponseDtoDataTaskBeneficiary } from './grantResponseDtoDataTaskBeneficiary'
 import type { GrantResponseDtoDataTaskChannel } from './grantResponseDtoDataTaskChannel'
@@ -35,7 +36,9 @@ export type GrantResponseDtoDataTask = {
   accountIdentifier: string
   /** @nullable */
   defaultResponsibleEmployeeId: string | null
-  inGeneralQueue: boolean
+  awaitingItAdmin: boolean
+  /** @maxItems 2 */
+  actingItAdmins: GrantResponseDtoDataTaskActingItAdminsItem[]
   /**
    * A calendar date as YYYY-MM-DD.
    * @nullable

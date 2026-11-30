@@ -5,11 +5,18 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { DeviceDetailResponseDtoDataAssetCodeOrigin } from './deviceDetailResponseDtoDataAssetCodeOrigin'
 import type { DeviceDetailResponseDtoDataCollection } from './deviceDetailResponseDtoDataCollection'
+import type { DeviceDetailResponseDtoDataCondition } from './deviceDetailResponseDtoDataCondition'
+import type { DeviceDetailResponseDtoDataCurrentDepartment } from './deviceDetailResponseDtoDataCurrentDepartment'
+import type { DeviceDetailResponseDtoDataCustody } from './deviceDetailResponseDtoDataCustody'
+import type { DeviceDetailResponseDtoDataDeviceType } from './deviceDetailResponseDtoDataDeviceType'
 import type { DeviceDetailResponseDtoDataHolder } from './deviceDetailResponseDtoDataHolder'
 import type { DeviceDetailResponseDtoDataLastEnd } from './deviceDetailResponseDtoDataLastEnd'
 import type { DeviceDetailResponseDtoDataLatestAcknowledgement } from './deviceDetailResponseDtoDataLatestAcknowledgement'
 import type { DeviceDetailResponseDtoDataLatestSignatureRecord } from './deviceDetailResponseDtoDataLatestSignatureRecord'
+import type { DeviceDetailResponseDtoDataOpenReturnTask } from './deviceDetailResponseDtoDataOpenReturnTask'
+import type { DeviceDetailResponseDtoDataRetirementKind } from './deviceDetailResponseDtoDataRetirementKind'
 import type { DeviceDetailResponseDtoDataState } from './deviceDetailResponseDtoDataState'
 
 /**
@@ -18,8 +25,18 @@ import type { DeviceDetailResponseDtoDataState } from './deviceDetailResponseDto
 export type DeviceDetailResponseDtoData = {
   id: string
   assetCode: string
+  deviceType: DeviceDetailResponseDtoDataDeviceType
+  /** @nullable */
+  serialNumber: string | null
+  assetCodeOrigin: DeviceDetailResponseDtoDataAssetCodeOrigin
   hostname: string
   os: string
+  condition: DeviceDetailResponseDtoDataCondition
+  custody: DeviceDetailResponseDtoDataCustody
+  /** @nullable */
+  retirementKind: DeviceDetailResponseDtoDataRetirementKind
+  /** @nullable */
+  currentDepartment: DeviceDetailResponseDtoDataCurrentDepartment
   /** @nullable */
   holder: DeviceDetailResponseDtoDataHolder
   /** @nullable */
@@ -32,6 +49,7 @@ export type DeviceDetailResponseDtoData = {
   state: DeviceDetailResponseDtoDataState
   collection: DeviceDetailResponseDtoDataCollection
   signatureRecorded: boolean
+  signatureMissing: boolean
   /** @nullable */
   retiredAt: string | null
   /** @nullable */
@@ -44,4 +62,15 @@ export type DeviceDetailResponseDtoData = {
   lastEnd: DeviceDetailResponseDtoDataLastEnd
   /** @nullable */
   retirementReason: string | null
+  /** @nullable */
+  conditionNote: string | null
+  /** @nullable */
+  voidedAt: string | null
+  /** @nullable */
+  voidReason: string | null
+  updatedAt: string
+  /** @nullable */
+  collectorInstalled: boolean | null
+  /** @nullable */
+  openReturnTask: DeviceDetailResponseDtoDataOpenReturnTask
 } | null

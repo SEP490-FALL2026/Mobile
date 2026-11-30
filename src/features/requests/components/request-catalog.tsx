@@ -239,7 +239,13 @@ export function RequestCatalog({
                   </View>
                 ) : null}
                 <Text style={styles.heading}>{plan.name}</Text>
-                <Text style={styles.muted}>{t('licenses.live.provisioning', { type: plan.provisioningType })}</Text>
+                <Text style={styles.muted}>
+                  {t('licenses.live.provisioning', {
+                    type: t(`licenses.live.provisioningTypes.${plan.provisioningType}`, {
+                      defaultValue: t('licenses.live.unknownProvisioning')
+                    })
+                  })}
+                </Text>
                 <Text style={styles.muted}>{t(`requests.createLive.catalog.pricing.${plan.price.status}`)}</Text>
                 <Text style={styles.muted}>
                   {t(plan.costsMoney ? 'requests.createLive.catalog.paid' : 'requests.createLive.catalog.free')}

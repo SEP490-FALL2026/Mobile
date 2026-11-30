@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { SubscriptionRenewalSeatRankingResponseDtoDataItemsItem } from './subscriptionRenewalSeatRankingResponseDtoDataItemsItem'
+import type { SubscriptionRenewalSeatRankingResponseDtoDataLinesItem } from './subscriptionRenewalSeatRankingResponseDtoDataLinesItem'
 import type { SubscriptionRenewalSeatRankingResponseDtoDataPagination } from './subscriptionRenewalSeatRankingResponseDtoDataPagination'
 import type { SubscriptionRenewalSeatRankingResponseDtoDataUsage } from './subscriptionRenewalSeatRankingResponseDtoDataUsage'
 
@@ -21,4 +22,17 @@ export type SubscriptionRenewalSeatRankingResponseDtoData = {
   seatsInUse: number
   items: SubscriptionRenewalSeatRankingResponseDtoDataItemsItem[]
   pagination: SubscriptionRenewalSeatRankingResponseDtoDataPagination
+  /** @maxItems 20 */
+  lines: SubscriptionRenewalSeatRankingResponseDtoDataLinesItem[]
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  minimumSeatsTotal: number | null
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  shortfall: number
 } | null

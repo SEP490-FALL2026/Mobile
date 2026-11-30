@@ -10,21 +10,25 @@ import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemMonthlyUni
 
 export type BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem = {
   subscriptionId: string
+  /** The plan of the row: a period with several plans has a row for each plan. */
+  planId: string
+  /** The application of the plan of the row. */
   application: string
   plan: string
   /**
+   * The seats the line serving the plan has today; the seats bought of the period when the period has no line.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   seatsPurchased: number
   /**
-   * The seats held by anyone, every department together.
+   * The seats of the plan held by anyone, every department together.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   seatsAssigned: number
   /**
-   * Bought and not held: the seats of the line.
+   * Bought and not held: the seats of the plan, each at the price of its own line.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */

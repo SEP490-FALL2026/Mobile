@@ -25,6 +25,7 @@ import type { GroupResponseDtoDataRequestServiceAccount } from './groupResponseD
 import type { GroupResponseDtoDataRequestSpend } from './groupResponseDtoDataRequestSpend'
 import type { GroupResponseDtoDataRequestState } from './groupResponseDtoDataRequestState'
 import type { GroupResponseDtoDataRequestType } from './groupResponseDtoDataRequestType'
+import type { GroupResponseDtoDataRequestVendorChargeUntilRenewal } from './groupResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { GroupResponseDtoDataRequestWithdrawal } from './groupResponseDtoDataRequestWithdrawal'
 
 export type GroupResponseDtoDataRequest = {
@@ -75,6 +76,7 @@ export type GroupResponseDtoDataRequest = {
   pricing: GroupResponseDtoDataRequestPricing
   /** @nullable */
   cost: GroupResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: GroupResponseDtoDataRequestVendorChargeUntilRenewal
   policy: GroupResponseDtoDataRequestPolicy
   submittedAt: string
   needStep: GroupResponseDtoDataRequestNeedStep

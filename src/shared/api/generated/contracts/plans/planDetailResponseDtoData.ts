@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type { PlanDetailResponseDtoDataControlLevel } from './planDetailResponseDtoDataControlLevel'
+import type { PlanDetailResponseDtoDataKeyBinding } from './planDetailResponseDtoDataKeyBinding'
 import type { PlanDetailResponseDtoDataPricingModel } from './planDetailResponseDtoDataPricingModel'
 import type { PlanDetailResponseDtoDataProvisioningType } from './planDetailResponseDtoDataProvisioningType'
+import type { PlanDetailResponseDtoDataReferenceCommitmentMonths } from './planDetailResponseDtoDataReferenceCommitmentMonths'
 import type { PlanDetailResponseDtoDataReferencePrice } from './planDetailResponseDtoDataReferencePrice'
 import type { PlanDetailResponseDtoDataSeatTracking } from './planDetailResponseDtoDataSeatTracking'
 import type { PlanDetailResponseDtoDataSharingPolicy } from './planDetailResponseDtoDataSharingPolicy'
@@ -27,6 +29,11 @@ export type PlanDetailResponseDtoData = {
   applicationLogoUrl: string | null
   name: string
   provisioningType: PlanDetailResponseDtoDataProvisioningType
+  /**
+   * How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none.
+   * @nullable
+   */
+  keyBinding: PlanDetailResponseDtoDataKeyBinding
   /** @nullable */
   pricingModel: PlanDetailResponseDtoDataPricingModel
   /** @nullable */
@@ -40,6 +47,9 @@ export type PlanDetailResponseDtoData = {
    * @nullable
    */
   referencePrice: PlanDetailResponseDtoDataReferencePrice
+  referenceCommitmentMonths:
+    | (typeof PlanDetailResponseDtoDataReferenceCommitmentMonths)[keyof typeof PlanDetailResponseDtoDataReferenceCommitmentMonths]
+    | null
   seatTracking: PlanDetailResponseDtoDataSeatTracking
   createdAt: string
   updatedAt: string

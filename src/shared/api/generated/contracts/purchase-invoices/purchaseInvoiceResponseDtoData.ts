@@ -15,6 +15,8 @@ import type { PurchaseInvoiceResponseDtoDataMatchResult } from './purchaseInvoic
 import type { PurchaseInvoiceResponseDtoDataNetAmount } from './purchaseInvoiceResponseDtoDataNetAmount'
 import type { PurchaseInvoiceResponseDtoDataNonDeductibleTax } from './purchaseInvoiceResponseDtoDataNonDeductibleTax'
 import type { PurchaseInvoiceResponseDtoDataPaymentSource } from './purchaseInvoiceResponseDtoDataPaymentSource'
+import type { PurchaseInvoiceResponseDtoDataPoolExpected } from './purchaseInvoiceResponseDtoDataPoolExpected'
+import type { PurchaseInvoiceResponseDtoDataPoolVariance } from './purchaseInvoiceResponseDtoDataPoolVariance'
 import type { PurchaseInvoiceResponseDtoDataState } from './purchaseInvoiceResponseDtoDataState'
 import type { PurchaseInvoiceResponseDtoDataSubmittedBy } from './purchaseInvoiceResponseDtoDataSubmittedBy'
 import type { PurchaseInvoiceResponseDtoDataUnitPriceOriginal } from './purchaseInvoiceResponseDtoDataUnitPriceOriginal'
@@ -39,7 +41,7 @@ export type PurchaseInvoiceResponseDtoData = {
    */
   periodCount: number | null
   matchResult: PurchaseInvoiceResponseDtoDataMatchResult
-  /** @maxItems 2 */
+  /** @maxItems 3 */
   flags: PurchaseInvoiceResponseDtoDataFlagsItem[]
   id: string
   state: PurchaseInvoiceResponseDtoDataState
@@ -65,6 +67,10 @@ export type PurchaseInvoiceResponseDtoData = {
   decidedAt: string | null
   /** @nullable */
   provisioningTaskId: string | null
+  /** @nullable */
+  seatPurchaseId: string | null
+  /** @nullable */
+  licenseLotId: string | null
   unitPriceOriginal: PurchaseInvoiceResponseDtoDataUnitPriceOriginal
   deductibleTax: PurchaseInvoiceResponseDtoDataDeductibleTax
   nonDeductibleTax: PurchaseInvoiceResponseDtoDataNonDeductibleTax
@@ -86,6 +92,16 @@ export type PurchaseInvoiceResponseDtoData = {
    * @nullable
    */
   invoiceId: string | null
+  /**
+   * The expected amount in dong for a pooled-quota seat invoice; null when absent or not applicable.
+   * @nullable
+   */
+  poolExpected: PurchaseInvoiceResponseDtoDataPoolExpected
+  /**
+   * Actual cost minus expected amount in dong for a pooled-quota seat invoice; equals actual cost when expected is null, and null before confirmation or when not applicable.
+   * @nullable
+   */
+  poolVariance: PurchaseInvoiceResponseDtoDataPoolVariance
   /** @maxItems 20 */
   documents: PurchaseInvoiceResponseDtoDataDocumentsItem[]
 } | null

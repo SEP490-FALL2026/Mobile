@@ -8,6 +8,7 @@
 import type { AccountDetailResponseDtoDataInvitationDeliveryStatus } from './accountDetailResponseDtoDataInvitationDeliveryStatus'
 
 /**
+ * Delivery state of the latest invitation. Null when there is no outbox row, including after finished mail is purged at 30 days.
  * @nullable
  */
 export type AccountDetailResponseDtoDataInvitationDelivery = {

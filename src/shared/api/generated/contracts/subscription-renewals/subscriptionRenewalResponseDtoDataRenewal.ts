@@ -8,6 +8,7 @@
 import type { SubscriptionRenewalResponseDtoDataRenewalDecidedChoice } from './subscriptionRenewalResponseDtoDataRenewalDecidedChoice'
 import type { SubscriptionRenewalResponseDtoDataRenewalDecision } from './subscriptionRenewalResponseDtoDataRenewalDecision'
 import type { SubscriptionRenewalResponseDtoDataRenewalExecutionPoint } from './subscriptionRenewalResponseDtoDataRenewalExecutionPoint'
+import type { SubscriptionRenewalResponseDtoDataRenewalLinesItem } from './subscriptionRenewalResponseDtoDataRenewalLinesItem'
 import type { SubscriptionRenewalResponseDtoDataRenewalMilestone } from './subscriptionRenewalResponseDtoDataRenewalMilestone'
 import type { SubscriptionRenewalResponseDtoDataRenewalOutcome } from './subscriptionRenewalResponseDtoDataRenewalOutcome'
 import type { SubscriptionRenewalResponseDtoDataRenewalOutcomeDetail } from './subscriptionRenewalResponseDtoDataRenewalOutcomeDetail'
@@ -40,6 +41,11 @@ export type SubscriptionRenewalResponseDtoDataRenewal = {
   lateFlagged: boolean
   /** @nullable */
   waitingReason: SubscriptionRenewalResponseDtoDataRenewalWaitingReason
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  lineCount: number
   proposedAt: string
   period: SubscriptionRenewalResponseDtoDataRenewalPeriod
   usage: SubscriptionRenewalResponseDtoDataRenewalUsage
@@ -50,4 +56,17 @@ export type SubscriptionRenewalResponseDtoDataRenewal = {
   lateFlaggedAt: string | null
   /** @nullable */
   outcomeDetail: SubscriptionRenewalResponseDtoDataRenewalOutcomeDetail
+  /** @maxItems 20 */
+  lines: SubscriptionRenewalResponseDtoDataRenewalLinesItem[]
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  minimumSeatsTotal: number | null
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  shortfall: number
 }

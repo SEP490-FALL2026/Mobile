@@ -11,5 +11,6 @@ export type PurchaseInvoiceResponseDtoDataLinkKind =
 
 export const PurchaseInvoiceResponseDtoDataLinkKind = {
   REQUEST: 'REQUEST',
-  SUBSCRIPTION: 'SUBSCRIPTION'
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  LICENSE_LOT: 'LICENSE_LOT'
 } as const

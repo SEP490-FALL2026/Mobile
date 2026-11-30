@@ -25,6 +25,7 @@ import type { DraftSubmitResponseDtoDataRequestServiceAccount } from './draftSub
 import type { DraftSubmitResponseDtoDataRequestSpend } from './draftSubmitResponseDtoDataRequestSpend'
 import type { DraftSubmitResponseDtoDataRequestState } from './draftSubmitResponseDtoDataRequestState'
 import type { DraftSubmitResponseDtoDataRequestType } from './draftSubmitResponseDtoDataRequestType'
+import type { DraftSubmitResponseDtoDataRequestVendorChargeUntilRenewal } from './draftSubmitResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { DraftSubmitResponseDtoDataRequestWithdrawal } from './draftSubmitResponseDtoDataRequestWithdrawal'
 
 export type DraftSubmitResponseDtoDataRequest = {
@@ -75,6 +76,7 @@ export type DraftSubmitResponseDtoDataRequest = {
   pricing: DraftSubmitResponseDtoDataRequestPricing
   /** @nullable */
   cost: DraftSubmitResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: DraftSubmitResponseDtoDataRequestVendorChargeUntilRenewal
   policy: DraftSubmitResponseDtoDataRequestPolicy
   submittedAt: string
   needStep: DraftSubmitResponseDtoDataRequestNeedStep

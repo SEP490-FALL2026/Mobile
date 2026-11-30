@@ -16,6 +16,7 @@ import type { MineResponseDtoDataBudgetProposal } from './mineResponseDtoDataBud
 import type { MineResponseDtoDataBudgetRemainingBase } from './mineResponseDtoDataBudgetRemainingBase'
 import type { MineResponseDtoDataBudgetRemainingWithReserve } from './mineResponseDtoDataBudgetRemainingWithReserve'
 import type { MineResponseDtoDataBudgetReserve } from './mineResponseDtoDataBudgetReserve'
+import type { MineResponseDtoDataBudgetRunningUncommitted } from './mineResponseDtoDataBudgetRunningUncommitted'
 import type { MineResponseDtoDataBudgetSpent } from './mineResponseDtoDataBudgetSpent'
 import type { MineResponseDtoDataBudgetStatus } from './mineResponseDtoDataBudgetStatus'
 import type { MineResponseDtoDataBudgetTotal } from './mineResponseDtoDataBudgetTotal'
@@ -49,6 +50,7 @@ export type MineResponseDtoDataBudget = {
   committed: MineResponseDtoDataBudgetCommitted
   spent: MineResponseDtoDataBudgetSpent
   pendingSpend: MineResponseDtoDataBudgetPendingSpend
+  runningUncommitted: MineResponseDtoDataBudgetRunningUncommitted
   /** @nullable */
   remainingBase: MineResponseDtoDataBudgetRemainingBase
   /** @nullable */

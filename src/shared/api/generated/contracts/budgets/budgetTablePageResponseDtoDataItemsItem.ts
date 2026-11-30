@@ -15,6 +15,7 @@ import type { BudgetTablePageResponseDtoDataItemsItemRemaining } from './budgetT
 import type { BudgetTablePageResponseDtoDataItemsItemRemainingBase } from './budgetTablePageResponseDtoDataItemsItemRemainingBase'
 import type { BudgetTablePageResponseDtoDataItemsItemRemainingWithReserve } from './budgetTablePageResponseDtoDataItemsItemRemainingWithReserve'
 import type { BudgetTablePageResponseDtoDataItemsItemReserve } from './budgetTablePageResponseDtoDataItemsItemReserve'
+import type { BudgetTablePageResponseDtoDataItemsItemRunningUncommitted } from './budgetTablePageResponseDtoDataItemsItemRunningUncommitted'
 import type { BudgetTablePageResponseDtoDataItemsItemSpent } from './budgetTablePageResponseDtoDataItemsItemSpent'
 import type { BudgetTablePageResponseDtoDataItemsItemStatus } from './budgetTablePageResponseDtoDataItemsItemStatus'
 import type { BudgetTablePageResponseDtoDataItemsItemTotal } from './budgetTablePageResponseDtoDataItemsItemTotal'
@@ -55,6 +56,7 @@ export type BudgetTablePageResponseDtoDataItemsItem = {
   committed: BudgetTablePageResponseDtoDataItemsItemCommitted
   spent: BudgetTablePageResponseDtoDataItemsItemSpent
   pendingSpend: BudgetTablePageResponseDtoDataItemsItemPendingSpend
+  runningUncommitted: BudgetTablePageResponseDtoDataItemsItemRunningUncommitted
   /** @nullable */
   remainingBase: BudgetTablePageResponseDtoDataItemsItemRemainingBase
   /** @nullable */
@@ -63,6 +65,12 @@ export type BudgetTablePageResponseDtoDataItemsItem = {
   /** @nullable */
   remaining: BudgetTablePageResponseDtoDataItemsItemRemaining
   overCommitted: boolean
+  /**
+   * Direct-license rights in force without an associated request or plan reference price, excluded from running uncommitted cost.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  noPriceRightCount: number
   /** Invoices of the commitment year recorded on or after local midnight on 1 January of the next year. */
   priorPeriodAdjustment: BudgetTablePageResponseDtoDataItemsItemPriorPeriodAdjustment
 }

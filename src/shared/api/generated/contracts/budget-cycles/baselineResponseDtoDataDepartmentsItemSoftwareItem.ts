@@ -10,17 +10,20 @@ import type { BaselineResponseDtoDataDepartmentsItemSoftwareItemMonthlyUnitPrice
 
 export type BaselineResponseDtoDataDepartmentsItemSoftwareItem = {
   subscriptionId: string
+  /** The plan of the row: a period with several plans has a row for each plan the people of the department hold. */
+  planId: string
+  /** The application of the plan of the row. */
   application: string
   plan: string
   /**
-   * The seats the subscription bought in all (the whole shared pool for K2/K4); null when it has none.
+   * The seats the line serving the plan has today (the whole shared pool of that plan for K2/K4), or the seats of a period that has no line; null when it has none.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    * @nullable
    */
   seatsPurchased: number | null
   /**
-   * The seats the people of the department hold, counted the way the warehouse counts them: a seat that starts later is included.
+   * The seats of the plan the people of the department hold, counted the way the warehouse counts them: a seat that starts later is included.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
@@ -33,7 +36,7 @@ export type BaselineResponseDtoDataDepartmentsItemSoftwareItem = {
    */
   monthsRunning: number
   /**
-   * Seats assigned to the department × monthly price × months running; the idle seats are in sharedPoolUnallocated. Null when the price is not known.
+   * Seats of the plan assigned to the department × monthly price of the line of the plan × months running; the idle seats are in sharedPoolUnallocated. Null when the price is not known.
    * @nullable
    */
   estimatedAnnualCost: BaselineResponseDtoDataDepartmentsItemSoftwareItemEstimatedAnnualCost

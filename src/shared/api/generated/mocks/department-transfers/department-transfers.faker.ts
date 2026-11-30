@@ -14,7 +14,8 @@ import type {
   DepartmentTransferList200,
   DepartmentTransferPreview200,
   DepartmentTransferRecord201,
-  DepartmentTransferReschedule200
+  DepartmentTransferReschedule200,
+  DepartmentTransferRevocationReopen200
 } from '../../contracts'
 
 import {
@@ -22,7 +23,8 @@ import {
   getTransferDetailResponseDtoResponseMock,
   getTransferPageResponseDtoResponseMock,
   getTransferPreviewResponseDtoResponseMock,
-  getTransferRecordedResponseDtoResponseMock
+  getTransferRecordedResponseDtoResponseMock,
+  getTransferRevocationReopenedResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
 export const getDepartmentTransferRecordResponseMock = (): DepartmentTransferRecord201 => ({
@@ -52,6 +54,11 @@ export const getDepartmentTransferRescheduleResponseMock = (): DepartmentTransfe
 
 export const getDepartmentTransferCancelResponseMock = (): DepartmentTransferCancel200 => ({
   ...{ ...getTransferDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDepartmentTransferRevocationReopenResponseMock = (): DepartmentTransferRevocationReopen200 => ({
+  ...{ ...getTransferRevocationReopenedResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

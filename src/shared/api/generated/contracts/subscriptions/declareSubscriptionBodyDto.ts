@@ -8,19 +8,29 @@
 import type { DeclareSubscriptionBodyDtoBillingCycle } from './declareSubscriptionBodyDtoBillingCycle'
 import type { DeclareSubscriptionBodyDtoCommitmentTermMonths } from './declareSubscriptionBodyDtoCommitmentTermMonths'
 import type { DeclareSubscriptionBodyDtoKind } from './declareSubscriptionBodyDtoKind'
+import type { DeclareSubscriptionBodyDtoLinesItem } from './declareSubscriptionBodyDtoLinesItem'
+import type { DeclareSubscriptionBodyDtoMonthlyUnitPrice } from './declareSubscriptionBodyDtoMonthlyUnitPrice'
 import type { DeclareSubscriptionBodyDtoOriginalPrice } from './declareSubscriptionBodyDtoOriginalPrice'
+import type { DeclareSubscriptionBodyDtoSeatCounting } from './declareSubscriptionBodyDtoSeatCounting'
 import type { DeclareSubscriptionBodyDtoUnitPrice } from './declareSubscriptionBodyDtoUnitPrice'
 
 export interface DeclareSubscriptionBodyDto {
-  planId: string
+  planId?: string
+  /**
+   * The K2 plans in this period (at most 20 lines; more is refused with SUBSCRIPTION.LINES_LIMIT).
+   * @minItems 1
+   */
+  lines?: DeclareSubscriptionBodyDtoLinesItem[]
   kind: DeclareSubscriptionBodyDtoKind
   /**
    * @minimum 0
    * @maximum 1000000000
    */
   purchasedQuantity?: number
-  /** The unit price in dong: a decimal string in major units, currency VND. Another currency is refused (SUBSCRIPTION.PRICE_NOT_VND). */
+  /** The unit price in dong for the billing cycle (or price of one license for K4): a decimal string in major units, currency VND. Another currency is refused (SUBSCRIPTION.PRICE_NOT_VND). */
   unitPrice?: DeclareSubscriptionBodyDtoUnitPrice
+  /** The monthly unit price per seat in dong (VND). Preferred on new writes; when sent alongside unitPrice, unitPrice must equal monthlyUnitPrice multiplied by the billing cycle months (SUBSCRIPTION.PRICE_MISMATCH). */
+  monthlyUnitPrice?: DeclareSubscriptionBodyDtoMonthlyUnitPrice
   /** The price the vendor quoted in another currency, kept beside the price in dong so an invoice can be matched against it: a decimal string in major units of its currency. It is only kept, never converted. */
   originalPrice?: DeclareSubscriptionBodyDtoOriginalPrice
   billingCycle?: DeclareSubscriptionBodyDtoBillingCycle
@@ -40,11 +50,21 @@ export interface DeclareSubscriptionBodyDto {
   noticePeriodDays?: number
   autoRenew?: boolean
   allowsMidTermReduction?: boolean
-  /** The IT Admin who answers for the subscription. When it is not sent, the IT Admin responsible for the application of the plan is taken if they still work as an IT Admin; otherwise it stays empty and an active subscription refuses to be saved without one. */
-  responsibleItAdminEmployeeId?: string
   /**
    * @minimum 1
    * @maximum 1000000000
    */
   vendorMinimumSeats?: number
+  /** The workspace the subscription is held in; its vendor must be the vendor of the plan. Left out, a subscription of a plan the company administers at the vendor takes the only workspace of the vendor, or a workspace named after the vendor is made when it has none; with several the caller must say which. */
+  workspaceId?: string
+  /** FIXED: a number of seats bought (the default). MEMBERS: the members the vendor counts; a one-month commitment only, with the payment day in renewalDate. It cannot change once the subscription is active. */
+  seatCounting?: DeclareSubscriptionBodyDtoSeatCounting
+  /**
+   * The least number of seats the vendor sells across the workspace, when it says one.
+   * @minimum 1
+   * @maximum 1000000000
+   */
+  minimumSeatsTotal?: number
+  /** The vendor invoices after the period. */
+  invoicedLater?: boolean
 }

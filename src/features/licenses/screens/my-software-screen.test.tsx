@@ -112,6 +112,7 @@ test('shows only server account and rights, without invented license keys', asyn
   screen.getByText('Đang sử dụng')
   screen.getByText('0 quyền')
   screen.getByText('1 quyền')
+  screen.getByText('Loại cấp phát: Khóa bản quyền')
   expect(screen.queryByText('Không gian nhân viên · demo')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Trang trước' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull()

@@ -28,7 +28,9 @@ import type {
   LicenseKeyList200,
   LicenseKeyListParams,
   LicenseKeyReveal200,
+  LicenseKeyUpdate200,
   LicenseKeyWithdraw200,
+  UpdateKeyBodyDto,
   WithdrawalBodyDto
 } from '../../contracts'
 
@@ -74,6 +76,11 @@ export type licenseKeyImportResponse404 = {
   status: 404
 }
 
+export type licenseKeyImportResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
 export type licenseKeyImportResponse413 = {
   data: ErrorEnvelopeDto
   status: 413
@@ -107,6 +114,7 @@ export type licenseKeyImportResponseError = (
   | licenseKeyImportResponse401
   | licenseKeyImportResponse403
   | licenseKeyImportResponse404
+  | licenseKeyImportResponse409
   | licenseKeyImportResponse413
   | licenseKeyImportResponse415
   | licenseKeyImportResponse422
@@ -245,7 +253,7 @@ export type licenseKeyListResponseError = (
   headers: Headers
 }
 
-export const getLicenseKeyListUrl = (params: LicenseKeyListParams) => {
+export const getLicenseKeyListUrl = (params?: LicenseKeyListParams) => {
   const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -265,7 +273,7 @@ export const getLicenseKeyListUrl = (params: LicenseKeyListParams) => {
  * @summary List the license keys of a K4 purchase, masked
  */
 export const licenseKeyList = async (
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: RequestInit
 ): Promise<licenseKeyListResponseSuccess> => {
   const res = await fetch(getLicenseKeyListUrl(params), {
@@ -294,7 +302,7 @@ export const getLicenseKeyListQueryOptions = <
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     fetch?: RequestInit
@@ -321,7 +329,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 >(
-  params: LicenseKeyListParams,
+  params: undefined | LicenseKeyListParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>> &
       Pick<
@@ -340,7 +348,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>> &
       Pick<
@@ -359,7 +367,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     fetch?: RequestInit
@@ -374,7 +382,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     fetch?: RequestInit
@@ -682,4 +690,174 @@ export const useLicenseKeyWithdraw = <
   TContext
 > => {
   return useMutation(getLicenseKeyWithdrawMutationOptions(options), queryClient)
+}
+export type licenseKeyUpdateResponse200 = {
+  data: LicenseKeyUpdate200
+  status: 200
+}
+
+export type licenseKeyUpdateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type licenseKeyUpdateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type licenseKeyUpdateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type licenseKeyUpdateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type licenseKeyUpdateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type licenseKeyUpdateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type licenseKeyUpdateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type licenseKeyUpdateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type licenseKeyUpdateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type licenseKeyUpdateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type licenseKeyUpdateResponseSuccess = licenseKeyUpdateResponse200 & {
+  headers: Headers
+}
+export type licenseKeyUpdateResponseError = (
+  | licenseKeyUpdateResponse400
+  | licenseKeyUpdateResponse401
+  | licenseKeyUpdateResponse403
+  | licenseKeyUpdateResponse404
+  | licenseKeyUpdateResponse409
+  | licenseKeyUpdateResponse413
+  | licenseKeyUpdateResponse415
+  | licenseKeyUpdateResponse422
+  | licenseKeyUpdateResponse429
+  | licenseKeyUpdateResponse503
+) & {
+  headers: Headers
+}
+
+export const getLicenseKeyUpdateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/license-keys/${id}`
+}
+
+/**
+ * @summary Raise the cap of activations of a license key
+ */
+export const licenseKeyUpdate = async (
+  id: string,
+  updateKeyBodyDto: UpdateKeyBodyDto,
+  options?: RequestInit
+): Promise<licenseKeyUpdateResponseSuccess> => {
+  const res = await fetch(getLicenseKeyUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateKeyBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: licenseKeyUpdateResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: licenseKeyUpdateResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: licenseKeyUpdateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as licenseKeyUpdateResponseSuccess
+}
+
+export const getLicenseKeyUpdateMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof licenseKeyUpdate>>,
+    TError,
+    { id: string; data: UpdateKeyBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof licenseKeyUpdate>>,
+  TError,
+  { id: string; data: UpdateKeyBodyDto },
+  TContext
+> => {
+  const mutationKey = ['licenseKeyUpdate']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof licenseKeyUpdate>>,
+    { id: string; data: UpdateKeyBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return licenseKeyUpdate(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type LicenseKeyUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof licenseKeyUpdate>>>
+export type LicenseKeyUpdateMutationBody = UpdateKeyBodyDto
+export type LicenseKeyUpdateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Raise the cap of activations of a license key
+ */
+export const useLicenseKeyUpdate = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof licenseKeyUpdate>>,
+      TError,
+      { id: string; data: UpdateKeyBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof licenseKeyUpdate>>,
+  TError,
+  { id: string; data: UpdateKeyBodyDto },
+  TContext
+> => {
+  return useMutation(getLicenseKeyUpdateMutationOptions(options), queryClient)
 }

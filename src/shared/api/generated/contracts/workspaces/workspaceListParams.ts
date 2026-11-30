@@ -5,25 +5,25 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
-import type { ImportResponseDtoDataSummaryWarning } from './importResponseDtoDataSummaryWarning'
+import type { WorkspaceListFlag } from './workspaceListFlag'
 
-export type ImportResponseDtoDataSummary = {
+export type WorkspaceListParams = {
   /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   * @nullable
+   * Only the workspaces at this vendor.
    */
-  purchased: number | null
+  vendorId?: string
   /**
-   * @minimum 0
-   * @maximum 9007199254740991
+   * Only the workspaces that carry this flag.
    */
-  usableKeys: number
+  flag?: WorkspaceListFlag
   /**
-   * @minimum 0
    * @maximum 9007199254740991
+   * @exclusiveMinimum 0
    */
-  capacity: number
-  /** @nullable */
-  warning: ImportResponseDtoDataSummaryWarning
+  page?: number
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  pageSize?: number
 }

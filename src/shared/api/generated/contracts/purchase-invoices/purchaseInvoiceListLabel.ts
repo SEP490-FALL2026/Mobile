@@ -11,5 +11,6 @@ export type PurchaseInvoiceListLabel = (typeof PurchaseInvoiceListLabel)[keyof t
 export const PurchaseInvoiceListLabel = {
   NEW_PURCHASE: 'NEW_PURCHASE',
   PERIOD: 'PERIOD',
-  RENEWAL: 'RENEWAL'
+  RENEWAL: 'RENEWAL',
+  SEAT_PURCHASE: 'SEAT_PURCHASE'
 } as const

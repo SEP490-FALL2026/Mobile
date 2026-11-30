@@ -11,6 +11,16 @@ export type PurchaseInvoiceSubmitBodyDtoLink = {
   requestId?: string
   /** The task of the grant the purchase belongs to; only with a request. */
   provisioningTaskId?: string
-  /** The subscription the invoice renews; instead of a request. */
+  /** The subscription the invoice renews; instead of a request or a license lot. */
   subscriptionId?: string
+  /** The license lot the invoice pays for; instead of a request or a subscription. */
+  licenseLotId?: string
+  /** The seat purchase recorded on this subscription; only with a subscription. */
+  seatPurchaseId?: string
+  /**
+   * Selected subscription lines covered by a split period invoice; only with a subscription.
+   * @minItems 1
+   * @maxItems 20
+   */
+  subscriptionLineIds?: string[]
 }

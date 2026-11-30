@@ -8,6 +8,8 @@
 import type { DepartmentPageResponseDtoDataItemsItemCostCenter } from './departmentPageResponseDtoDataItemsItemCostCenter'
 import type { DepartmentPageResponseDtoDataItemsItemHead } from './departmentPageResponseDtoDataItemsItemHead'
 import type { DepartmentPageResponseDtoDataItemsItemItAdmin } from './departmentPageResponseDtoDataItemsItemItAdmin'
+import type { DepartmentPageResponseDtoDataItemsItemItCoverage } from './departmentPageResponseDtoDataItemsItemItCoverage'
+import type { DepartmentPageResponseDtoDataItemsItemItSubstitute } from './departmentPageResponseDtoDataItemsItemItSubstitute'
 import type { DepartmentPageResponseDtoDataItemsItemStatus } from './departmentPageResponseDtoDataItemsItemStatus'
 import type { DepartmentPageResponseDtoDataItemsItemWarningsItem } from './departmentPageResponseDtoDataItemsItemWarningsItem'
 
@@ -23,9 +25,13 @@ export type DepartmentPageResponseDtoDataItemsItem = {
   /** @nullable */
   itAdmin: DepartmentPageResponseDtoDataItemsItemItAdmin
   /** @nullable */
+  itSubstitute: DepartmentPageResponseDtoDataItemsItemItSubstitute
+  itCoverage: DepartmentPageResponseDtoDataItemsItemItCoverage
+  /** @nullable */
   head: DepartmentPageResponseDtoDataItemsItemHead
   /** @nullable */
   avatarUrl: string | null
+  starting: boolean
   /**
    * @minimum 0
    * @maximum 9007199254740991

@@ -26,6 +26,10 @@ export type SaasIssuePageResponseDtoDataItemsItem = {
   reporter: SaasIssuePageResponseDtoDataItemsItemReporter
   /** @nullable */
   department: SaasIssuePageResponseDtoDataItemsItemDepartment
+  /**
+   * The IT Admin assigned to handle the report, or null while awaiting an IT Admin.
+   * @nullable
+   */
   assignedItAdmin: SaasIssuePageResponseDtoDataItemsItemAssignedItAdmin
   responseDueOn: string
   overdue: boolean

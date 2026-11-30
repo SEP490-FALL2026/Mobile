@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type { PlanPageResponseDtoDataItemsItemControlLevel } from './planPageResponseDtoDataItemsItemControlLevel'
+import type { PlanPageResponseDtoDataItemsItemKeyBinding } from './planPageResponseDtoDataItemsItemKeyBinding'
 import type { PlanPageResponseDtoDataItemsItemPricingModel } from './planPageResponseDtoDataItemsItemPricingModel'
 import type { PlanPageResponseDtoDataItemsItemProvisioningType } from './planPageResponseDtoDataItemsItemProvisioningType'
+import type { PlanPageResponseDtoDataItemsItemReferenceCommitmentMonths } from './planPageResponseDtoDataItemsItemReferenceCommitmentMonths'
 import type { PlanPageResponseDtoDataItemsItemReferencePrice } from './planPageResponseDtoDataItemsItemReferencePrice'
 import type { PlanPageResponseDtoDataItemsItemSeatTracking } from './planPageResponseDtoDataItemsItemSeatTracking'
 import type { PlanPageResponseDtoDataItemsItemSharingPolicy } from './planPageResponseDtoDataItemsItemSharingPolicy'
@@ -23,6 +25,11 @@ export type PlanPageResponseDtoDataItemsItem = {
   applicationLogoUrl: string | null
   name: string
   provisioningType: PlanPageResponseDtoDataItemsItemProvisioningType
+  /**
+   * How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none.
+   * @nullable
+   */
+  keyBinding: PlanPageResponseDtoDataItemsItemKeyBinding
   /** @nullable */
   pricingModel: PlanPageResponseDtoDataItemsItemPricingModel
   /** @nullable */
@@ -36,6 +43,9 @@ export type PlanPageResponseDtoDataItemsItem = {
    * @nullable
    */
   referencePrice: PlanPageResponseDtoDataItemsItemReferencePrice
+  referenceCommitmentMonths:
+    | (typeof PlanPageResponseDtoDataItemsItemReferenceCommitmentMonths)[keyof typeof PlanPageResponseDtoDataItemsItemReferenceCommitmentMonths]
+    | null
   seatTracking: PlanPageResponseDtoDataItemsItemSeatTracking
   createdAt: string
   updatedAt: string

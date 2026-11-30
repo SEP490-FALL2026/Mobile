@@ -23,12 +23,13 @@ export type BaselineResponseDtoDataSharedPoolUnallocated = {
    */
   seatsIdle: number
   /**
+   * How many rows there are in all: a row for each (subscription, plan) with idle seats.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   softwareTotal: number
   /**
-   * The K2/K4 subscriptions with idle seats, by id: at most 50 are listed; softwareTotal says how many there are.
+   * One row for each (subscription, plan) of a K2/K4 period with idle seats, by subscription id: at most 50 are listed; softwareTotal says how many rows there are.
    * @maxItems 50
    */
   software: BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem[]

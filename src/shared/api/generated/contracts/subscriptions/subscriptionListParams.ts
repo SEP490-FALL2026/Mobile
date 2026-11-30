@@ -14,6 +14,10 @@ import type { SubscriptionListWarning } from './subscriptionListWarning'
 export type SubscriptionListParams = {
   applicationId?: string
   planId?: string
+  /**
+   * Only the subscriptions held in this workspace.
+   */
+  workspaceId?: string
   status?: SubscriptionListStatus
   kind?: SubscriptionListKind
   warning?: SubscriptionListWarning

@@ -8,19 +8,36 @@
 import { faker } from '@faker-js/faker'
 
 import type {
+  DeviceActivationCreate201,
+  DeviceActivationDeactivate201,
+  DeviceActivationList200,
+  DeviceActivationMove201,
+  DeviceConditionChange201,
   DeviceCreate201,
   DeviceGet200,
   DeviceHolderChange201,
+  DeviceHolderSoftwareList200,
+  DeviceInitialRecordCreate201,
   DeviceList200,
+  DeviceRegistrationCollectorEnable201,
   DeviceRegistrationList200,
+  DeviceReplace201,
   DeviceRetire201,
-  DeviceSignatureRecordCreate201
+  DeviceReturn201,
+  DeviceSignatureRecordCreate201,
+  DeviceUpdate200,
+  DeviceVoid201
 } from '../../contracts'
 
 import {
+  getDeviceActivationPageResponseDtoResponseMock,
+  getDeviceActivationResponseDtoResponseMock,
   getDeviceDetailResponseDtoResponseMock,
+  getDeviceHolderSoftwarePageResponseDtoResponseMock,
   getDevicePageResponseDtoResponseMock,
   getDeviceRegistrationPageResponseDtoResponseMock,
+  getDeviceReplacementResponseDtoResponseMock,
+  getOpenedDeviceActivationResponseDtoResponseMock,
   getSignatureRecordResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
@@ -44,7 +61,32 @@ export const getDeviceGetResponseMock = (): DeviceGet200 => ({
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 
+export const getDeviceUpdateResponseMock = (): DeviceUpdate200 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceInitialRecordCreateResponseMock = (): DeviceInitialRecordCreate201 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
 export const getDeviceHolderChangeResponseMock = (): DeviceHolderChange201 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceReplaceResponseMock = (): DeviceReplace201 => ({
+  ...{ ...getDeviceReplacementResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceReturnResponseMock = (): DeviceReturn201 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceConditionChangeResponseMock = (): DeviceConditionChange201 => ({
   ...{ ...getDeviceDetailResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
@@ -54,7 +96,42 @@ export const getDeviceRetireResponseMock = (): DeviceRetire201 => ({
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 
+export const getDeviceVoidResponseMock = (): DeviceVoid201 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceHolderSoftwareListResponseMock = (): DeviceHolderSoftwareList200 => ({
+  ...{ ...getDeviceHolderSoftwarePageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceActivationCreateResponseMock = (): DeviceActivationCreate201 => ({
+  ...{ ...getOpenedDeviceActivationResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceActivationListResponseMock = (): DeviceActivationList200 => ({
+  ...{ ...getDeviceActivationPageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceActivationDeactivateResponseMock = (): DeviceActivationDeactivate201 => ({
+  ...{ ...getDeviceActivationResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceActivationMoveResponseMock = (): DeviceActivationMove201 => ({
+  ...{ ...getOpenedDeviceActivationResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
 export const getDeviceSignatureRecordCreateResponseMock = (): DeviceSignatureRecordCreate201 => ({
   ...{ ...getSignatureRecordResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDeviceRegistrationCollectorEnableResponseMock = (): DeviceRegistrationCollectorEnable201 => ({
+  ...{ ...getDeviceDetailResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })

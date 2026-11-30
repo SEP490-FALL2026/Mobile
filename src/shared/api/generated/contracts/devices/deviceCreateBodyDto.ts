@@ -5,14 +5,10 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { DeviceCreateBodyDtoDeviceType } from './deviceCreateBodyDtoDeviceType'
 
 export interface DeviceCreateBodyDto {
-  /**
-   * The asset tag; the same code in another case or with other blanks is the same machine.
-   * @minLength 1
-   * @maxLength 60
-   */
-  assetCode: string
+  deviceType: DeviceCreateBodyDtoDeviceType
   /**
    * @minLength 1
    * @maxLength 63
@@ -23,7 +19,15 @@ export interface DeviceCreateBodyDto {
    * @maxLength 60
    */
   os: string
-  holderEmployeeId: string
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  serialNumber?: string
+  /** @maxItems 20 */
+  bundledPlanIds?: string[]
+  holderEmployeeId?: string
   /** The day the machine was handed over as YYYY-MM-DD; it must exist, and it is not after today nor before the holder was hired. Today when omitted. */
   handedOverOn?: string
+  collectorInstalled?: boolean
 }

@@ -7,6 +7,7 @@
  */
 import type { ItAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon } from './itAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon'
 import type { ItAdminDashboardResponseDtoDataSectionsTransfersInGrace } from './itAdminDashboardResponseDtoDataSectionsTransfersInGrace'
+import type { ItAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed } from './itAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed'
 import type { ItAdminDashboardResponseDtoDataSectionsTransfersRevoking } from './itAdminDashboardResponseDtoDataSectionsTransfersRevoking'
 
 export type ItAdminDashboardResponseDtoDataSectionsTransfers = {
@@ -16,4 +17,6 @@ export type ItAdminDashboardResponseDtoDataSectionsTransfers = {
   graceEndingSoon: ItAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon
   /** The transfers whose grace is over and whose old rights are being taken back. */
   revoking: ItAdminDashboardResponseDtoDataSectionsTransfersRevoking
+  /** The transfers whose grace is over that have at least one open right with a closed-failed transfer revocation and no live revocation task. */
+  revocationFailed: ItAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed
 }

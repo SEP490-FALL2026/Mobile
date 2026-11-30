@@ -15,6 +15,9 @@ import type {
   DepartmentGet200,
   DepartmentHeadAssign200,
   DepartmentHeadVacate200,
+  DepartmentItSubstituteAppoint201,
+  DepartmentItSubstituteEnd201,
+  DepartmentItSubstituteList200,
   DepartmentList200,
   DepartmentMemberGet200,
   DepartmentMemberList200,
@@ -25,10 +28,17 @@ import type {
   DepartmentTechnicalMemberList200,
   DepartmentToolsInUse200,
   DepartmentUpdate200,
-  DepartmentWarningList200
+  DepartmentWarningList200,
+  UnplacedWorkDesignationAppoint201,
+  UnplacedWorkDesignationEnd201,
+  UnplacedWorkDesignationList200
 } from '../../contracts'
 
 import {
+  getAppointDepartmentItSubstituteResponseDtoResponseMock,
+  getAppointUnplacedWorkDesignationResponseDtoResponseMock,
+  getDepartmentItSubstitutePageResponseDtoResponseMock,
+  getDepartmentItSubstituteResponseDtoResponseMock,
   getDepartmentMemberOpenRequestPageResponseDtoResponseMock,
   getDepartmentMemberResponseDtoResponseMock,
   getDepartmentMemberSoftwareRightPageResponseDtoResponseMock,
@@ -37,7 +47,10 @@ import {
   getDepartmentResponseDtoResponseMock,
   getDepartmentTechnicalMembersResponseDtoResponseMock,
   getDepartmentToolsResponseDtoResponseMock,
-  getDepartmentWarningsResponseDtoResponseMock
+  getDepartmentUpdateResponseDtoResponseMock,
+  getDepartmentWarningsResponseDtoResponseMock,
+  getUnplacedWorkDesignationPageResponseDtoResponseMock,
+  getUnplacedWorkDesignationResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
 export const getDepartmentListResponseMock = (): DepartmentList200 => ({
@@ -56,7 +69,7 @@ export const getDepartmentGetResponseMock = (): DepartmentGet200 => ({
 })
 
 export const getDepartmentUpdateResponseMock = (): DepartmentUpdate200 => ({
-  ...{ ...getDepartmentResponseDtoResponseMock() },
+  ...{ ...getDepartmentUpdateResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 
@@ -107,6 +120,36 @@ export const getDepartmentSuccessorDesignateResponseMock = (): DepartmentSuccess
 
 export const getDepartmentSuccessorClearResponseMock = (): DepartmentSuccessorClear200 => ({
   ...{ ...getDepartmentResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDepartmentItSubstituteAppointResponseMock = (): DepartmentItSubstituteAppoint201 => ({
+  ...{ ...getAppointDepartmentItSubstituteResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDepartmentItSubstituteEndResponseMock = (): DepartmentItSubstituteEnd201 => ({
+  ...{ ...getDepartmentItSubstituteResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDepartmentItSubstituteListResponseMock = (): DepartmentItSubstituteList200 => ({
+  ...{ ...getDepartmentItSubstitutePageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getUnplacedWorkDesignationAppointResponseMock = (): UnplacedWorkDesignationAppoint201 => ({
+  ...{ ...getAppointUnplacedWorkDesignationResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getUnplacedWorkDesignationListResponseMock = (): UnplacedWorkDesignationList200 => ({
+  ...{ ...getUnplacedWorkDesignationPageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getUnplacedWorkDesignationEndResponseMock = (): UnplacedWorkDesignationEnd201 => ({
+  ...{ ...getUnplacedWorkDesignationResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

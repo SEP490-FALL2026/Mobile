@@ -38,6 +38,9 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
   const { detail } = useSpendApproval(assigned.data ? requestId : undefined, !!isApprover)
   const approval = detail.data
   const pending = approval?.step.state === 'PENDING'
+  const vendorCharge = approval?.vendorChargeUntilRenewal
+  const vendorChargeDate = formatSpendDate(vendorCharge?.until, i18n.language)
+  const vendorChargeAmount = formatSpendMoney(vendorCharge?.amount, i18n.language)
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   if (session.state === 'authenticated' && account && !isApprover) return <Redirect href='/home' />
@@ -93,6 +96,16 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
               onFormatUnavailable={t('spending.live.amountUnavailable')}
             />
             <LiveSpendingBudgetSnapshot approval={approval} />
+            {vendorCharge && vendorChargeDate && vendorChargeAmount ? (
+              <Text style={styles.bodyText}>
+                {t(
+                  vendorCharge.mode === 'MONTHLY'
+                    ? 'spending.live.vendorChargeMonthly'
+                    : 'spending.live.vendorChargeOneOff',
+                  { until: vendorChargeDate, amount: vendorChargeAmount }
+                )}
+              </Text>
+            ) : null}
             {approval.termCost ? (
               <InfoCard title={t('spending.live.termCostTitle')}>
                 <InfoRow

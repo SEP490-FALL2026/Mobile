@@ -53,7 +53,13 @@ export function LiveSoftwareCard({
             size={15}
             color={mobileColors.primaryInk}
           />
-          <Text style={styles.detailText}>{t('licenses.live.provisioning', { type: item.provisioningType })}</Text>
+          <Text style={styles.detailText}>
+            {t('licenses.live.provisioning', {
+              type: t(`licenses.live.provisioningTypes.${item.provisioningType}`, {
+                defaultValue: t('licenses.live.unknownProvisioning')
+              })
+            })}
+          </Text>
         </View>
         <View style={styles.detailRow}>
           <Feather

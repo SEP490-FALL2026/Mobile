@@ -36,12 +36,13 @@ export type BaselineResponseDtoDataDepartmentsItem = {
    */
   seatsAssigned: number
   /**
+   * How many rows there are in all: a row for each (subscription, plan) the people of the department hold.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   softwareTotal: number
   /**
-   * The active subscriptions the people of the department hold seats of, by id: at most 50 are listed (the bound of the baseline); softwareTotal says how many there are.
+   * The active subscriptions the people of the department hold seats of, a row for each plan of a subscription, by subscription id: at most 50 are listed (the bound of the baseline); softwareTotal says how many rows there are.
    * @maxItems 50
    */
   software: BaselineResponseDtoDataDepartmentsItemSoftwareItem[]

@@ -5,15 +5,31 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { DevicePageResponseDtoDataItemsItemAssetCodeOrigin } from './devicePageResponseDtoDataItemsItemAssetCodeOrigin'
 import type { DevicePageResponseDtoDataItemsItemCollection } from './devicePageResponseDtoDataItemsItemCollection'
+import type { DevicePageResponseDtoDataItemsItemCondition } from './devicePageResponseDtoDataItemsItemCondition'
+import type { DevicePageResponseDtoDataItemsItemCurrentDepartment } from './devicePageResponseDtoDataItemsItemCurrentDepartment'
+import type { DevicePageResponseDtoDataItemsItemCustody } from './devicePageResponseDtoDataItemsItemCustody'
+import type { DevicePageResponseDtoDataItemsItemDeviceType } from './devicePageResponseDtoDataItemsItemDeviceType'
 import type { DevicePageResponseDtoDataItemsItemHolder } from './devicePageResponseDtoDataItemsItemHolder'
+import type { DevicePageResponseDtoDataItemsItemRetirementKind } from './devicePageResponseDtoDataItemsItemRetirementKind'
 import type { DevicePageResponseDtoDataItemsItemState } from './devicePageResponseDtoDataItemsItemState'
 
 export type DevicePageResponseDtoDataItemsItem = {
   id: string
   assetCode: string
+  deviceType: DevicePageResponseDtoDataItemsItemDeviceType
+  /** @nullable */
+  serialNumber: string | null
+  assetCodeOrigin: DevicePageResponseDtoDataItemsItemAssetCodeOrigin
   hostname: string
   os: string
+  condition: DevicePageResponseDtoDataItemsItemCondition
+  custody: DevicePageResponseDtoDataItemsItemCustody
+  /** @nullable */
+  retirementKind: DevicePageResponseDtoDataItemsItemRetirementKind
+  /** @nullable */
+  currentDepartment: DevicePageResponseDtoDataItemsItemCurrentDepartment
   /** @nullable */
   holder: DevicePageResponseDtoDataItemsItemHolder
   /** @nullable */
@@ -26,6 +42,7 @@ export type DevicePageResponseDtoDataItemsItem = {
   state: DevicePageResponseDtoDataItemsItemState
   collection: DevicePageResponseDtoDataItemsItemCollection
   signatureRecorded: boolean
+  signatureMissing: boolean
   /** @nullable */
   retiredAt: string | null
 }

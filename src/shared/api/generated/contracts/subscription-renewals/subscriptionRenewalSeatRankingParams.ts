@@ -9,6 +9,7 @@ import type { SubscriptionRenewalSeatRankingProposedOnly } from './subscriptionR
 
 export type SubscriptionRenewalSeatRankingParams = {
   proposedOnly?: SubscriptionRenewalSeatRankingProposedOnly
+  subscriptionLineId?: string
   /**
    * @maximum 9007199254740991
    * @exclusiveMinimum 0

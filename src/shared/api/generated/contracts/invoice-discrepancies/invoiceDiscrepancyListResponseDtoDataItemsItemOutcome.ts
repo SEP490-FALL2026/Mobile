@@ -15,5 +15,6 @@ export type InvoiceDiscrepancyListResponseDtoDataItemsItemOutcome =
 
 export const InvoiceDiscrepancyListResponseDtoDataItemsItemOutcome = {
   EXPLAINED: 'EXPLAINED',
-  OUT_OF_PROCESS_SUSPECTED: 'OUT_OF_PROCESS_SUSPECTED'
+  OUT_OF_PROCESS_SUSPECTED: 'OUT_OF_PROCESS_SUSPECTED',
+  EXCHANGE_RATE_LINE_PRICE_UPDATED: 'EXCHANGE_RATE_LINE_PRICE_UPDATED'
 } as const

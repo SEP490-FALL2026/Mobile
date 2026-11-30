@@ -11,6 +11,7 @@ export type DeviceListState = (typeof DeviceListState)[keyof typeof DeviceListSt
 export const DeviceListState = {
   RETIRED: 'RETIRED',
   UNREGISTERED: 'UNREGISTERED',
+  NO_COLLECTOR: 'NO_COLLECTOR',
   COLLECTION_STOPPED: 'COLLECTION_STOPPED',
   ACTIVE: 'ACTIVE',
   AWAITING_ACKNOWLEDGEMENT: 'AWAITING_ACKNOWLEDGEMENT'

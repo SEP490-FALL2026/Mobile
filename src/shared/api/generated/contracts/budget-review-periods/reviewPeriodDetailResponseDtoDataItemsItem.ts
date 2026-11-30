@@ -15,6 +15,7 @@ import type { ReviewPeriodDetailResponseDtoDataItemsItemForecast } from './revie
 import type { ReviewPeriodDetailResponseDtoDataItemsItemLight } from './reviewPeriodDetailResponseDtoDataItemsItemLight'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemPendingSpend } from './reviewPeriodDetailResponseDtoDataItemsItemPendingSpend'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemPriceIncrease } from './reviewPeriodDetailResponseDtoDataItemsItemPriceIncrease'
+import type { ReviewPeriodDetailResponseDtoDataItemsItemPriorYearReleased } from './reviewPeriodDetailResponseDtoDataItemsItemPriorYearReleased'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemRemaining } from './reviewPeriodDetailResponseDtoDataItemsItemRemaining'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemReserve } from './reviewPeriodDetailResponseDtoDataItemsItemReserve'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemSpent } from './reviewPeriodDetailResponseDtoDataItemsItemSpent'
@@ -31,6 +32,8 @@ export type ReviewPeriodDetailResponseDtoDataItemsItem = {
   spent: ReviewPeriodDetailResponseDtoDataItemsItemSpent
   /** What was already recorded for the months after the one closed when it was closed: spent, and it took commitments down, so the forecast and what is left count it and the pace does not. */
   spentAfterMonth: ReviewPeriodDetailResponseDtoDataItemsItemSpentAfterMonth
+  /** What was released from prior-year seat-month commitments at year end or December month end, shown on the January review. */
+  priorYearReleased: ReviewPeriodDetailResponseDtoDataItemsItemPriorYearReleased
   /** What the spent of the month closed is now over what the picture kept: an invoice that came late for a month already closed, or a seat-month charged again. The picture does not move; this is the change after it (negative when something was given back). */
   changedAfterSnapshot: ReviewPeriodDetailResponseDtoDataItemsItemChangedAfterSnapshot
   /** What its commitments still hold. */

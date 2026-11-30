@@ -22,18 +22,41 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  ConditionChangeBodyDto,
+  DeactivateDeviceActivationBodyDto,
+  DeviceActivationCreate201,
+  DeviceActivationDeactivate201,
+  DeviceActivationList200,
+  DeviceActivationListParams,
+  DeviceActivationMove201,
+  DeviceAttributesBodyDto,
+  DeviceConditionChange201,
   DeviceCreate201,
   DeviceCreateBodyDto,
   DeviceGet200,
   DeviceHolderChange201,
+  DeviceHolderSoftwareList200,
+  DeviceHolderSoftwareListParams,
+  DeviceInitialRecordBodyDto,
+  DeviceInitialRecordCreate201,
   DeviceList200,
   DeviceListParams,
+  DeviceRegistrationCollectorEnable201,
   DeviceRegistrationList200,
   DeviceRegistrationListParams,
+  DeviceReplace201,
+  DeviceReplacementBodyDto,
   DeviceRetire201,
+  DeviceReturn201,
+  DeviceReturnBodyDto,
   DeviceSignatureRecordCreate201,
+  DeviceUpdate200,
+  DeviceVoid201,
+  DeviceVoidBodyDto,
   ErrorEnvelopeDto,
   HolderChangeBodyDto,
+  MoveDeviceActivationBodyDto,
+  OpenDeviceActivationBodyDto,
   RetirementBodyDto,
   SignatureRecordBodyDto
 } from '../../contracts'
@@ -127,7 +150,7 @@ export const getDeviceCreateUrl = () => {
 }
 
 /**
- * @summary Register a company machine to a holder
+ * @summary Register a company machine
  */
 export const deviceCreate = async (
   deviceCreateBodyDto: DeviceCreateBodyDto,
@@ -187,7 +210,7 @@ export type DeviceCreateMutationBody = DeviceCreateBodyDto
 export type DeviceCreateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
 
 /**
- * @summary Register a company machine to a holder
+ * @summary Register a company machine
  */
 export const useDeviceCreate = <
   TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
@@ -763,6 +786,338 @@ export function useDeviceGet<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export type deviceUpdateResponse200 = {
+  data: DeviceUpdate200
+  status: 200
+}
+
+export type deviceUpdateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceUpdateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceUpdateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceUpdateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceUpdateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceUpdateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceUpdateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceUpdateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceUpdateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceUpdateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceUpdateResponseSuccess = deviceUpdateResponse200 & {
+  headers: Headers
+}
+export type deviceUpdateResponseError = (
+  | deviceUpdateResponse400
+  | deviceUpdateResponse401
+  | deviceUpdateResponse403
+  | deviceUpdateResponse404
+  | deviceUpdateResponse409
+  | deviceUpdateResponse413
+  | deviceUpdateResponse415
+  | deviceUpdateResponse422
+  | deviceUpdateResponse429
+  | deviceUpdateResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceUpdateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}`
+}
+
+/**
+ * @summary Correct the name, system, serial number or kind of a machine
+ */
+export const deviceUpdate = async (
+  id: string,
+  deviceAttributesBodyDto: DeviceAttributesBodyDto,
+  options?: RequestInit
+): Promise<deviceUpdateResponseSuccess> => {
+  const res = await fetch(getDeviceUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deviceAttributesBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceUpdateResponseError['data']; status?: number } = new globalThis.Error()
+    const data: deviceUpdateResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceUpdateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceUpdateResponseSuccess
+}
+
+export const getDeviceUpdateMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceUpdate>>,
+    TError,
+    { id: string; data: DeviceAttributesBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceUpdate>>,
+  TError,
+  { id: string; data: DeviceAttributesBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceUpdate']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceUpdate>>,
+    { id: string; data: DeviceAttributesBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceUpdate(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof deviceUpdate>>>
+export type DeviceUpdateMutationBody = DeviceAttributesBodyDto
+export type DeviceUpdateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Correct the name, system, serial number or kind of a machine
+ */
+export const useDeviceUpdate = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceUpdate>>,
+      TError,
+      { id: string; data: DeviceAttributesBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceUpdate>>,
+  TError,
+  { id: string; data: DeviceAttributesBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceUpdateMutationOptions(options), queryClient)
+}
+export type deviceInitialRecordCreateResponse201 = {
+  data: DeviceInitialRecordCreate201
+  status: 201
+}
+
+export type deviceInitialRecordCreateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceInitialRecordCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceInitialRecordCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceInitialRecordCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceInitialRecordCreateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceInitialRecordCreateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceInitialRecordCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceInitialRecordCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceInitialRecordCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceInitialRecordCreateResponseSuccess = deviceInitialRecordCreateResponse201 & {
+  headers: Headers
+}
+export type deviceInitialRecordCreateResponseError = (
+  | deviceInitialRecordCreateResponse400
+  | deviceInitialRecordCreateResponse401
+  | deviceInitialRecordCreateResponse403
+  | deviceInitialRecordCreateResponse409
+  | deviceInitialRecordCreateResponse413
+  | deviceInitialRecordCreateResponse415
+  | deviceInitialRecordCreateResponse422
+  | deviceInitialRecordCreateResponse429
+  | deviceInitialRecordCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceInitialRecordCreateUrl = () => {
+  return `${env.API_BASE_URL}/api/v1/device-initial-records`
+}
+
+/**
+ * @summary Record an existing company machine during initialization
+ */
+export const deviceInitialRecordCreate = async (
+  deviceInitialRecordBodyDto: DeviceInitialRecordBodyDto,
+  options?: RequestInit
+): Promise<deviceInitialRecordCreateResponseSuccess> => {
+  const res = await fetch(getDeviceInitialRecordCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deviceInitialRecordBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceInitialRecordCreateResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceInitialRecordCreateResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceInitialRecordCreateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceInitialRecordCreateResponseSuccess
+}
+
+export const getDeviceInitialRecordCreateMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceInitialRecordCreate>>,
+    TError,
+    { data: DeviceInitialRecordBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceInitialRecordCreate>>,
+  TError,
+  { data: DeviceInitialRecordBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceInitialRecordCreate']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceInitialRecordCreate>>,
+    { data: DeviceInitialRecordBodyDto }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return deviceInitialRecordCreate(data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceInitialRecordCreateMutationResult = NonNullable<Awaited<ReturnType<typeof deviceInitialRecordCreate>>>
+export type DeviceInitialRecordCreateMutationBody = DeviceInitialRecordBodyDto
+export type DeviceInitialRecordCreateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Record an existing company machine during initialization
+ */
+export const useDeviceInitialRecordCreate = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceInitialRecordCreate>>,
+      TError,
+      { data: DeviceInitialRecordBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceInitialRecordCreate>>,
+  TError,
+  { data: DeviceInitialRecordBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceInitialRecordCreateMutationOptions(options), queryClient)
+}
 export type deviceHolderChangeResponse201 = {
   data: DeviceHolderChange201
   status: 201
@@ -933,6 +1288,515 @@ export const useDeviceHolderChange = <
 > => {
   return useMutation(getDeviceHolderChangeMutationOptions(options), queryClient)
 }
+export type deviceReplaceResponse201 = {
+  data: DeviceReplace201
+  status: 201
+}
+
+export type deviceReplaceResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceReplaceResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceReplaceResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceReplaceResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceReplaceResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceReplaceResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceReplaceResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceReplaceResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceReplaceResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceReplaceResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceReplaceResponseSuccess = deviceReplaceResponse201 & {
+  headers: Headers
+}
+export type deviceReplaceResponseError = (
+  | deviceReplaceResponse400
+  | deviceReplaceResponse401
+  | deviceReplaceResponse403
+  | deviceReplaceResponse404
+  | deviceReplaceResponse409
+  | deviceReplaceResponse413
+  | deviceReplaceResponse415
+  | deviceReplaceResponse422
+  | deviceReplaceResponse429
+  | deviceReplaceResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceReplaceUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}/replacements`
+}
+
+/**
+ * @summary Replace an assigned company machine with an in-stock usable machine
+ */
+export const deviceReplace = async (
+  id: string,
+  deviceReplacementBodyDto: DeviceReplacementBodyDto,
+  options?: RequestInit
+): Promise<deviceReplaceResponseSuccess> => {
+  const res = await fetch(getDeviceReplaceUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deviceReplacementBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceReplaceResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceReplaceResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceReplaceResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceReplaceResponseSuccess
+}
+
+export const getDeviceReplaceMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceReplace>>,
+    TError,
+    { id: string; data: DeviceReplacementBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceReplace>>,
+  TError,
+  { id: string; data: DeviceReplacementBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceReplace']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceReplace>>,
+    { id: string; data: DeviceReplacementBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceReplace(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceReplaceMutationResult = NonNullable<Awaited<ReturnType<typeof deviceReplace>>>
+export type DeviceReplaceMutationBody = DeviceReplacementBodyDto
+export type DeviceReplaceMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Replace an assigned company machine with an in-stock usable machine
+ */
+export const useDeviceReplace = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceReplace>>,
+      TError,
+      { id: string; data: DeviceReplacementBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceReplace>>,
+  TError,
+  { id: string; data: DeviceReplacementBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceReplaceMutationOptions(options), queryClient)
+}
+export type deviceReturnResponse201 = {
+  data: DeviceReturn201
+  status: 201
+}
+
+export type deviceReturnResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceReturnResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceReturnResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceReturnResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceReturnResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceReturnResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceReturnResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceReturnResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceReturnResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceReturnResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceReturnResponseSuccess = deviceReturnResponse201 & {
+  headers: Headers
+}
+export type deviceReturnResponseError = (
+  | deviceReturnResponse400
+  | deviceReturnResponse401
+  | deviceReturnResponse403
+  | deviceReturnResponse404
+  | deviceReturnResponse409
+  | deviceReturnResponse413
+  | deviceReturnResponse415
+  | deviceReturnResponse422
+  | deviceReturnResponse429
+  | deviceReturnResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceReturnUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}/returns`
+}
+
+/**
+ * @summary Return a company machine to stock
+ */
+export const deviceReturn = async (
+  id: string,
+  deviceReturnBodyDto: DeviceReturnBodyDto,
+  options?: RequestInit
+): Promise<deviceReturnResponseSuccess> => {
+  const res = await fetch(getDeviceReturnUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deviceReturnBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceReturnResponseError['data']; status?: number } = new globalThis.Error()
+    const data: deviceReturnResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceReturnResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceReturnResponseSuccess
+}
+
+export const getDeviceReturnMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceReturn>>,
+    TError,
+    { id: string; data: DeviceReturnBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceReturn>>,
+  TError,
+  { id: string; data: DeviceReturnBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceReturn']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceReturn>>,
+    { id: string; data: DeviceReturnBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceReturn(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceReturnMutationResult = NonNullable<Awaited<ReturnType<typeof deviceReturn>>>
+export type DeviceReturnMutationBody = DeviceReturnBodyDto
+export type DeviceReturnMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Return a company machine to stock
+ */
+export const useDeviceReturn = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceReturn>>,
+      TError,
+      { id: string; data: DeviceReturnBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceReturn>>,
+  TError,
+  { id: string; data: DeviceReturnBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceReturnMutationOptions(options), queryClient)
+}
+export type deviceConditionChangeResponse201 = {
+  data: DeviceConditionChange201
+  status: 201
+}
+
+export type deviceConditionChangeResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceConditionChangeResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceConditionChangeResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceConditionChangeResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceConditionChangeResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceConditionChangeResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceConditionChangeResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceConditionChangeResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceConditionChangeResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceConditionChangeResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceConditionChangeResponseSuccess = deviceConditionChangeResponse201 & {
+  headers: Headers
+}
+export type deviceConditionChangeResponseError = (
+  | deviceConditionChangeResponse400
+  | deviceConditionChangeResponse401
+  | deviceConditionChangeResponse403
+  | deviceConditionChangeResponse404
+  | deviceConditionChangeResponse409
+  | deviceConditionChangeResponse413
+  | deviceConditionChangeResponse415
+  | deviceConditionChangeResponse422
+  | deviceConditionChangeResponse429
+  | deviceConditionChangeResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceConditionChangeUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}/condition-changes`
+}
+
+/**
+ * @summary Update the physical condition of a machine
+ */
+export const deviceConditionChange = async (
+  id: string,
+  conditionChangeBodyDto: ConditionChangeBodyDto,
+  options?: RequestInit
+): Promise<deviceConditionChangeResponseSuccess> => {
+  const res = await fetch(getDeviceConditionChangeUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(conditionChangeBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceConditionChangeResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceConditionChangeResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceConditionChangeResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceConditionChangeResponseSuccess
+}
+
+export const getDeviceConditionChangeMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceConditionChange>>,
+    TError,
+    { id: string; data: ConditionChangeBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceConditionChange>>,
+  TError,
+  { id: string; data: ConditionChangeBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceConditionChange']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceConditionChange>>,
+    { id: string; data: ConditionChangeBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceConditionChange(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceConditionChangeMutationResult = NonNullable<Awaited<ReturnType<typeof deviceConditionChange>>>
+export type DeviceConditionChangeMutationBody = ConditionChangeBodyDto
+export type DeviceConditionChangeMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Update the physical condition of a machine
+ */
+export const useDeviceConditionChange = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceConditionChange>>,
+      TError,
+      { id: string; data: ConditionChangeBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceConditionChange>>,
+  TError,
+  { id: string; data: ConditionChangeBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceConditionChangeMutationOptions(options), queryClient)
+}
 export type deviceRetireResponse201 = {
   data: DeviceRetire201
   status: 201
@@ -1101,6 +1965,1075 @@ export const useDeviceRetire = <
   TContext
 > => {
   return useMutation(getDeviceRetireMutationOptions(options), queryClient)
+}
+export type deviceVoidResponse201 = {
+  data: DeviceVoid201
+  status: 201
+}
+
+export type deviceVoidResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceVoidResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceVoidResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceVoidResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceVoidResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceVoidResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceVoidResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceVoidResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceVoidResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceVoidResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceVoidResponseSuccess = deviceVoidResponse201 & {
+  headers: Headers
+}
+export type deviceVoidResponseError = (
+  | deviceVoidResponse400
+  | deviceVoidResponse401
+  | deviceVoidResponse403
+  | deviceVoidResponse404
+  | deviceVoidResponse409
+  | deviceVoidResponse413
+  | deviceVoidResponse415
+  | deviceVoidResponse422
+  | deviceVoidResponse429
+  | deviceVoidResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceVoidUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}/voids`
+}
+
+/**
+ * @summary Void a mistakenly entered company machine record
+ */
+export const deviceVoid = async (
+  id: string,
+  deviceVoidBodyDto: DeviceVoidBodyDto,
+  options?: RequestInit
+): Promise<deviceVoidResponseSuccess> => {
+  const res = await fetch(getDeviceVoidUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deviceVoidBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceVoidResponseError['data']; status?: number } = new globalThis.Error()
+    const data: deviceVoidResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceVoidResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceVoidResponseSuccess
+}
+
+export const getDeviceVoidMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceVoid>>,
+    TError,
+    { id: string; data: DeviceVoidBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceVoid>>,
+  TError,
+  { id: string; data: DeviceVoidBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceVoid']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceVoid>>,
+    { id: string; data: DeviceVoidBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceVoid(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceVoidMutationResult = NonNullable<Awaited<ReturnType<typeof deviceVoid>>>
+export type DeviceVoidMutationBody = DeviceVoidBodyDto
+export type DeviceVoidMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Void a mistakenly entered company machine record
+ */
+export const useDeviceVoid = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceVoid>>,
+      TError,
+      { id: string; data: DeviceVoidBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceVoid>>,
+  TError,
+  { id: string; data: DeviceVoidBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceVoidMutationOptions(options), queryClient)
+}
+export type deviceHolderSoftwareListResponse200 = {
+  data: DeviceHolderSoftwareList200
+  status: 200
+}
+
+export type deviceHolderSoftwareListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceHolderSoftwareListResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceHolderSoftwareListResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceHolderSoftwareListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceHolderSoftwareListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceHolderSoftwareListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceHolderSoftwareListResponseSuccess = deviceHolderSoftwareListResponse200 & {
+  headers: Headers
+}
+export type deviceHolderSoftwareListResponseError = (
+  | deviceHolderSoftwareListResponse401
+  | deviceHolderSoftwareListResponse403
+  | deviceHolderSoftwareListResponse404
+  | deviceHolderSoftwareListResponse422
+  | deviceHolderSoftwareListResponse429
+  | deviceHolderSoftwareListResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceHolderSoftwareListUrl = (id: string, params?: DeviceHolderSoftwareListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/devices/${id}/holder-software?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/devices/${id}/holder-software`
+}
+
+/**
+ * @summary List personal software held by the current holder of a company machine
+ */
+export const deviceHolderSoftwareList = async (
+  id: string,
+  params?: DeviceHolderSoftwareListParams,
+  options?: RequestInit
+): Promise<deviceHolderSoftwareListResponseSuccess> => {
+  const res = await fetch(getDeviceHolderSoftwareListUrl(id, params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceHolderSoftwareListResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceHolderSoftwareListResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceHolderSoftwareListResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceHolderSoftwareListResponseSuccess
+}
+
+export const getDeviceHolderSoftwareListQueryKey = (id: string, params?: DeviceHolderSoftwareListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/devices/${id}/holder-software`, ...(params ? [params] : [])] as const
+}
+
+export const getDeviceHolderSoftwareListQueryOptions = <
+  TData = Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params?: DeviceHolderSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceHolderSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDeviceHolderSoftwareListQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof deviceHolderSoftwareList>>> = ({ signal }) =>
+    deviceHolderSoftwareList(id, params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeviceHolderSoftwareListQueryResult = NonNullable<Awaited<ReturnType<typeof deviceHolderSoftwareList>>>
+export type DeviceHolderSoftwareListQueryError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+export function useDeviceHolderSoftwareList<
+  TData = Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: undefined | DeviceHolderSoftwareListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceHolderSoftwareList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+          TError,
+          Awaited<ReturnType<typeof deviceHolderSoftwareList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeviceHolderSoftwareList<
+  TData = Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params?: DeviceHolderSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceHolderSoftwareList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+          TError,
+          Awaited<ReturnType<typeof deviceHolderSoftwareList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeviceHolderSoftwareList<
+  TData = Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params?: DeviceHolderSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceHolderSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List personal software held by the current holder of a company machine
+ */
+
+export function useDeviceHolderSoftwareList<
+  TData = Awaited<ReturnType<typeof deviceHolderSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params?: DeviceHolderSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceHolderSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDeviceHolderSoftwareListQueryOptions(id, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type deviceActivationCreateResponse201 = {
+  data: DeviceActivationCreate201
+  status: 201
+}
+
+export type deviceActivationCreateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceActivationCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceActivationCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceActivationCreateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceActivationCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceActivationCreateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceActivationCreateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceActivationCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceActivationCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceActivationCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceActivationCreateResponseSuccess = deviceActivationCreateResponse201 & {
+  headers: Headers
+}
+export type deviceActivationCreateResponseError = (
+  | deviceActivationCreateResponse400
+  | deviceActivationCreateResponse401
+  | deviceActivationCreateResponse403
+  | deviceActivationCreateResponse404
+  | deviceActivationCreateResponse409
+  | deviceActivationCreateResponse413
+  | deviceActivationCreateResponse415
+  | deviceActivationCreateResponse422
+  | deviceActivationCreateResponse429
+  | deviceActivationCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceActivationCreateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/devices/${id}/activations`
+}
+
+/**
+ * @summary Open a software activation on a company machine
+ */
+export const deviceActivationCreate = async (
+  id: string,
+  openDeviceActivationBodyDto: OpenDeviceActivationBodyDto,
+  options?: RequestInit
+): Promise<deviceActivationCreateResponseSuccess> => {
+  const res = await fetch(getDeviceActivationCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(openDeviceActivationBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceActivationCreateResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceActivationCreateResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceActivationCreateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceActivationCreateResponseSuccess
+}
+
+export const getDeviceActivationCreateMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceActivationCreate>>,
+    TError,
+    { id: string; data: OpenDeviceActivationBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceActivationCreate>>,
+  TError,
+  { id: string; data: OpenDeviceActivationBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceActivationCreate']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceActivationCreate>>,
+    { id: string; data: OpenDeviceActivationBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceActivationCreate(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceActivationCreateMutationResult = NonNullable<Awaited<ReturnType<typeof deviceActivationCreate>>>
+export type DeviceActivationCreateMutationBody = OpenDeviceActivationBodyDto
+export type DeviceActivationCreateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Open a software activation on a company machine
+ */
+export const useDeviceActivationCreate = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceActivationCreate>>,
+      TError,
+      { id: string; data: OpenDeviceActivationBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceActivationCreate>>,
+  TError,
+  { id: string; data: OpenDeviceActivationBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceActivationCreateMutationOptions(options), queryClient)
+}
+export type deviceActivationListResponse200 = {
+  data: DeviceActivationList200
+  status: 200
+}
+
+export type deviceActivationListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceActivationListResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceActivationListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceActivationListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceActivationListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceActivationListResponseSuccess = deviceActivationListResponse200 & {
+  headers: Headers
+}
+export type deviceActivationListResponseError = (
+  | deviceActivationListResponse401
+  | deviceActivationListResponse403
+  | deviceActivationListResponse422
+  | deviceActivationListResponse429
+  | deviceActivationListResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceActivationListUrl = (params?: DeviceActivationListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/device-activations?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/device-activations`
+}
+
+/**
+ * @summary List machine software activations across the register
+ */
+export const deviceActivationList = async (
+  params?: DeviceActivationListParams,
+  options?: RequestInit
+): Promise<deviceActivationListResponseSuccess> => {
+  const res = await fetch(getDeviceActivationListUrl(params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceActivationListResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceActivationListResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceActivationListResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceActivationListResponseSuccess
+}
+
+export const getDeviceActivationListQueryKey = (params?: DeviceActivationListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/device-activations`, ...(params ? [params] : [])] as const
+}
+
+export const getDeviceActivationListQueryOptions = <
+  TData = Awaited<ReturnType<typeof deviceActivationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DeviceActivationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceActivationList>>, TError, TData>>
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDeviceActivationListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof deviceActivationList>>> = ({ signal }) =>
+    deviceActivationList(params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof deviceActivationList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeviceActivationListQueryResult = NonNullable<Awaited<ReturnType<typeof deviceActivationList>>>
+export type DeviceActivationListQueryError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+export function useDeviceActivationList<
+  TData = Awaited<ReturnType<typeof deviceActivationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params: undefined | DeviceActivationListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceActivationList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deviceActivationList>>,
+          TError,
+          Awaited<ReturnType<typeof deviceActivationList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeviceActivationList<
+  TData = Awaited<ReturnType<typeof deviceActivationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DeviceActivationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceActivationList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deviceActivationList>>,
+          TError,
+          Awaited<ReturnType<typeof deviceActivationList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeviceActivationList<
+  TData = Awaited<ReturnType<typeof deviceActivationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DeviceActivationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceActivationList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List machine software activations across the register
+ */
+
+export function useDeviceActivationList<
+  TData = Awaited<ReturnType<typeof deviceActivationList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: DeviceActivationListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceActivationList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDeviceActivationListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type deviceActivationDeactivateResponse201 = {
+  data: DeviceActivationDeactivate201
+  status: 201
+}
+
+export type deviceActivationDeactivateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceActivationDeactivateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceActivationDeactivateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceActivationDeactivateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceActivationDeactivateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceActivationDeactivateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceActivationDeactivateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceActivationDeactivateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceActivationDeactivateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceActivationDeactivateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceActivationDeactivateResponseSuccess = deviceActivationDeactivateResponse201 & {
+  headers: Headers
+}
+export type deviceActivationDeactivateResponseError = (
+  | deviceActivationDeactivateResponse400
+  | deviceActivationDeactivateResponse401
+  | deviceActivationDeactivateResponse403
+  | deviceActivationDeactivateResponse404
+  | deviceActivationDeactivateResponse409
+  | deviceActivationDeactivateResponse413
+  | deviceActivationDeactivateResponse415
+  | deviceActivationDeactivateResponse422
+  | deviceActivationDeactivateResponse429
+  | deviceActivationDeactivateResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceActivationDeactivateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/device-activations/${id}/deactivation`
+}
+
+/**
+ * @summary Deactivate an open software activation on a machine
+ */
+export const deviceActivationDeactivate = async (
+  id: string,
+  deactivateDeviceActivationBodyDto: DeactivateDeviceActivationBodyDto,
+  options?: RequestInit
+): Promise<deviceActivationDeactivateResponseSuccess> => {
+  const res = await fetch(getDeviceActivationDeactivateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deactivateDeviceActivationBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceActivationDeactivateResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceActivationDeactivateResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceActivationDeactivateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceActivationDeactivateResponseSuccess
+}
+
+export const getDeviceActivationDeactivateMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceActivationDeactivate>>,
+    TError,
+    { id: string; data: DeactivateDeviceActivationBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceActivationDeactivate>>,
+  TError,
+  { id: string; data: DeactivateDeviceActivationBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceActivationDeactivate']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceActivationDeactivate>>,
+    { id: string; data: DeactivateDeviceActivationBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceActivationDeactivate(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceActivationDeactivateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deviceActivationDeactivate>>
+>
+export type DeviceActivationDeactivateMutationBody = DeactivateDeviceActivationBodyDto
+export type DeviceActivationDeactivateMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Deactivate an open software activation on a machine
+ */
+export const useDeviceActivationDeactivate = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceActivationDeactivate>>,
+      TError,
+      { id: string; data: DeactivateDeviceActivationBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceActivationDeactivate>>,
+  TError,
+  { id: string; data: DeactivateDeviceActivationBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceActivationDeactivateMutationOptions(options), queryClient)
+}
+export type deviceActivationMoveResponse201 = {
+  data: DeviceActivationMove201
+  status: 201
+}
+
+export type deviceActivationMoveResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type deviceActivationMoveResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceActivationMoveResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceActivationMoveResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceActivationMoveResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceActivationMoveResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type deviceActivationMoveResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type deviceActivationMoveResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceActivationMoveResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceActivationMoveResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceActivationMoveResponseSuccess = deviceActivationMoveResponse201 & {
+  headers: Headers
+}
+export type deviceActivationMoveResponseError = (
+  | deviceActivationMoveResponse400
+  | deviceActivationMoveResponse401
+  | deviceActivationMoveResponse403
+  | deviceActivationMoveResponse404
+  | deviceActivationMoveResponse409
+  | deviceActivationMoveResponse413
+  | deviceActivationMoveResponse415
+  | deviceActivationMoveResponse422
+  | deviceActivationMoveResponse429
+  | deviceActivationMoveResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceActivationMoveUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/device-activations/${id}/moves`
+}
+
+/**
+ * @summary Move a keyed software activation to another machine
+ */
+export const deviceActivationMove = async (
+  id: string,
+  moveDeviceActivationBodyDto: MoveDeviceActivationBodyDto,
+  options?: RequestInit
+): Promise<deviceActivationMoveResponseSuccess> => {
+  const res = await fetch(getDeviceActivationMoveUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(moveDeviceActivationBodyDto)
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceActivationMoveResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceActivationMoveResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceActivationMoveResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceActivationMoveResponseSuccess
+}
+
+export const getDeviceActivationMoveMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceActivationMove>>,
+    TError,
+    { id: string; data: MoveDeviceActivationBodyDto },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceActivationMove>>,
+  TError,
+  { id: string; data: MoveDeviceActivationBodyDto },
+  TContext
+> => {
+  const mutationKey = ['deviceActivationMove']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deviceActivationMove>>,
+    { id: string; data: MoveDeviceActivationBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return deviceActivationMove(id, data, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceActivationMoveMutationResult = NonNullable<Awaited<ReturnType<typeof deviceActivationMove>>>
+export type DeviceActivationMoveMutationBody = MoveDeviceActivationBodyDto
+export type DeviceActivationMoveMutationError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+/**
+ * @summary Move a keyed software activation to another machine
+ */
+export const useDeviceActivationMove = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceActivationMove>>,
+      TError,
+      { id: string; data: MoveDeviceActivationBodyDto },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceActivationMove>>,
+  TError,
+  { id: string; data: MoveDeviceActivationBodyDto },
+  TContext
+> => {
+  return useMutation(getDeviceActivationMoveMutationOptions(options), queryClient)
 }
 export type deviceSignatureRecordCreateResponse201 = {
   data: DeviceSignatureRecordCreate201
@@ -1273,4 +3206,157 @@ export const useDeviceSignatureRecordCreate = <
   TContext
 > => {
   return useMutation(getDeviceSignatureRecordCreateMutationOptions(options), queryClient)
+}
+export type deviceRegistrationCollectorEnableResponse201 = {
+  data: DeviceRegistrationCollectorEnable201
+  status: 201
+}
+
+export type deviceRegistrationCollectorEnableResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type deviceRegistrationCollectorEnableResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type deviceRegistrationCollectorEnableResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type deviceRegistrationCollectorEnableResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type deviceRegistrationCollectorEnableResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type deviceRegistrationCollectorEnableResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type deviceRegistrationCollectorEnableResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type deviceRegistrationCollectorEnableResponseSuccess = deviceRegistrationCollectorEnableResponse201 & {
+  headers: Headers
+}
+export type deviceRegistrationCollectorEnableResponseError = (
+  | deviceRegistrationCollectorEnableResponse401
+  | deviceRegistrationCollectorEnableResponse403
+  | deviceRegistrationCollectorEnableResponse404
+  | deviceRegistrationCollectorEnableResponse409
+  | deviceRegistrationCollectorEnableResponse422
+  | deviceRegistrationCollectorEnableResponse429
+  | deviceRegistrationCollectorEnableResponse503
+) & {
+  headers: Headers
+}
+
+export const getDeviceRegistrationCollectorEnableUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/device-registrations/${id}/collector-installation`
+}
+
+/**
+ * @summary Enable collector installation on an open registration
+ */
+export const deviceRegistrationCollectorEnable = async (
+  id: string,
+  options?: RequestInit
+): Promise<deviceRegistrationCollectorEnableResponseSuccess> => {
+  const res = await fetch(getDeviceRegistrationCollectorEnableUrl(id), {
+    ...options,
+    method: 'POST'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: deviceRegistrationCollectorEnableResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: deviceRegistrationCollectorEnableResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: deviceRegistrationCollectorEnableResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deviceRegistrationCollectorEnableResponseSuccess
+}
+
+export const getDeviceRegistrationCollectorEnableMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>,
+    TError,
+    { id: string },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['deviceRegistrationCollectorEnable']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>, { id: string }> = (
+    props
+  ) => {
+    const { id } = props ?? {}
+
+    return deviceRegistrationCollectorEnable(id, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeviceRegistrationCollectorEnableMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>
+>
+
+export type DeviceRegistrationCollectorEnableMutationError = globalThis.Error & {
+  info?: ErrorEnvelopeDto
+  status?: number
+}
+
+/**
+ * @summary Enable collector installation on an open registration
+ */
+export const useDeviceRegistrationCollectorEnable = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deviceRegistrationCollectorEnable>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeviceRegistrationCollectorEnableMutationOptions(options), queryClient)
 }

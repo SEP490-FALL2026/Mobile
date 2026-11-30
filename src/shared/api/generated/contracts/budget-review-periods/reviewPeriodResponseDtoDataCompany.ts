@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { ReviewPeriodResponseDtoDataCompanyAnnualCeiling } from './reviewPeriodResponseDtoDataCompanyAnnualCeiling'
+import type { ReviewPeriodResponseDtoDataCompanySharedPoolLines } from './reviewPeriodResponseDtoDataCompanySharedPoolLines'
 import type { ReviewPeriodResponseDtoDataCompanySharedPoolReserve } from './reviewPeriodResponseDtoDataCompanySharedPoolReserve'
 import type { ReviewPeriodResponseDtoDataCompanySharedPoolUnallocated } from './reviewPeriodResponseDtoDataCompanySharedPoolUnallocated'
 import type { ReviewPeriodResponseDtoDataCompanySpent } from './reviewPeriodResponseDtoDataCompanySpent'
@@ -29,6 +30,11 @@ export type ReviewPeriodResponseDtoDataCompany = {
    * @nullable
    */
   sharedPoolOverReserve: boolean | null
+  /**
+   * Snapshot breakdown of the shared-pool line into idle seat cost, confirmed variances, variances in review, device-lot purchases, and replacement keys; null when not recorded.
+   * @nullable
+   */
+  sharedPoolLines: ReviewPeriodResponseDtoDataCompanySharedPoolLines
   /** @nullable */
   annualCeiling: ReviewPeriodResponseDtoDataCompanyAnnualCeiling
 } | null

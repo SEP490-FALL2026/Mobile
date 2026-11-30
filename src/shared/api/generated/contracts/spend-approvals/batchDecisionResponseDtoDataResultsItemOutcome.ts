@@ -13,5 +13,6 @@ export const BatchDecisionResponseDtoDataResultsItemOutcome = {
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   RETURNED: 'RETURNED',
-  SKIPPED: 'SKIPPED'
+  SKIPPED: 'SKIPPED',
+  RETRYABLE: 'RETRYABLE'
 } as const

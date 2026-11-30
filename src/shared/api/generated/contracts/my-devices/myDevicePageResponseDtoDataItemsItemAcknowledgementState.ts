@@ -13,5 +13,6 @@ export const MyDevicePageResponseDtoDataItemsItemAcknowledgementState = {
   UNACKNOWLEDGED: 'UNACKNOWLEDGED',
   ACKNOWLEDGED: 'ACKNOWLEDGED',
   STOPPED: 'STOPPED',
-  ENDED: 'ENDED'
+  ENDED: 'ENDED',
+  NOT_REQUIRED: 'NOT_REQUIRED'
 } as const

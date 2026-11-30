@@ -291,6 +291,7 @@ test('shows a request only after finding it in the assigned queue, then opens th
   await screen.findByRole('header', { name: 'Live app' })
   expect(screen.getAllByRole('button', { name: 'Quay lại' })).toHaveLength(1)
   expect(screen.queryByText('Checklist question')).toBeNull()
+  expect(screen.queryByText(/Nhà cung cấp thu tới/)).toBeNull()
   expect(screen.queryByText(/01234567-89ab/)).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Ra quyết định' }))
   expect(mockRouter.push).toHaveBeenCalledWith({
@@ -298,6 +299,26 @@ test('shows a request only after finding it in the assigned queue, then opens th
     params: { requestId: '01234567-89ab-cdef-0123-456789abcdef' }
   })
   expect(spendApprovalDecide).not.toHaveBeenCalled()
+})
+
+test('shows the estimated vendor charge until renewal when provided', async () => {
+  const detail = makeApprovalDetail()
+  if (!detail.data) throw new Error('Missing test approval')
+  const approval = {
+    ...detail.data.spendApproval,
+    vendorChargeUntilRenewal: {
+      until: '2027-05-01',
+      amount: { amount: '1200000', currency: 'VND' },
+      mode: 'ONE_OFF' as const
+    }
+  }
+  jest.mocked(spendApprovalGet).mockResolvedValueOnce({
+    status: 200,
+    headers: new Headers(),
+    data: { ...detail, data: { spendApproval: approval } }
+  })
+  const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
+  await screen.findByText(/Nhà cung cấp thu tới.*1\.200\.000/)
 })
 
 test('does not load a request that is not in the assigned queue', async () => {

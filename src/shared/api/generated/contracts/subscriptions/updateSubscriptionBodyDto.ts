@@ -7,17 +7,22 @@
  */
 import type { UpdateSubscriptionBodyDtoBillingCycle } from './updateSubscriptionBodyDtoBillingCycle'
 import type { UpdateSubscriptionBodyDtoCommitmentTermMonths } from './updateSubscriptionBodyDtoCommitmentTermMonths'
+import type { UpdateSubscriptionBodyDtoMonthlyUnitPrice } from './updateSubscriptionBodyDtoMonthlyUnitPrice'
 import type { UpdateSubscriptionBodyDtoOriginalPrice } from './updateSubscriptionBodyDtoOriginalPrice'
+import type { UpdateSubscriptionBodyDtoSeatCounting } from './updateSubscriptionBodyDtoSeatCounting'
 import type { UpdateSubscriptionBodyDtoUnitPrice } from './updateSubscriptionBodyDtoUnitPrice'
 
 export interface UpdateSubscriptionBodyDto {
   /**
+   * No longer used to write: sending a value is refused. The seats of a subscription are bought, corrected and reduced on its lines and counted from their ledger.
    * @minimum 0
    * @maximum 1000000000
    */
   purchasedQuantity?: number
-  /** The unit price in dong: a decimal string in major units, currency VND. Another currency is refused (SUBSCRIPTION.PRICE_NOT_VND). */
+  /** The unit price in dong for the billing cycle (or price of one license for K4): a decimal string in major units, currency VND. Another currency is refused (SUBSCRIPTION.PRICE_NOT_VND). */
   unitPrice?: UpdateSubscriptionBodyDtoUnitPrice
+  /** The monthly unit price per seat in dong (VND). Preferred on new writes; when sent alongside unitPrice, unitPrice must equal monthlyUnitPrice multiplied by the billing cycle months (SUBSCRIPTION.PRICE_MISMATCH). */
+  monthlyUnitPrice?: UpdateSubscriptionBodyDtoMonthlyUnitPrice
   /**
    * The original price the vendor quoted; null takes the recorded one away.
    * @nullable
@@ -50,14 +55,32 @@ export interface UpdateSubscriptionBodyDto {
   noticePeriodDays?: number | null
   autoRenew?: boolean
   allowsMidTermReduction?: boolean
-  responsibleItAdminEmployeeId?: string
   /**
    * @minimum 1
    * @maximum 1000000000
    * @nullable
    */
   vendorMinimumSeats?: number | null
+  /** Moves the subscription to another workspace of the same vendor, unless it would duplicate a live plan there. */
+  workspaceId?: string
+  /** FIXED: a number of seats bought (the default). MEMBERS: the members the vendor counts; a one-month commitment only, with the payment day in renewalDate. It cannot change once the subscription is active. */
+  seatCounting?: UpdateSubscriptionBodyDtoSeatCounting
+  /**
+   * The least number of seats the vendor sells across the workspace, when it says one.
+   * @minimum 1
+   * @maximum 1000000000
+   * @nullable
+   */
+  minimumSeatsTotal?: number | null
+  invoicedLater?: boolean
+  /** No longer used to write: marking a subscription as the one that prices its plan is refused. The price of a plan is read from the lines of its workspace. */
   isPrimaryForPlan?: boolean
-  /** The updatedAt of the subscription as the client read it. When it is not the current one the change is refused (SUBSCRIPTION.STALE) and nothing is written; leave it out to change without the check. */
+  /**
+   * Reason for increasing purchasedQuantity on an active K2 subscription (1-500 characters after trimming; required when increasing, ignored when not increasing).
+   * @minLength 1
+   * @maxLength 500
+   */
+  quantityChangeReason?: string
+  /** The updatedAt of the subscription as the client read it. Required whenever purchasedQuantity is sent (missing gives SUBSCRIPTION.VERSION_REQUIRED); when sent and no longer current the change is refused (SUBSCRIPTION.STALE) and nothing is written. */
   expectedUpdatedAt?: string
 }

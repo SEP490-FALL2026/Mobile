@@ -12,7 +12,7 @@ import type { OnboardingChecklistResponseDtoDataStepsItemWarningsItem } from './
 export type OnboardingChecklistResponseDtoDataStepsItem = {
   /**
    * @minimum 1
-   * @maximum 5
+   * @maximum 6
    */
   step: number
   key: string

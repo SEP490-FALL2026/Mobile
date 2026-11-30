@@ -32,6 +32,7 @@ import type {
   DepartmentTransferPreview200,
   DepartmentTransferRecord201,
   DepartmentTransferReschedule200,
+  DepartmentTransferRevocationReopen200,
   ErrorEnvelopeDto,
   RecordTransferBodyDto,
   RescheduleTransferBodyDto
@@ -1136,6 +1137,159 @@ export const useDepartmentTransferCancel = <
   TContext
 > => {
   return useMutation(getDepartmentTransferCancelMutationOptions(options), queryClient)
+}
+export type departmentTransferRevocationReopenResponse200 = {
+  data: DepartmentTransferRevocationReopen200
+  status: 200
+}
+
+export type departmentTransferRevocationReopenResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type departmentTransferRevocationReopenResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type departmentTransferRevocationReopenResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type departmentTransferRevocationReopenResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type departmentTransferRevocationReopenResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type departmentTransferRevocationReopenResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type departmentTransferRevocationReopenResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type departmentTransferRevocationReopenResponseSuccess = departmentTransferRevocationReopenResponse200 & {
+  headers: Headers
+}
+export type departmentTransferRevocationReopenResponseError = (
+  | departmentTransferRevocationReopenResponse401
+  | departmentTransferRevocationReopenResponse403
+  | departmentTransferRevocationReopenResponse404
+  | departmentTransferRevocationReopenResponse409
+  | departmentTransferRevocationReopenResponse422
+  | departmentTransferRevocationReopenResponse429
+  | departmentTransferRevocationReopenResponse503
+) & {
+  headers: Headers
+}
+
+export const getDepartmentTransferRevocationReopenUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/department-transfers/${id}/revocations`
+}
+
+/**
+ * @summary Reopen failed transfer revocations
+ */
+export const departmentTransferRevocationReopen = async (
+  id: string,
+  options?: RequestInit
+): Promise<departmentTransferRevocationReopenResponseSuccess> => {
+  const res = await fetch(getDepartmentTransferRevocationReopenUrl(id), {
+    ...options,
+    method: 'POST'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: departmentTransferRevocationReopenResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: departmentTransferRevocationReopenResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: departmentTransferRevocationReopenResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as departmentTransferRevocationReopenResponseSuccess
+}
+
+export const getDepartmentTransferRevocationReopenMutationOptions = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof departmentTransferRevocationReopen>>,
+    TError,
+    { id: string },
+    TContext
+  >
+  fetch?: RequestInit
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof departmentTransferRevocationReopen>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['departmentTransferRevocationReopen']
+  const { mutation: mutationOptions, fetch: fetchOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof departmentTransferRevocationReopen>>, { id: string }> = (
+    props
+  ) => {
+    const { id } = props ?? {}
+
+    return departmentTransferRevocationReopen(id, fetchOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DepartmentTransferRevocationReopenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof departmentTransferRevocationReopen>>
+>
+
+export type DepartmentTransferRevocationReopenMutationError = globalThis.Error & {
+  info?: ErrorEnvelopeDto
+  status?: number
+}
+
+/**
+ * @summary Reopen failed transfer revocations
+ */
+export const useDepartmentTransferRevocationReopen = <
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number },
+  TContext = unknown
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof departmentTransferRevocationReopen>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof departmentTransferRevocationReopen>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDepartmentTransferRevocationReopenMutationOptions(options), queryClient)
 }
 export type departmentTransferPreviewResponse200 = {
   data: DepartmentTransferPreview200

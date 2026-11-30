@@ -30,7 +30,9 @@ export type DeviceRegistrationPageResponseDtoDataItemsItem = {
   acknowledgedFrom: string | null
   /** @nullable */
   collectionStoppedAt: string | null
+  collectorInstalled: boolean
   signatureRecorded: boolean
+  signatureMissing: boolean
   /**
    * The latest instant any credential of this registration was accepted.
    * @nullable

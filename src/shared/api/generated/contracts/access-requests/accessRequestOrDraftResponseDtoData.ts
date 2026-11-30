@@ -241,6 +241,20 @@ export type AccessRequestOrDraftResponseDtoData =
            */
           months: number | null
         } | null
+        vendorChargeUntilRenewal?: {
+          /** A calendar date as YYYY-MM-DD. */
+          until: string
+          amount: {
+            amount: string
+            currency: string
+          }
+          mode: 'ONE_OFF' | 'MONTHLY'
+          /**
+           * @maximum 9007199254740991
+           * @exclusiveMinimum 0
+           */
+          tierStepSeats?: number
+        }
         policy: {
           /**
            * @maximum 9007199254740991

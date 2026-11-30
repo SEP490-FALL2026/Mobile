@@ -17,6 +17,7 @@ import type { SuperAdminDashboardResponseDtoDataSectionsPlansBelowVendorAdminMin
 import type { SuperAdminDashboardResponseDtoDataSectionsSeatsReturned } from './superAdminDashboardResponseDtoDataSectionsSeatsReturned'
 import type { SuperAdminDashboardResponseDtoDataSectionsSuperAdminRole } from './superAdminDashboardResponseDtoDataSectionsSuperAdminRole'
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfers } from './superAdminDashboardResponseDtoDataSectionsTransfers'
+import type { SuperAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum } from './superAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum'
 
 export type SuperAdminDashboardResponseDtoDataSections = {
   departures: SuperAdminDashboardResponseDtoDataSectionsDepartures
@@ -24,6 +25,8 @@ export type SuperAdminDashboardResponseDtoDataSections = {
   seatsReturned: SuperAdminDashboardResponseDtoDataSectionsSeatsReturned
   /** The plans in use that need admins at the vendor (`K2`, or `K4` with an admin console) with fewer than two of the recorded ones still working as IT Admins, or none recorded: the plans whose subscriptions raise `vendorAdminsBelowMinimum` in `subscriptionList`. Across the company. */
   plansBelowVendorAdminMinimum: SuperAdminDashboardResponseDtoDataSectionsPlansBelowVendorAdminMinimum
+  /** The workspaces in use with fewer than two administrators still working as IT Admins across the company. */
+  workspacesBelowVendorAdminMinimum: SuperAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum
   /** The board of the approval steps that are late or congested. */
   congestion: SuperAdminDashboardResponseDtoDataSectionsCongestion
   /** The background tasks of the system; nothing records them yet. */

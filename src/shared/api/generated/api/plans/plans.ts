@@ -733,6 +733,11 @@ export type planWorkspaceProfileSetResponse404 = {
   status: 404
 }
 
+export type planWorkspaceProfileSetResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
 export type planWorkspaceProfileSetResponse413 = {
   data: ErrorEnvelopeDto
   status: 413
@@ -766,6 +771,7 @@ export type planWorkspaceProfileSetResponseError = (
   | planWorkspaceProfileSetResponse401
   | planWorkspaceProfileSetResponse403
   | planWorkspaceProfileSetResponse404
+  | planWorkspaceProfileSetResponse409
   | planWorkspaceProfileSetResponse413
   | planWorkspaceProfileSetResponse415
   | planWorkspaceProfileSetResponse422

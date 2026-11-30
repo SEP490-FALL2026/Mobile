@@ -7,6 +7,7 @@
  */
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon } from './superAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon'
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfersInGrace } from './superAdminDashboardResponseDtoDataSectionsTransfersInGrace'
+import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed } from './superAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed'
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevoking } from './superAdminDashboardResponseDtoDataSectionsTransfersRevoking'
 
 export type SuperAdminDashboardResponseDtoDataSectionsTransfers = {
@@ -16,4 +17,6 @@ export type SuperAdminDashboardResponseDtoDataSectionsTransfers = {
   graceEndingSoon: SuperAdminDashboardResponseDtoDataSectionsTransfersGraceEndingSoon
   /** The transfers whose grace is over and whose old rights are being taken back. */
   revoking: SuperAdminDashboardResponseDtoDataSectionsTransfersRevoking
+  /** The transfers whose grace is over that have at least one open right with a closed-failed transfer revocation and no live revocation task. */
+  revocationFailed: SuperAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed
 }

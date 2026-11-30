@@ -25,6 +25,7 @@ import type { CatalogLinkResponseDtoDataRequestServiceAccount } from './catalogL
 import type { CatalogLinkResponseDtoDataRequestSpend } from './catalogLinkResponseDtoDataRequestSpend'
 import type { CatalogLinkResponseDtoDataRequestState } from './catalogLinkResponseDtoDataRequestState'
 import type { CatalogLinkResponseDtoDataRequestType } from './catalogLinkResponseDtoDataRequestType'
+import type { CatalogLinkResponseDtoDataRequestVendorChargeUntilRenewal } from './catalogLinkResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { CatalogLinkResponseDtoDataRequestWithdrawal } from './catalogLinkResponseDtoDataRequestWithdrawal'
 
 export type CatalogLinkResponseDtoDataRequest = {
@@ -75,6 +76,7 @@ export type CatalogLinkResponseDtoDataRequest = {
   pricing: CatalogLinkResponseDtoDataRequestPricing
   /** @nullable */
   cost: CatalogLinkResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: CatalogLinkResponseDtoDataRequestVendorChargeUntilRenewal
   policy: CatalogLinkResponseDtoDataRequestPolicy
   submittedAt: string
   needStep: CatalogLinkResponseDtoDataRequestNeedStep

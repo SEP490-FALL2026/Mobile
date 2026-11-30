@@ -12,12 +12,14 @@ import type {
   MeChangePassword200,
   MeDepartmentTransferGet200,
   MeDepartureNoticeGet200,
+  MeDeviceSoftwareList200,
   MeGet200,
   MeSoftwareRightList200
 } from '../../contracts'
 
 import {
   getDepartureNoticeResponseDtoResponseMock,
+  getMeDeviceSoftwarePageResponseDtoResponseMock,
   getMeResponseDtoResponseMock,
   getMyRequestsPageResponseDtoResponseMock,
   getMySoftwarePageResponseDtoResponseMock,
@@ -42,6 +44,11 @@ export const getMeSoftwareRightListResponseMock = (): MeSoftwareRightList200 => 
 
 export const getMeAccessRequestListResponseMock = (): MeAccessRequestList200 => ({
   ...{ ...getMyRequestsPageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getMeDeviceSoftwareListResponseMock = (): MeDeviceSoftwareList200 => ({
+  ...{ ...getMeDeviceSoftwarePageResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

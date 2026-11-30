@@ -13,6 +13,7 @@ import type { DepartureNoticeResponseDtoDataState } from './departureNoticeRespo
  * @nullable
  */
 export type DepartureNoticeResponseDtoData = {
+  offboardingCaseId: string
   lastWorkingDay: string
   state: DepartureNoticeResponseDtoDataState
   level: DepartureNoticeResponseDtoDataLevel

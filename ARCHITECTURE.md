@@ -348,6 +348,10 @@ which adds the profile operations (`meProfilePatch`, `meAvatarPut`, `meAvatarDel
 `employeeProfileLookup`). Contract shape alone does not prove
 On 2026-11-18 (late evening) the snapshot was reimported again from BE `origin/main` (QĐ-113): for the operations mobile uses, the only contract changes are the required `priceSource` on the request preview (`PLAN_REFERENCE` shows a reference-price notice) and the 409 `ACCESS_REQUEST.WITHDRAWAL_AFTER_DECISION` on withdrawal. Export file SHA-256 `8B0F4F7BA42D7F864A975853411050410A8A80F273533B9D2DBA87AA3E61D101` (as written by PowerShell, with BOM).
 the deployed backend's behavior.
+On 2026-11-28 the snapshot was imported from BE `dev` `f50b71b8` (OpenAPI SHA-256
+`1e5cca8688ddff465d46df724cd7b82f577707f051276398e526fcff39d50b8e`). This export
+includes the annual K1 preview refusals, the employee start-date and device-bound
+plan errors, and the optional vendor charge estimate used in spending approval.
 The import adds missing top-level tag declarations and request/response aliases
 to satisfy the mobile naming conventions without renaming the backend DTOs. It also
 adds the already-inherited string type to example-only `message` overlays, and

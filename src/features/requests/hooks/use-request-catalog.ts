@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { meDepartmentSoftwareList } from '@/shared/api/generated/api/department-software-list/department-software-list'
 import {
@@ -7,6 +7,17 @@ import {
 } from '@/shared/api/generated/api/requestable-software/requestable-software'
 import { useSession } from '@/shared/api/session-context'
 import { LIST_PAGE_SIZE } from '@/shared/lib/list-page-size'
+
+const catalogKeys = {
+  department: ['session', 'department-software'],
+  applications: ['session', 'requestable-applications'],
+  plans: ['session', 'requestable-plans']
+} as const
+
+export function useRefreshRequestCatalog() {
+  const client = useQueryClient()
+  return () => Promise.all(Object.values(catalogKeys).map((queryKey) => client.invalidateQueries({ queryKey })))
+}
 
 export function isNoDepartment(error: unknown) {
   if (typeof error !== 'object' || error === null || !('info' in error)) return false
@@ -30,7 +41,7 @@ export function useRequestCatalog(
   const session = useSession()
   const authenticated = session.state === 'authenticated'
   const department = useQuery({
-    queryKey: ['session', 'department-software', page],
+    queryKey: [...catalogKeys.department, page],
     enabled: authenticated && mode === 'department',
     retry: false,
     queryFn: ({ signal }) =>
@@ -47,7 +58,7 @@ export function useRequestCatalog(
       })
   })
   const applications = useQuery({
-    queryKey: ['session', 'requestable-applications', search, page],
+    queryKey: [...catalogKeys.applications, search, page],
     enabled: authenticated && mode === 'applications',
     retry: false,
     queryFn: ({ signal }) =>
@@ -64,7 +75,7 @@ export function useRequestCatalog(
       })
   })
   const plans = useQuery({
-    queryKey: ['session', 'requestable-plans', applicationId, page],
+    queryKey: [...catalogKeys.plans, applicationId, page],
     enabled: authenticated && mode === 'plans' && !!applicationId,
     retry: false,
     queryFn: ({ signal }) =>

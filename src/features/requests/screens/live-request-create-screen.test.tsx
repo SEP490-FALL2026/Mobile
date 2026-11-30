@@ -75,6 +75,8 @@ async function openFigma(screen: Awaited<ReturnType<typeof renderScreen>>) {
 }
 beforeEach(async () => {
   jest.clearAllMocks()
+  jest.mocked(accessRequestPreview).mockReset()
+  jest.mocked(accessRequestSubmit).mockReset()
   mockRouter.canGoBack.mockReturnValue(true)
   mockSession.state = 'authenticated'
   mockRequestAccount.roles = ['EMPLOYEE']
@@ -350,6 +352,96 @@ test('requires a duration for K1 and submits the reviewed number of months', asy
     )
   )
   await screen.findByText('Chưa thể xác nhận kết quả. Hãy kiểm tra danh sách yêu cầu trước khi gửi lại để tránh trùng.')
+})
+
+test.each([true, false])(
+  'reviews K1 at twelve months and honors the contract check (eligible: %s)',
+  async (eligible) => {
+    const catalog = await jest.mocked(requestablePlanList)()
+    const result = await jest.mocked(accessRequestPreview)({ planId: id })
+    if (!catalog.data.data || !result.data.data) throw new Error('Expected catalog and preview')
+    catalog.data.data.items[0].provisioningType = 'K1'
+    const initialPreview = result.data.data.preview
+    jest.mocked(accessRequestPreview).mockClear()
+    jest.mocked(accessRequestPreview).mockResolvedValueOnce({
+      ...result,
+      data: {
+        ...result.data,
+        data: { preview: { ...initialPreview, canSubmit: false, termRefusal: 'K1_ANNUAL_TERM_FIXED' } }
+      }
+    })
+    jest.mocked(accessRequestPreview).mockResolvedValueOnce({
+      ...result,
+      data: {
+        ...result.data,
+        data: {
+          preview: {
+            ...initialPreview,
+            termMonths: 12,
+            canSubmit: eligible,
+            termRefusal: eligible ? null : 'K1_ANNUAL_CONTRACT_TOO_SHORT'
+          }
+        }
+      }
+    })
+    jest.mocked(accessRequestSubmit).mockRejectedValueOnce(new Error('offline'))
+    const screen = await renderScreen()
+    await openFigma(screen)
+    await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
+    await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.termRequired')), '3')
+    await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.reason')), 'Thiết kế')
+    await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+    await screen.findByText('Gói thuê bao cá nhân theo năm có thời gian dùng cố định 12 tháng.')
+    expect(screen.queryByRole('button', { name: i18n.t('requests.createLive.submit') })).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+    const send = await screen.findByRole('button', { name: i18n.t('requests.createLive.submit') })
+    expect(accessRequestPreview).toHaveBeenLastCalledWith({ planId: id, termMonths: 12 }, expect.anything())
+    if (!eligible) {
+      screen.getByText('Hợp đồng của bạn còn dưới 12 tháng. Hãy chọn gói theo tháng.')
+      expect(send).toBeDisabled()
+      expect(accessRequestSubmit).not.toHaveBeenCalled()
+      return
+    }
+    await fireEvent.press(send)
+    await screen.findByText(i18n.t('requests.createLive.submitUncertain'))
+    expect(accessRequestSubmit).toHaveBeenCalledWith(
+      { planId: id, businessReason: 'Thiết kế', termMonths: 12 },
+      expect.anything()
+    )
+  }
+)
+
+test('explains and blocks review when the employee has not started', async () => {
+  jest.mocked(accessRequestPreview).mockRejectedValueOnce({
+    status: 409,
+    info: { error: { code: 'EMPLOYEE.NOT_STARTED' } }
+  })
+  const screen = await renderScreen()
+  await openFigma(screen)
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.reason')), 'Thiết kế')
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+  await screen.findByText('Nhân viên chưa tới ngày bắt đầu làm việc ở phòng.')
+  expect(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') })).toBeDisabled()
+  expect(accessRequestSubmit).not.toHaveBeenCalled()
+})
+
+test('opens and reloads the catalog when submit rejects a device-bound plan', async () => {
+  jest.mocked(accessRequestSubmit).mockRejectedValueOnce({
+    status: 422,
+    info: { error: { code: 'ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE' } }
+  })
+  const screen = await renderScreen()
+  await openFigma(screen)
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.reason')), 'Thiết kế')
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+  await fireEvent.press(await screen.findByRole('button', { name: i18n.t('requests.createLive.submit') }))
+  await screen.findByText('Phần mềm này đi theo máy công ty, không xin cấp theo người. Hãy liên hệ IT Admin.')
+  await fireEvent.press(screen.getByRole('button', { name: 'Về danh mục và tải lại' }))
+  await screen.findByText('Figma')
+  await waitFor(() => expect(meDepartmentSoftwareList).toHaveBeenCalledTimes(2))
+  expect(accessRequestSubmit).toHaveBeenCalledTimes(1)
 })
 
 test('allows a long-term K2 preview but respects a server refusal', async () => {

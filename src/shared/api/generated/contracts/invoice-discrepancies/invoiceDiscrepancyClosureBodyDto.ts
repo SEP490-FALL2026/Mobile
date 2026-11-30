@@ -9,7 +9,7 @@ import type { InvoiceDiscrepancyClosureBodyDtoDifferenceAmount } from './invoice
 import type { InvoiceDiscrepancyClosureBodyDtoOutcome } from './invoiceDiscrepancyClosureBodyDtoOutcome'
 
 export interface InvoiceDiscrepancyClosureBodyDto {
-  /** EXPLAINED when the difference has a reason; OUT_OF_PROCESS_SUSPECTED when someone may have paid for the software outside the process (it needs a difference above nothing, and is sent on to the review of the accounts at the vendor). */
+  /** EXPLAINED when the difference has a reason; OUT_OF_PROCESS_SUSPECTED when someone may have paid for the software outside the process (it needs a difference above nothing, and is sent on to the review of the accounts at the vendor); the third outcome when currency or card fee differences require the responsible IT Admin to review the subscription monthly price. */
   outcome: InvoiceDiscrepancyClosureBodyDtoOutcome
   /**
    * Why the case is closed this way. Required; it stays with the case.

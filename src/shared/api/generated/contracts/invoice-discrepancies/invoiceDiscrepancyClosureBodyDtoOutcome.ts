@@ -7,12 +7,13 @@
  */
 
 /**
- * EXPLAINED when the difference has a reason; OUT_OF_PROCESS_SUSPECTED when someone may have paid for the software outside the process (it needs a difference above nothing, and is sent on to the review of the accounts at the vendor).
+ * EXPLAINED when the difference has a reason; OUT_OF_PROCESS_SUSPECTED when someone may have paid for the software outside the process (it needs a difference above nothing, and is sent on to the review of the accounts at the vendor); the third outcome when currency or card fee differences require the responsible IT Admin to review the subscription monthly price.
  */
 export type InvoiceDiscrepancyClosureBodyDtoOutcome =
   (typeof InvoiceDiscrepancyClosureBodyDtoOutcome)[keyof typeof InvoiceDiscrepancyClosureBodyDtoOutcome]
 
 export const InvoiceDiscrepancyClosureBodyDtoOutcome = {
   EXPLAINED: 'EXPLAINED',
-  OUT_OF_PROCESS_SUSPECTED: 'OUT_OF_PROCESS_SUSPECTED'
+  OUT_OF_PROCESS_SUSPECTED: 'OUT_OF_PROCESS_SUSPECTED',
+  EXCHANGE_RATE_LINE_PRICE_UPDATED: 'EXCHANGE_RATE_LINE_PRICE_UPDATED'
 } as const

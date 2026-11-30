@@ -11,7 +11,5 @@ export type DeclareSubscriptionBodyDtoBillingCycle =
 
 export const DeclareSubscriptionBodyDtoBillingCycle = {
   MONTHLY: 'MONTHLY',
-  QUARTERLY: 'QUARTERLY',
-  ANNUAL: 'ANNUAL',
-  OTHER: 'OTHER'
+  ANNUAL: 'ANNUAL'
 } as const

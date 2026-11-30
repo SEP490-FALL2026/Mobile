@@ -5,11 +5,16 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { RetirementBodyDtoActivationDecisionsItem } from './retirementBodyDtoActivationDecisionsItem'
+import type { RetirementBodyDtoRetirementKind } from './retirementBodyDtoRetirementKind'
 
 export interface RetirementBodyDto {
+  retirementKind?: RetirementBodyDtoRetirementKind
   /**
    * @minLength 1
    * @maxLength 1000
    */
   reason: string
+  /** @maxItems 50 */
+  activationDecisions?: RetirementBodyDtoActivationDecisionsItem[]
 }

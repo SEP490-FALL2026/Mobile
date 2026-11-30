@@ -9,7 +9,14 @@ import type { LicenseKeyListStatus } from './licenseKeyListStatus'
 import type { LicenseKeyListWithdrawn } from './licenseKeyListWithdrawn'
 
 export type LicenseKeyListParams = {
-  subscriptionId: string
+  /**
+   * The purchase of wave 2 (the subscription a lot was born from). Send this or licenseLotId, not both.
+   */
+  subscriptionId?: string
+  /**
+   * The lot whose keys are listed. Send this or subscriptionId, not both.
+   */
+  licenseLotId?: string
   status?: LicenseKeyListStatus
   withdrawn?: LicenseKeyListWithdrawn
   /**

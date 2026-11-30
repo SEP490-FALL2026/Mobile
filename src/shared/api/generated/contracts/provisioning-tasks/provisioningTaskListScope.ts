@@ -10,6 +10,5 @@ export type ProvisioningTaskListScope = (typeof ProvisioningTaskListScope)[keyof
 
 export const ProvisioningTaskListScope = {
   ALL: 'ALL',
-  MINE: 'MINE',
-  GENERAL: 'GENERAL'
+  MINE: 'MINE'
 } as const

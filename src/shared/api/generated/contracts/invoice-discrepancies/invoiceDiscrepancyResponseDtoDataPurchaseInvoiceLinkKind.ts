@@ -11,5 +11,6 @@ export type InvoiceDiscrepancyResponseDtoDataPurchaseInvoiceLinkKind =
 
 export const InvoiceDiscrepancyResponseDtoDataPurchaseInvoiceLinkKind = {
   REQUEST: 'REQUEST',
-  SUBSCRIPTION: 'SUBSCRIPTION'
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  LICENSE_LOT: 'LICENSE_LOT'
 } as const

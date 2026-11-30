@@ -63,3 +63,15 @@ export type OnboardingChecklistResponseDtoDataStepsItemFacts =
       /** @nullable */
       closedAt: string | null
     }
+  | {
+      /**
+       * @minimum 0
+       * @maximum 9007199254740991
+       */
+      initialRecords: number
+      /**
+       * @minimum 0
+       * @maximum 9007199254740991
+       */
+      signaturesMissing: number
+    }

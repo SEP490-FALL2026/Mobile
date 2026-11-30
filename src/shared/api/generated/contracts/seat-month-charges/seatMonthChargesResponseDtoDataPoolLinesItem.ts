@@ -6,8 +6,15 @@
  * OpenAPI spec version: 1.0
  */
 import type { SeatMonthChargesResponseDtoDataPoolLinesItemAllocated } from './seatMonthChargesResponseDtoDataPoolLinesItemAllocated'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemDeviceLotPurchases } from './seatMonthChargesResponseDtoDataPoolLinesItemDeviceLotPurchases'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemFlags } from './seatMonthChargesResponseDtoDataPoolLinesItemFlags'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemIdleCost } from './seatMonthChargesResponseDtoDataPoolLinesItemIdleCost'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemIdleCostByLabel } from './seatMonthChargesResponseDtoDataPoolLinesItemIdleCostByLabel'
 import type { SeatMonthChargesResponseDtoDataPoolLinesItemInvoiced } from './seatMonthChargesResponseDtoDataPoolLinesItemInvoiced'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemInvoiceVariance } from './seatMonthChargesResponseDtoDataPoolLinesItemInvoiceVariance'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemInvoiceVarianceInReview } from './seatMonthChargesResponseDtoDataPoolLinesItemInvoiceVarianceInReview'
 import type { SeatMonthChargesResponseDtoDataPoolLinesItemPaid } from './seatMonthChargesResponseDtoDataPoolLinesItemPaid'
+import type { SeatMonthChargesResponseDtoDataPoolLinesItemReplacementKeys } from './seatMonthChargesResponseDtoDataPoolLinesItemReplacementKeys'
 import type { SeatMonthChargesResponseDtoDataPoolLinesItemUnallocated } from './seatMonthChargesResponseDtoDataPoolLinesItemUnallocated'
 import type { SeatMonthChargesResponseDtoDataPoolLinesItemWithoutCostCenter } from './seatMonthChargesResponseDtoDataPoolLinesItemWithoutCostCenter'
 
@@ -22,8 +29,25 @@ export type SeatMonthChargesResponseDtoDataPoolLinesItem = {
   invoiced: SeatMonthChargesResponseDtoDataPoolLinesItemInvoiced
   /** What the seat-months of the month took of it. */
   allocated: SeatMonthChargesResponseDtoDataPoolLinesItemAllocated
-  /** The line "not allocated, shared pool": the seats paid for at the price of a month less the seat-months charged to departments (the invoices of the month less them when the seats or the price are not known). */
+  /**
+   * The cost of idle paid seats for the month; null when monthly price or purchased quantity is not known.
+   * @nullable
+   */
+  idleCost: SeatMonthChargesResponseDtoDataPoolLinesItemIdleCost
+  /** Breakdown of idle seat cost by adjustment-window label. */
+  idleCostByLabel: SeatMonthChargesResponseDtoDataPoolLinesItemIdleCostByLabel
+  /** Confirmed pool invoice variance assigned to the month. */
+  invoiceVariance: SeatMonthChargesResponseDtoDataPoolLinesItemInvoiceVariance
+  /** Pool invoice variance awaiting Finance review. */
+  invoiceVarianceInReview: SeatMonthChargesResponseDtoDataPoolLinesItemInvoiceVarianceInReview
+  /** Device-lot purchases booked to the shared pool in the month. */
+  deviceLotPurchases: SeatMonthChargesResponseDtoDataPoolLinesItemDeviceLotPurchases
+  /** Replacement license keys booked to the shared pool in the month. */
+  replacementKeys: SeatMonthChargesResponseDtoDataPoolLinesItemReplacementKeys
+  /** Total shared-pool line for the month: sum of idle seat cost, invoice variances, device-lot purchases, and replacement keys when price and quantity are known, or invoiced amount less allocated seat-months otherwise. */
   unallocated: SeatMonthChargesResponseDtoDataPoolLinesItemUnallocated
   /** The line "not allocated to a Cost Center": the part of the seat-months that fell to a department with no Cost Center yet. It is in no Cost Center and not in the line of the pool. */
   withoutCostCenter: SeatMonthChargesResponseDtoDataPoolLinesItemWithoutCostCenter
+  /** Data-quality flags indicating missing monthly price or purchased seat quantity. */
+  flags: SeatMonthChargesResponseDtoDataPoolLinesItemFlags
 }

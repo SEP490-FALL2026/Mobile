@@ -14,4 +14,16 @@ export interface ImportBodyDto {
    * @items.maxLength 512
    */
   keys: string[]
+  /**
+   * How many machines each key of this batch may be on at once. One value for the whole batch: keys with another cap are imported in another batch. When it is not sent, the install limit in the terms of the plan, else 1.
+   * @minimum 1
+   * @maximum 100000
+   */
+  maxActivations?: number
+  /**
+   * How many activations each key of this batch already had when it was entered. One value for the whole batch. Allowed only while the installation phase is open (409 LICENSE_KEY.INITIALIZATION_CLOSED after it); 0 or not sent is allowed whenever.
+   * @minimum 0
+   * @maximum 100000
+   */
+  initialActivationsUsed?: number
 }

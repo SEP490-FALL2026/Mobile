@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0
  */
 import type { CreateApplicationBodyDtoPlanControlLevel } from './createApplicationBodyDtoPlanControlLevel'
+import type { CreateApplicationBodyDtoPlanKeyBinding } from './createApplicationBodyDtoPlanKeyBinding'
 import type { CreateApplicationBodyDtoPlanProvisioningType } from './createApplicationBodyDtoPlanProvisioningType'
+import type { CreateApplicationBodyDtoPlanReferenceCommitmentMonths } from './createApplicationBodyDtoPlanReferenceCommitmentMonths'
 import type { CreateApplicationBodyDtoPlanReferencePrice } from './createApplicationBodyDtoPlanReferencePrice'
 import type { CreateApplicationBodyDtoPlanSharingPolicy } from './createApplicationBodyDtoPlanSharingPolicy'
 
@@ -14,6 +16,8 @@ export type CreateApplicationBodyDtoPlan = {
   /** @maxLength 1000 */
   name: string
   provisioningType: CreateApplicationBodyDtoPlanProvisioningType
+  /** How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none. */
+  keyBinding?: CreateApplicationBodyDtoPlanKeyBinding
   controlLevel?: CreateApplicationBodyDtoPlanControlLevel
   /**
    * @maxLength 5000
@@ -23,6 +27,8 @@ export type CreateApplicationBodyDtoPlan = {
   dataLossOnRemoval?: boolean
   sharingPolicy?: CreateApplicationBodyDtoPlanSharingPolicy
   hasAdminConsole?: boolean
-  /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, one purchase. Used by a request when no subscription of the plan has a price. K5 has none. */
+  /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, price of one license. Used by a request when no subscription of the plan has a price. K5 has none. */
   referencePrice?: CreateApplicationBodyDtoPlanReferencePrice
+  /** Default commitment term in months (1 or 12) for K1/K2 plans when creating a term subscription without specifying commitmentTermMonths. */
+  referenceCommitmentMonths?: (typeof CreateApplicationBodyDtoPlanReferenceCommitmentMonths)[keyof typeof CreateApplicationBodyDtoPlanReferenceCommitmentMonths]
 }

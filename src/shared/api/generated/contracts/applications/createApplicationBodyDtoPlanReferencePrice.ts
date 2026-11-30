@@ -7,7 +7,7 @@
  */
 
 /**
- * The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, one purchase. Used by a request when no subscription of the plan has a price. K5 has none.
+ * The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, price of one license. Used by a request when no subscription of the plan has a price. K5 has none.
  */
 export type CreateApplicationBodyDtoPlanReferencePrice = {
   /** @maxLength 40 */

@@ -7,6 +7,8 @@
  */
 import type { ItAdminDashboardResponseDtoDataSectionsCancellationDeadlines } from './itAdminDashboardResponseDtoDataSectionsCancellationDeadlines'
 import type { ItAdminDashboardResponseDtoDataSectionsDepartures } from './itAdminDashboardResponseDtoDataSectionsDepartures'
+import type { ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOpen } from './itAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOpen'
+import type { ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOverdue } from './itAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOverdue'
 import type { ItAdminDashboardResponseDtoDataSectionsDiscrepancies } from './itAdminDashboardResponseDtoDataSectionsDiscrepancies'
 import type { ItAdminDashboardResponseDtoDataSectionsGhostSeats } from './itAdminDashboardResponseDtoDataSectionsGhostSeats'
 import type { ItAdminDashboardResponseDtoDataSectionsGrantTasks } from './itAdminDashboardResponseDtoDataSectionsGrantTasks'
@@ -21,6 +23,7 @@ import type { ItAdminDashboardResponseDtoDataSectionsSeatsReturned } from './itA
 import type { ItAdminDashboardResponseDtoDataSectionsTermsToReview } from './itAdminDashboardResponseDtoDataSectionsTermsToReview'
 import type { ItAdminDashboardResponseDtoDataSectionsTransfers } from './itAdminDashboardResponseDtoDataSectionsTransfers'
 import type { ItAdminDashboardResponseDtoDataSectionsUnconfirmedDevices } from './itAdminDashboardResponseDtoDataSectionsUnconfirmedDevices'
+import type { ItAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum } from './itAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum'
 
 export type ItAdminDashboardResponseDtoDataSections = {
   departures: ItAdminDashboardResponseDtoDataSectionsDepartures
@@ -28,6 +31,8 @@ export type ItAdminDashboardResponseDtoDataSections = {
   seatsReturned: ItAdminDashboardResponseDtoDataSectionsSeatsReturned
   /** The plans in use that need admins at the vendor (`K2`, or `K4` with an admin console) with fewer than two of the recorded ones still working as IT Admins, or none recorded: the plans whose subscriptions raise `vendorAdminsBelowMinimum` in `subscriptionList`. Across the company. */
   plansBelowVendorAdminMinimum: ItAdminDashboardResponseDtoDataSectionsPlansBelowVendorAdminMinimum
+  /** The workspaces in use with fewer than two administrators still working as IT Admins across the company. */
+  workspacesBelowVendorAdminMinimum: ItAdminDashboardResponseDtoDataSectionsWorkspacesBelowVendorAdminMinimum
   /** The grant tasks not finished whose IT Admin in charge by default is the caller. */
   grantTasks: ItAdminDashboardResponseDtoDataSectionsGrantTasks
   /** The revocation tasks not finished whose IT Admin in charge by default is the caller. */
@@ -52,4 +57,8 @@ export type ItAdminDashboardResponseDtoDataSections = {
   outOfProcessRevocationsDue: ItAdminDashboardResponseDtoDataSectionsOutOfProcessRevocationsDue
   /** The recommendations of wasted seats not closed: the seats of people who left (G2) and the free seats of subscriptions (G1 open). */
   ghostSeats: ItAdminDashboardResponseDtoDataSectionsGhostSeats
+  /** Open offboarding device return tasks where the caller is an acting IT Admin. */
+  deviceReturnTasksOpen: ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOpen
+  /** Overdue open offboarding device return tasks where the caller is an acting IT Admin. */
+  deviceReturnTasksOverdue: ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOverdue
 }

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { SubscriptionRenewalProposeBodyDtoNextPeriodBillingCycle } from './subscriptionRenewalProposeBodyDtoNextPeriodBillingCycle'
+import type { SubscriptionRenewalProposeBodyDtoNextPeriodLinesItem } from './subscriptionRenewalProposeBodyDtoNextPeriodLinesItem'
 import type { SubscriptionRenewalProposeBodyDtoNextPeriodUnitPrice } from './subscriptionRenewalProposeBodyDtoNextPeriodUnitPrice'
 
 export type SubscriptionRenewalProposeBodyDtoNextPeriod = {
@@ -13,8 +14,13 @@ export type SubscriptionRenewalProposeBodyDtoNextPeriod = {
    * @minimum 0
    * @maximum 1000000000
    */
-  purchasedQuantity: number
-  unitPrice: SubscriptionRenewalProposeBodyDtoNextPeriodUnitPrice
+  purchasedQuantity?: number
+  unitPrice?: SubscriptionRenewalProposeBodyDtoNextPeriodUnitPrice
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  lines?: SubscriptionRenewalProposeBodyDtoNextPeriodLinesItem[]
   billingCycle: SubscriptionRenewalProposeBodyDtoNextPeriodBillingCycle
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   startDate: string

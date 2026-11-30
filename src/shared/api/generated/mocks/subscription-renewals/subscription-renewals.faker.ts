@@ -12,6 +12,7 @@ import type {
   SubscriptionRenewalAdjustmentGet200,
   SubscriptionRenewalGet200,
   SubscriptionRenewalList200,
+  SubscriptionRenewalMissedAdjustmentKpiGet200,
   SubscriptionRenewalPropose201,
   SubscriptionRenewalRecordOutcome200,
   SubscriptionRenewalSeatRanking200
@@ -20,6 +21,7 @@ import type {
 import {
   getSubscriptionDeadlineEventPageResponseDtoResponseMock,
   getSubscriptionRenewalAdjustmentResponseDtoResponseMock,
+  getSubscriptionRenewalMissedAdjustmentKpiResponseDtoResponseMock,
   getSubscriptionRenewalPageResponseDtoResponseMock,
   getSubscriptionRenewalResponseDtoResponseMock,
   getSubscriptionRenewalSeatRankingResponseDtoResponseMock
@@ -59,3 +61,9 @@ export const getSubscriptionDeadlineEventListResponseMock = (): SubscriptionDead
   ...{ ...getSubscriptionDeadlineEventPageResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
+
+export const getSubscriptionRenewalMissedAdjustmentKpiGetResponseMock =
+  (): SubscriptionRenewalMissedAdjustmentKpiGet200 => ({
+    ...{ ...getSubscriptionRenewalMissedAdjustmentKpiResponseDtoResponseMock() },
+    ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+  })

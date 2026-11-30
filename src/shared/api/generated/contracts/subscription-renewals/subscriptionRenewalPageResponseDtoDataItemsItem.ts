@@ -35,5 +35,10 @@ export type SubscriptionRenewalPageResponseDtoDataItemsItem = {
   lateFlagged: boolean
   /** @nullable */
   waitingReason: SubscriptionRenewalPageResponseDtoDataItemsItemWaitingReason
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  lineCount: number
   proposedAt: string
 }

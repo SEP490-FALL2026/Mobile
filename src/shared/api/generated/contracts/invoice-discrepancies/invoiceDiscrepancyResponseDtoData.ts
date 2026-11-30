@@ -19,7 +19,7 @@ import type { InvoiceDiscrepancyResponseDtoDataUnitPrice } from './invoiceDiscre
 export type InvoiceDiscrepancyResponseDtoData = {
   id: string
   state: InvoiceDiscrepancyResponseDtoDataState
-  /** @maxItems 2 */
+  /** @maxItems 3 */
   mismatches: InvoiceDiscrepancyResponseDtoDataMismatchesItem[]
   openedAt: string
   /** @nullable */

@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type { UpdatePlanBodyDtoControlLevel } from './updatePlanBodyDtoControlLevel'
+import type { UpdatePlanBodyDtoKeyBinding } from './updatePlanBodyDtoKeyBinding'
 import type { UpdatePlanBodyDtoPricingModel } from './updatePlanBodyDtoPricingModel'
 import type { UpdatePlanBodyDtoProvisioningType } from './updatePlanBodyDtoProvisioningType'
+import type { UpdatePlanBodyDtoReferenceCommitmentMonths } from './updatePlanBodyDtoReferenceCommitmentMonths'
 import type { UpdatePlanBodyDtoReferencePrice } from './updatePlanBodyDtoReferencePrice'
 import type { UpdatePlanBodyDtoSharingPolicy } from './updatePlanBodyDtoSharingPolicy'
 
@@ -15,6 +17,8 @@ export interface UpdatePlanBodyDto {
   /** @maxLength 1000 */
   name?: string
   provisioningType?: UpdatePlanBodyDtoProvisioningType
+  /** How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none. */
+  keyBinding?: UpdatePlanBodyDtoKeyBinding
   /** @nullable */
   pricingModel?: UpdatePlanBodyDtoPricingModel
   /** @nullable */
@@ -33,4 +37,7 @@ export interface UpdatePlanBodyDto {
    * @nullable
    */
   referencePrice?: UpdatePlanBodyDtoReferencePrice
+  /** Default commitment term in months (1 or 12) for K1/K2 plans; null clears it. */
+  referenceCommitmentMonths?:
+    (typeof UpdatePlanBodyDtoReferenceCommitmentMonths)[keyof typeof UpdatePlanBodyDtoReferenceCommitmentMonths] | null
 }

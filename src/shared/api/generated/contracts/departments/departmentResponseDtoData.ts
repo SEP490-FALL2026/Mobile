@@ -9,6 +9,8 @@ import type { DepartmentResponseDtoDataCostCenter } from './departmentResponseDt
 import type { DepartmentResponseDtoDataHead } from './departmentResponseDtoDataHead'
 import type { DepartmentResponseDtoDataHeadHistoryItem } from './departmentResponseDtoDataHeadHistoryItem'
 import type { DepartmentResponseDtoDataItAdmin } from './departmentResponseDtoDataItAdmin'
+import type { DepartmentResponseDtoDataItCoverage } from './departmentResponseDtoDataItCoverage'
+import type { DepartmentResponseDtoDataItSubstitute } from './departmentResponseDtoDataItSubstitute'
 import type { DepartmentResponseDtoDataStatus } from './departmentResponseDtoDataStatus'
 import type { DepartmentResponseDtoDataSuccessor } from './departmentResponseDtoDataSuccessor'
 import type { DepartmentResponseDtoDataWarningsItem } from './departmentResponseDtoDataWarningsItem'
@@ -28,9 +30,13 @@ export type DepartmentResponseDtoData = {
   /** @nullable */
   itAdmin: DepartmentResponseDtoDataItAdmin
   /** @nullable */
+  itSubstitute: DepartmentResponseDtoDataItSubstitute
+  itCoverage: DepartmentResponseDtoDataItCoverage
+  /** @nullable */
   head: DepartmentResponseDtoDataHead
   /** @nullable */
   avatarUrl: string | null
+  starting: boolean
   /**
    * @minimum 0
    * @maximum 9007199254740991

@@ -58,11 +58,25 @@ export type StockSummaryResponseDtoDataItemsItemStock =
       withdrawn: number
     }
   | {
-      kind: 'HOLDERS'
+      kind: 'LICENSES'
       /**
-       * The personal accounts held today (a right each), a plan that has no free seat to count.
+       * The licenses bought of a K4 plan whose key goes on a machine; null while a purchase of the plan has no quantity. One key can be on many machines, so the keys are not counted.
+       * @minimum 0
+       * @maximum 9007199254740991
+       * @nullable
+       */
+      purchased: number | null
+      /**
+       * The licenses held on machines: the open activations and the closed ones whose license was lost with the machine.
        * @minimum 0
        * @maximum 9007199254740991
        */
-      holders: number
+      occupied: number
+      /**
+       * The licenses a machine can still take, what each purchase bought less what it holds; null when the licenses bought are not known.
+       * @minimum 0
+       * @maximum 9007199254740991
+       * @nullable
+       */
+      free: number | null
     }

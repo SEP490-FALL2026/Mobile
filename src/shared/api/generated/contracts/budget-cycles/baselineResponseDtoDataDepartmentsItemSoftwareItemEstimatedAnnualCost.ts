@@ -7,7 +7,7 @@
  */
 
 /**
- * Seats assigned to the department × monthly price × months running; the idle seats are in sharedPoolUnallocated. Null when the price is not known.
+ * Seats of the plan assigned to the department × monthly price of the line of the plan × months running; the idle seats are in sharedPoolUnallocated. Null when the price is not known.
  * @nullable
  */
 export type BaselineResponseDtoDataDepartmentsItemSoftwareItemEstimatedAnnualCost = {

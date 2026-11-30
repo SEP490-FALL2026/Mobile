@@ -31,7 +31,7 @@ export type PurchaseInvoicePreviewResponseDtoData = {
    */
   periodCount: number | null
   matchResult: PurchaseInvoicePreviewResponseDtoDataMatchResult
-  /** @maxItems 2 */
+  /** @maxItems 3 */
   flags: PurchaseInvoicePreviewResponseDtoDataFlagsItem[]
   /** @nullable */
   chargedCostCenter: PurchaseInvoicePreviewResponseDtoDataChargedCostCenter

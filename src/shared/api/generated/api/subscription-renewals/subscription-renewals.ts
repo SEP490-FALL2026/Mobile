@@ -30,6 +30,8 @@ import type {
   SubscriptionRenewalGet200,
   SubscriptionRenewalList200,
   SubscriptionRenewalListParams,
+  SubscriptionRenewalMissedAdjustmentKpiGet200,
+  SubscriptionRenewalMissedAdjustmentKpiGetParams,
   SubscriptionRenewalOutcomeBodyDto,
   SubscriptionRenewalPropose201,
   SubscriptionRenewalProposeBodyDto,
@@ -1360,6 +1362,238 @@ export function useSubscriptionDeadlineEventList<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getSubscriptionDeadlineEventListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse200 = {
+  data: SubscriptionRenewalMissedAdjustmentKpiGet200
+  status: 200
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type subscriptionRenewalMissedAdjustmentKpiGetResponseSuccess =
+  subscriptionRenewalMissedAdjustmentKpiGetResponse200 & {
+    headers: Headers
+  }
+export type subscriptionRenewalMissedAdjustmentKpiGetResponseError = (
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse401
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse403
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse404
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse422
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse429
+  | subscriptionRenewalMissedAdjustmentKpiGetResponse503
+) & {
+  headers: Headers
+}
+
+export const getSubscriptionRenewalMissedAdjustmentKpiGetUrl = (
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['months']
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v))
+      })
+      return
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/subscriptions/${id}/renewals/missed-adjustment-kpi?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/subscriptions/${id}/renewals/missed-adjustment-kpi`
+}
+
+/**
+ * @summary Read missed adjustment seat-months and cost for a subscription
+ */
+export const subscriptionRenewalMissedAdjustmentKpiGet = async (
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options?: RequestInit
+): Promise<subscriptionRenewalMissedAdjustmentKpiGetResponseSuccess> => {
+  const res = await fetch(getSubscriptionRenewalMissedAdjustmentKpiGetUrl(id, params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & {
+      info?: subscriptionRenewalMissedAdjustmentKpiGetResponseError['data']
+      status?: number
+    } = new globalThis.Error()
+    const data: subscriptionRenewalMissedAdjustmentKpiGetResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: subscriptionRenewalMissedAdjustmentKpiGetResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as subscriptionRenewalMissedAdjustmentKpiGetResponseSuccess
+}
+
+export const getSubscriptionRenewalMissedAdjustmentKpiGetQueryKey = (
+  id: string,
+  params?: SubscriptionRenewalMissedAdjustmentKpiGetParams
+) => {
+  return [
+    `${env.API_BASE_URL}/api/v1/subscriptions/${id}/renewals/missed-adjustment-kpi`,
+    ...(params ? [params] : [])
+  ] as const
+}
+
+export const getSubscriptionRenewalMissedAdjustmentKpiGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>, TError, TData>
+    >
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSubscriptionRenewalMissedAdjustmentKpiGetQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>> = ({ signal }) =>
+    subscriptionRenewalMissedAdjustmentKpiGet(id, params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubscriptionRenewalMissedAdjustmentKpiGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>
+>
+export type SubscriptionRenewalMissedAdjustmentKpiGetQueryError = globalThis.Error & {
+  info?: ErrorEnvelopeDto
+  status?: number
+}
+
+export function useSubscriptionRenewalMissedAdjustmentKpiGet<
+  TData = Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+          TError,
+          Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubscriptionRenewalMissedAdjustmentKpiGet<
+  TData = Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+          TError,
+          Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubscriptionRenewalMissedAdjustmentKpiGet<
+  TData = Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>, TError, TData>
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read missed adjustment seat-months and cost for a subscription
+ */
+
+export function useSubscriptionRenewalMissedAdjustmentKpiGet<
+  TData = Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  id: string,
+  params: SubscriptionRenewalMissedAdjustmentKpiGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof subscriptionRenewalMissedAdjustmentKpiGet>>, TError, TData>
+    >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSubscriptionRenewalMissedAdjustmentKpiGetQueryOptions(id, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

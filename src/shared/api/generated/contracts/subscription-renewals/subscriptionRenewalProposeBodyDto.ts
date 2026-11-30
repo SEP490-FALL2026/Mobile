@@ -7,17 +7,29 @@
  */
 import type { SubscriptionRenewalProposeBodyDtoChoice } from './subscriptionRenewalProposeBodyDtoChoice'
 import type { SubscriptionRenewalProposeBodyDtoClosure } from './subscriptionRenewalProposeBodyDtoClosure'
+import type { SubscriptionRenewalProposeBodyDtoLinesItem } from './subscriptionRenewalProposeBodyDtoLinesItem'
 import type { SubscriptionRenewalProposeBodyDtoNextPeriod } from './subscriptionRenewalProposeBodyDtoNextPeriod'
 import type { SubscriptionRenewalProposeBodyDtoOutcome } from './subscriptionRenewalProposeBodyDtoOutcome'
 
 export interface SubscriptionRenewalProposeBodyDto {
   subscriptionId: string
-  choice: SubscriptionRenewalProposeBodyDtoChoice
+  choice?: SubscriptionRenewalProposeBodyDtoChoice
   /**
    * @minimum 0
    * @maximum 1000000000
    */
   proposedQuantity?: number
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  lines?: SubscriptionRenewalProposeBodyDtoLinesItem[]
+  minimumTotalHolderLineId?: string
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
+  minimumTotalNote?: string
   /**
    * @minLength 1
    * @maxLength 2000

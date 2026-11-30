@@ -5,11 +5,18 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise.
  * OpenAPI spec version: 1.0
  */
+import type { KeyResponseDtoDataKeyLicenseLot } from './keyResponseDtoDataKeyLicenseLot'
 import type { KeyResponseDtoDataKeyStatus } from './keyResponseDtoDataKeyStatus'
 
 export type KeyResponseDtoDataKey = {
   id: string
+  /** The purchase of the key: the subscription a lot was born from, or the lot itself when it has no subscription. */
   subscriptionId: string
+  /**
+   * The lot the key belongs to.
+   * @nullable
+   */
+  licenseLot: KeyResponseDtoDataKeyLicenseLot
   masked: string
   status: KeyResponseDtoDataKeyStatus
   importedAt: string
@@ -19,4 +26,26 @@ export type KeyResponseDtoDataKey = {
   withdrawnAt: string | null
   /** @nullable */
   withdrawalReason: string | null
+  /**
+   * How many machines the key may be on at once; it only goes up.
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxActivations: number
+  /**
+   * The activations the key has used: those it had when it was entered and every operation on it since, closed or not. It never goes down.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  activationsUsed: number
+  /**
+   * The activations open now.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  openActivations: number
+  /** True once activationsUsed has reached maxActivations. */
+  capReached: boolean
+  /** The version of the key: a raise of the cap names it as expectedUpdatedAt. */
+  updatedAt: string
 }

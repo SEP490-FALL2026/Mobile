@@ -20,6 +20,9 @@ import { KeyboardAwareScrollView } from '@/shared/ui/keyboard-aware-scroll-view'
 import { RequestCatalog } from '../components/request-catalog'
 import { RequestPreview } from '../components/request-preview'
 import { useLiveRequestCreate } from '../hooks/use-live-request-create'
+import { useRefreshRequestCatalog } from '../hooks/use-request-catalog'
+
+const ANNUAL_TERM_MONTHS = 12
 
 function previewErrorKey(error: unknown) {
   if (typeof error !== 'object' || error === null || !('info' in error)) return 'previewError'
@@ -28,6 +31,10 @@ function previewErrorKey(error: unknown) {
   const detail = info.error
   if (typeof detail !== 'object' || detail === null || !('code' in detail)) return 'previewError'
   switch (detail.code) {
+    case 'EMPLOYEE.NOT_STARTED':
+      return 'notStarted'
+    case 'ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE':
+      return 'deviceBound'
     case 'FINANCE.SETUP_INCOMPLETE':
       return 'previewNoCostCenter'
     case 'ACCESS_REQUEST.NO_DEPARTMENT':
@@ -54,6 +61,8 @@ function submitRejection(error: unknown) {
   if (typeof detail !== 'object' || detail === null || !('code' in detail)) return undefined
   if (error.status === 409) {
     switch (detail.code) {
+      case 'EMPLOYEE.NOT_STARTED':
+        return 'notStarted'
       case 'ACCESS_REQUEST.ALREADY_HOLDS_ACCESS':
         return 'existingAccess'
       case 'ACCESS_REQUEST.OPEN_REQUEST_EXISTS':
@@ -69,6 +78,12 @@ function submitRejection(error: unknown) {
   if (error.status === 403 && detail.code === 'ACCESS_REQUEST.SUPER_ADMIN_CANNOT_REQUEST') return 'ineligible'
   if (error.status === 422) {
     switch (detail.code) {
+      case 'ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE':
+        return 'deviceBound'
+      case 'ACCESS_REQUEST.K1_ANNUAL_TERM_FIXED':
+        return 'annualFixed'
+      case 'ACCESS_REQUEST.K1_ANNUAL_CONTRACT_TOO_SHORT':
+        return 'annualTooShort'
       case 'ACCESS_REQUEST.OPEN_LIMIT_REACHED':
         return 'limit'
       case 'REQUEST_PARTY.INELIGIBLE':
@@ -118,6 +133,8 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   const [hasSearch, setHasSearch] = useState(false)
   const [selected, setSelected] = useState<RequestablePlanPageResponseDtoDataItemsItem>()
   const [term, setTerm] = useState('')
+  const [annualTerm, setAnnualTerm] = useState(false)
+  const [notStarted, setNotStarted] = useState(false)
   const [reason, setReason] = useState('')
   const [validation, setValidation] = useState(false)
   const [destination, setDestination] = useState<Href | 'back'>()
@@ -132,6 +149,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   const scrollY = useRef(0)
   const permitted = !profile.isError && mayCreateRequest(profile.data)
   const { preview, submit } = useLiveRequestCreate()
+  const refreshCatalog = useRefreshRequestCatalog()
   const dirty = !!selected || hasSearch || !!reason || !!term
   const inFlight = submit.isPending || (sent.current && !submit.isError && !submit.isSuccess)
   usePreventRemove(session.state === 'authenticated' && (dirty || inFlight), ({ data }) => {
@@ -154,9 +172,10 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   )
   const type = selected?.provisioningType
   const asksTerm = type === 'K1' || type === 'K2' || type === 'K5'
-  const termMonths = term ? Number(term) : undefined
+  const termMonths = annualTerm ? ANNUAL_TERM_MONTHS : term ? Number(term) : undefined
   const validTerm =
     type === 'K4' ||
+    annualTerm ||
     (asksTerm &&
       ((!term && type !== 'K1') ||
         (termMonths !== undefined &&
@@ -174,6 +193,8 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
       ? preview.data.preview
       : undefined
   const locked = inFlight || submit.isError || submit.isSuccess
+  const previewIssue = notStarted ? 'notStarted' : preview.isError ? previewErrorKey(preview.error) : undefined
+  const reviewBlocked = previewIssue === 'notStarted' || previewIssue === 'deviceBound'
   // The flow has steps (catalog -> plans -> details -> review). One back button walks them backwards; only the
   // first step leaves the screen. Returns false when there is no earlier step.
   const stepBack = useCallback(() => {
@@ -228,16 +249,41 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   }
   const rejection = submit.isError ? submitRejection(submit.error) : undefined
   const conflictId = submit.isError ? submitConflictId(submit.error, rejection) : undefined
+  const chooseAnotherPlan = rejection === 'deviceBound' || rejection === 'annualTooShort'
+  function resetSubmission() {
+    sent.current = false
+    submit.reset()
+    preview.reset()
+  }
+  function openCatalog() {
+    if (previewIssue === 'deviceBound' || rejection === 'deviceBound') void refreshCatalog()
+    resetSubmission()
+    setSelected(undefined)
+    setApplication(undefined)
+    setTerm('')
+    setAnnualTerm(false)
+    setChoosing(true)
+    setValidation(false)
+    scroll.current?.scrollTo({ y: 0, animated: false })
+  }
   function review() {
+    if (reviewBlocked || preview.isPending) return
     if (!selected || !valid) {
       setValidation(true)
       return
     }
     setValidation(false)
-    preview.mutate({
-      body: { planId: selected.id, ...(termMonths === undefined ? {} : { termMonths }) },
-      reason: reason.trim()
-    })
+    preview.mutate(
+      { body: { planId: selected.id, ...(termMonths === undefined ? {} : { termMonths }) }, reason: reason.trim() },
+      {
+        onSuccess: ({ preview: result }) => {
+          if (type === 'K1' && result.termRefusal === 'K1_ANNUAL_TERM_FIXED') setAnnualTerm(true)
+        },
+        onError: (error) => {
+          if (previewErrorKey(error) === 'notStarted') setNotStarted(true)
+        }
+      }
+    )
   }
   function send() {
     if (!selected || !valid || !canSend || locked || sent.current) return
@@ -296,9 +342,11 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
           <View>
             <Text accessibilityRole='alert' style={styles.error}>
               {submit.isError
-                ? rejection
-                  ? t(`requests.createLive.submitRejected.${rejection}`)
-                  : t('requests.createLive.submitUncertain')
+                ? rejection === 'notStarted' || rejection === 'deviceBound'
+                  ? t(`requests.createLive.${rejection}`)
+                  : rejection
+                    ? t(`requests.createLive.submitRejected.${rejection}`)
+                    : t('requests.createLive.submitUncertain')
                 : t('requests.createLive.sending')}
             </Text>
             {conflictId && rejection === 'openRequest' ? (
@@ -323,13 +371,22 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 <Text style={styles.actionText}>{t('requests.createLive.reviewDetails.openAccess')}</Text>
               </PressableFeedback>
             ) : null}
-            {rejection ? (
+            {chooseAnotherPlan ? (
+              <PressableFeedback accessibilityRole='button' onPress={openCatalog} style={styles.action}>
+                <Text style={styles.actionText}>
+                  {t(
+                    rejection === 'deviceBound'
+                      ? 'requests.createLive.reloadCatalog'
+                      : 'requests.createLive.openCatalog'
+                  )}
+                </Text>
+              </PressableFeedback>
+            ) : rejection && rejection !== 'notStarted' ? (
               <PressableFeedback
                 accessibilityRole='button'
                 onPress={() => {
-                  sent.current = false
-                  submit.reset()
-                  preview.reset()
+                  if (rejection === 'annualFixed') setAnnualTerm(true)
+                  resetSubmission()
                 }}
                 style={styles.action}
               >
@@ -354,6 +411,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 setHasSearch(false)
                 setSelected(plan)
                 setTerm('')
+                setAnnualTerm(false)
                 setChoosing(false)
                 scroll.current?.scrollTo({ y: 0, animated: true })
                 preview.reset()
@@ -377,7 +435,11 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 </View>
                 {!selected.canSubmit ? <Text style={styles.error}>{t('requests.createLive.planBlocked')}</Text> : null}
                 <View style={styles.divider} />
-                {asksTerm ? (
+                {annualTerm ? (
+                  <Text accessibilityRole='alert' style={styles.label}>
+                    {t('requests.createLive.termRefusals.K1_ANNUAL_TERM_FIXED')}
+                  </Text>
+                ) : asksTerm ? (
                   <>
                     <Text style={styles.label}>
                       {t(type === 'K1' ? 'requests.createLive.termRequired' : 'requests.createLive.termOptional')}
@@ -389,7 +451,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                       keyboardType='number-pad'
                       value={term}
                       maxLength={2}
-                      editable={!locked}
+                      editable={!locked && !reviewBlocked}
                       onChangeText={(value) => {
                         setTerm(value)
                         preview.reset()
@@ -408,7 +470,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                   multiline
                   value={reason}
                   maxLength={1000}
-                  editable={!locked}
+                  editable={!locked && !reviewBlocked}
                   onChangeText={(value) => {
                     setReason(value)
                     preview.reset()
@@ -422,8 +484,8 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 ) : null}
                 <PressableFeedback
                   accessibilityRole='button'
-                  accessibilityState={{ disabled: locked || preview.isPending }}
-                  disabled={locked || preview.isPending}
+                  accessibilityState={{ disabled: locked || reviewBlocked || preview.isPending }}
+                  disabled={locked || reviewBlocked || preview.isPending}
                   onPress={review}
                   style={styles.primary}
                 >
@@ -434,10 +496,15 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                     {t('requests.createLive.previewLoading')}
                   </Text>
                 ) : null}
-                {preview.isError ? (
+                {previewIssue ? (
                   <Text accessibilityRole='alert' style={styles.error}>
-                    {t(`requests.createLive.${previewErrorKey(preview.error)}`)}
+                    {t(`requests.createLive.${previewIssue}`)}
                   </Text>
+                ) : null}
+                {previewIssue === 'deviceBound' ? (
+                  <PressableFeedback accessibilityRole='button' onPress={openCatalog} style={styles.action}>
+                    <Text style={styles.actionText}>{t('requests.createLive.reloadCatalog')}</Text>
+                  </PressableFeedback>
                 ) : null}
               </>
             ) : null}
@@ -471,8 +538,15 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 ) : null}
                 {currentPreview.termRefusal ? (
                   <Text style={styles.error}>
-                    {t(`requests.createLive.termRefusals.${currentPreview.termRefusal}`)}
+                    {t(`requests.createLive.termRefusals.${currentPreview.termRefusal}`, {
+                      defaultValue: t('requests.createLive.unknownTermRefusal')
+                    })}
                   </Text>
+                ) : null}
+                {currentPreview.termRefusal === 'K1_ANNUAL_CONTRACT_TOO_SHORT' && !locked ? (
+                  <PressableFeedback accessibilityRole='button' onPress={openCatalog} style={styles.action}>
+                    <Text style={styles.actionText}>{t('requests.createLive.openCatalog')}</Text>
+                  </PressableFeedback>
                 ) : null}
                 {currentPreview.limits.refusal ? (
                   <Text style={styles.error}>{t(`requests.createLive.refusals.${currentPreview.limits.refusal}`)}</Text>

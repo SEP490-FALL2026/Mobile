@@ -31,7 +31,7 @@ export type PurchaseInvoiceListResponseDtoDataItemsItem = {
    */
   periodCount: number | null
   matchResult: PurchaseInvoiceListResponseDtoDataItemsItemMatchResult
-  /** @maxItems 2 */
+  /** @maxItems 3 */
   flags: PurchaseInvoiceListResponseDtoDataItemsItemFlagsItem[]
   id: string
   state: PurchaseInvoiceListResponseDtoDataItemsItemState

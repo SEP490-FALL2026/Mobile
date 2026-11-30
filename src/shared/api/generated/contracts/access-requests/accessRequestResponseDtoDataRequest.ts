@@ -25,6 +25,7 @@ import type { AccessRequestResponseDtoDataRequestServiceAccount } from './access
 import type { AccessRequestResponseDtoDataRequestSpend } from './accessRequestResponseDtoDataRequestSpend'
 import type { AccessRequestResponseDtoDataRequestState } from './accessRequestResponseDtoDataRequestState'
 import type { AccessRequestResponseDtoDataRequestType } from './accessRequestResponseDtoDataRequestType'
+import type { AccessRequestResponseDtoDataRequestVendorChargeUntilRenewal } from './accessRequestResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { AccessRequestResponseDtoDataRequestWithdrawal } from './accessRequestResponseDtoDataRequestWithdrawal'
 
 export type AccessRequestResponseDtoDataRequest = {
@@ -75,6 +76,7 @@ export type AccessRequestResponseDtoDataRequest = {
   pricing: AccessRequestResponseDtoDataRequestPricing
   /** @nullable */
   cost: AccessRequestResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: AccessRequestResponseDtoDataRequestVendorChargeUntilRenewal
   policy: AccessRequestResponseDtoDataRequestPolicy
   submittedAt: string
   needStep: AccessRequestResponseDtoDataRequestNeedStep

@@ -12,5 +12,6 @@ export type PurchaseInvoiceListResponseDtoDataItemsItemLabel =
 export const PurchaseInvoiceListResponseDtoDataItemsItemLabel = {
   NEW_PURCHASE: 'NEW_PURCHASE',
   PERIOD: 'PERIOD',
-  RENEWAL: 'RENEWAL'
+  RENEWAL: 'RENEWAL',
+  SEAT_PURCHASE: 'SEAT_PURCHASE'
 } as const

@@ -12,6 +12,7 @@ import type {
   SubscriptionCreate201,
   SubscriptionGet200,
   SubscriptionList200,
+  SubscriptionResponsibleItAdminChange200,
   SubscriptionSeatUsage200,
   SubscriptionUpdate200
 } from '../../contracts'
@@ -19,7 +20,8 @@ import type {
 import {
   getSeatUsageResponseDtoResponseMock,
   getSubscriptionPageResponseDtoResponseMock,
-  getSubscriptionResponseDtoResponseMock
+  getSubscriptionResponseDtoResponseMock,
+  getSubscriptionResponsibleChangeResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
 export const getSubscriptionListResponseMock = (): SubscriptionList200 => ({
@@ -44,6 +46,11 @@ export const getSubscriptionUpdateResponseMock = (): SubscriptionUpdate200 => ({
 
 export const getSubscriptionCompleteResponseMock = (): SubscriptionComplete200 => ({
   ...{ ...getSubscriptionResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getSubscriptionResponsibleItAdminChangeResponseMock = (): SubscriptionResponsibleItAdminChange200 => ({
+  ...{ ...getSubscriptionResponsibleChangeResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

@@ -11,5 +11,6 @@ export type InvoiceDiscrepancyListResponseDtoDataItemsItemMismatchesItem =
 
 export const InvoiceDiscrepancyListResponseDtoDataItemsItemMismatchesItem = {
   QUANTITY: 'QUANTITY',
-  UNIT_PRICE: 'UNIT_PRICE'
+  UNIT_PRICE: 'UNIT_PRICE',
+  EXPECTED_AMOUNT: 'EXPECTED_AMOUNT'
 } as const

@@ -25,5 +25,15 @@ export type ItHandoverResultResponseDtoData = {
    * @maximum 9007199254740991
    */
   applications: number
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  workspaces: number
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  licenseLots: number
   handedOverAt: string
 } | null

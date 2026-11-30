@@ -7,7 +7,7 @@
  */
 
 /**
- * The line "not allocated, shared pool": the seats paid for at the price of a month less the seat-months charged to departments (the invoices of the month less them when the seats or the price are not known).
+ * Total shared-pool line for the month: sum of idle seat cost, invoice variances, device-lot purchases, and replacement keys when price and quantity are known, or invoiced amount less allocated seat-months otherwise.
  */
 export type SeatMonthChargesResponseDtoDataPoolLinesItemUnallocated = {
   amount: string

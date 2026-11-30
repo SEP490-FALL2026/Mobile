@@ -14,6 +14,7 @@ export type MyDevicePageResponseDtoDataItemsItemBlockedReason =
   | null
 
 export const MyDevicePageResponseDtoDataItemsItemBlockedReason = {
+  COLLECTOR_NOT_INSTALLED: 'COLLECTOR_NOT_INSTALLED',
   SIGNATURE_RECORD_MISSING: 'SIGNATURE_RECORD_MISSING',
   NOTICE_NOT_PUBLISHED: 'NOTICE_NOT_PUBLISHED',
   REGISTRATION_ENDED: 'REGISTRATION_ENDED',

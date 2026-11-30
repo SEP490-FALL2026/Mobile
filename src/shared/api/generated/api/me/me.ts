@@ -29,6 +29,8 @@ import type {
   MeChangePassword200,
   MeDepartmentTransferGet200,
   MeDepartureNoticeGet200,
+  MeDeviceSoftwareList200,
+  MeDeviceSoftwareListParams,
   MeGet200,
   MeSoftwareRightList200,
   MeSoftwareRightListParams
@@ -713,6 +715,188 @@ export function useMeAccessRequestList<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getMeAccessRequestListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type meDeviceSoftwareListResponse200 = {
+  data: MeDeviceSoftwareList200
+  status: 200
+}
+
+export type meDeviceSoftwareListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type meDeviceSoftwareListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type meDeviceSoftwareListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type meDeviceSoftwareListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type meDeviceSoftwareListResponseSuccess = meDeviceSoftwareListResponse200 & {
+  headers: Headers
+}
+export type meDeviceSoftwareListResponseError = (
+  | meDeviceSoftwareListResponse401
+  | meDeviceSoftwareListResponse422
+  | meDeviceSoftwareListResponse429
+  | meDeviceSoftwareListResponse503
+) & {
+  headers: Headers
+}
+
+export const getMeDeviceSoftwareListUrl = (params?: MeDeviceSoftwareListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/me/device-software?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/me/device-software`
+}
+
+/**
+ * @summary List open software activations on company machines I currently hold
+ */
+export const meDeviceSoftwareList = async (
+  params?: MeDeviceSoftwareListParams,
+  options?: RequestInit
+): Promise<meDeviceSoftwareListResponseSuccess> => {
+  const res = await fetch(getMeDeviceSoftwareListUrl(params), {
+    ...options,
+    method: 'GET'
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  if (!res.ok) {
+    const err: globalThis.Error & { info?: meDeviceSoftwareListResponseError['data']; status?: number } =
+      new globalThis.Error()
+    const data: meDeviceSoftwareListResponseError['data'] = body ? JSON.parse(body) : {}
+    err.info = data
+    err.status = res.status
+    throw err
+  }
+  const data: meDeviceSoftwareListResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as meDeviceSoftwareListResponseSuccess
+}
+
+export const getMeDeviceSoftwareListQueryKey = (params?: MeDeviceSoftwareListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/me/device-software`, ...(params ? [params] : [])] as const
+}
+
+export const getMeDeviceSoftwareListQueryOptions = <
+  TData = Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: MeDeviceSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof meDeviceSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  }
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMeDeviceSoftwareListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof meDeviceSoftwareList>>> = ({ signal }) =>
+    meDeviceSoftwareList(params, { signal, ...fetchOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MeDeviceSoftwareListQueryResult = NonNullable<Awaited<ReturnType<typeof meDeviceSoftwareList>>>
+export type MeDeviceSoftwareListQueryError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+
+export function useMeDeviceSoftwareList<
+  TData = Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params: undefined | MeDeviceSoftwareListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof meDeviceSoftwareList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+          TError,
+          Awaited<ReturnType<typeof meDeviceSoftwareList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMeDeviceSoftwareList<
+  TData = Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: MeDeviceSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof meDeviceSoftwareList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+          TError,
+          Awaited<ReturnType<typeof meDeviceSoftwareList>>
+        >,
+        'initialData'
+      >
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMeDeviceSoftwareList<
+  TData = Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: MeDeviceSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof meDeviceSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List open software activations on company machines I currently hold
+ */
+
+export function useMeDeviceSoftwareList<
+  TData = Awaited<ReturnType<typeof meDeviceSoftwareList>>,
+  TError = globalThis.Error & { info?: ErrorEnvelopeDto; status?: number }
+>(
+  params?: MeDeviceSoftwareListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof meDeviceSoftwareList>>, TError, TData>>
+    fetch?: RequestInit
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMeDeviceSoftwareListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
