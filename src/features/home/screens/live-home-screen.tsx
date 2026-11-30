@@ -1,3 +1,6 @@
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
+import { apiErrorMessage } from '@/shared/api/api-message'
+import { ErrorReference } from '@/shared/ui/error-reference'
 import { Feather } from '@expo/vector-icons'
 import { type Href, Redirect, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
@@ -68,7 +71,7 @@ export function LiveHomeScreen() {
     unread !== undefined
       ? t('home.live.unread', { count: unread, formattedCount: new Intl.NumberFormat(i18n.language).format(unread) })
       : count.isError
-        ? t('home.live.countError')
+        ? apiErrorMessage(count.error, t('home.live.countError'))
         : t('home.live.countLoading')
 
   const actions: QuickAction[] = [
@@ -243,6 +246,7 @@ export function LiveHomeScreen() {
               <IconBadge name={unread ? 'bell-ringing' : 'bell'} size={42} tone='pink' />
               <View style={styles.cardCopy}>
                 <Text style={styles.cardTitle}>{unreadText}</Text>
+                {count.isError ? <ErrorReference error={count.error} /> : null}
                 <Text style={styles.cardDescription}>{t('navigation.inbox')}</Text>
               </View>
               <Feather color={colors.muted} name='chevron-right' size={20} />
@@ -285,9 +289,7 @@ export function LiveHomeScreen() {
           </>
         ) : profile.isError || (account && !role) ? (
           <View style={styles.notice}>
-            <Text accessibilityRole='alert' style={styles.cardDescription}>
-              {t('account.error')}
-            </Text>
+            <ApiErrorNotice error={profile.error} fallback={t('account.error')} style={styles.cardDescription} />
             <PressableFeedback accessibilityRole='button' onPress={() => void profile.refetch()}>
               <Text style={styles.link}>{t('account.retry')}</Text>
             </PressableFeedback>

@@ -2,11 +2,15 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { Collapsible } from '@/shared/ui/collapsible'
+import { ConfirmationDialog } from '@/shared/ui/confirmation-dialog'
+import type { LineNeedDecisionBodyDto } from '@/shared/api/generated/contracts/group-requests'
 import { ChecklistQuestion } from '@/shared/ui/checklist-question'
 import { ChecklistToolbar } from '@/shared/ui/checklist-toolbar'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { apiErrorInfo } from '@/shared/api/api-error'
+import { apiErrorMessage, apiSuccessMessage } from '@/shared/api/api-message'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ErrorReference } from '@/shared/ui/error-reference'
@@ -21,6 +25,7 @@ type Props = {
   checklist: Checklist | undefined
   checklistLoading: boolean
   checklistError: boolean
+  checklistFailure?: unknown
   onReloadChecklist: () => void
   onBusyChange?: (busy: boolean) => void
   onDone?: () => void
@@ -31,11 +36,12 @@ export function ManagerGroupDecision({
   checklist,
   checklistLoading,
   checklistError,
+  checklistFailure,
   onReloadChecklist,
   onBusyChange,
   onDone
 }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { colors } = useMobileTheme()
   const styles = createStyles(colors)
   const lines = useGroupNeedLines(requestId, true)
@@ -47,6 +53,7 @@ export function ManagerGroupDecision({
   const [answers, setAnswers] = useState<{ version: string; values: Record<string, 'YES' | 'NO'> }>()
   const [validation, setValidation] = useState(false)
   const [checklistOpen, setChecklistOpen] = useState(true)
+  const [pendingDecision, setPendingDecision] = useState<LineNeedDecisionBodyDto>()
   const sent = useRef(false)
 
   const pending = pendingNeedLines(lines.data ?? [])
@@ -73,10 +80,23 @@ export function ManagerGroupDecision({
       })
     : undefined
   const approving = !returnAll && pending.some((line) => choices[line.employee.employeeId] === 'APPROVE')
-  const blocked = !ready || !complete || !built || built.status === 'incomplete' || (approving && hasNo)
+  const blocked =
+    !ready ||
+    !complete ||
+    checklistLoading ||
+    checklistError ||
+    !built ||
+    built.status === 'incomplete' ||
+    (approving && hasNo)
+  const confirmationReady =
+    !!pendingDecision &&
+    !blocked &&
+    !locked &&
+    built?.status === 'ok' &&
+    JSON.stringify(pendingDecision) === JSON.stringify(built.body)
 
-  function submit() {
-    if (!checklist || !built || locked || sent.current) return
+  function openConfirmation() {
+    if (!checklist || !built || locked || sent.current || pendingDecision) return
     if (built.status === 'reason') {
       setValidation(true)
       return
@@ -84,10 +104,15 @@ export function ManagerGroupDecision({
     if (blocked) return
     if (built.status !== 'ok') return
     setValidation(false)
+    setPendingDecision(built.body)
+  }
+
+  function submit() {
+    if (!pendingDecision || !confirmationReady || sent.current) return
     sent.current = true
     onBusyChange?.(true)
     decision.mutate(
-      { id: requestId, body: built.body },
+      { id: requestId, body: pendingDecision },
       {
         onSuccess: () => {
           onBusyChange?.(false)
@@ -96,7 +121,8 @@ export function ManagerGroupDecision({
         onError: () => {
           sent.current = false
           onBusyChange?.(false)
-        }
+        },
+        onSettled: () => setPendingDecision(undefined)
       }
     )
   }
@@ -107,7 +133,7 @@ export function ManagerGroupDecision({
     return (
       <View style={styles.box}>
         <Text accessibilityRole='summary' style={styles.success}>
-          {t('manager.live.group.saved')}
+          {apiSuccessMessage(decision.data, t('manager.live.group.saved'))}
         </Text>
       </View>
     )
@@ -126,9 +152,7 @@ export function ManagerGroupDecision({
       ) : null}
       {lines.isError ? (
         <>
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('manager.live.group.error')}
-          </Text>
+          <ApiErrorNotice error={lines.error} fallback={t('manager.live.group.error')} style={styles.error} />
           <PressableFeedback accessibilityRole='button' onPress={() => void lines.refetch()} style={styles.action}>
             <Text style={styles.link}>{t('licenses.live.retry')}</Text>
           </PressableFeedback>
@@ -217,9 +241,7 @@ export function ManagerGroupDecision({
       ) : null}
       {ready && checklistError ? (
         <PressableFeedback accessibilityRole='button' onPress={onReloadChecklist} style={styles.action}>
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('manager.live.checklistError')}
-          </Text>
+          <ApiErrorNotice error={checklistFailure} fallback={t('manager.live.checklistError')} style={styles.error} />
           <Text style={styles.link}>{t('licenses.live.retry')}</Text>
         </PressableFeedback>
       ) : null}
@@ -277,14 +299,17 @@ export function ManagerGroupDecision({
       {decision.isError ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {errorInfo?.code === 'POLICY.VERSION_CHANGED'
-              ? t('manager.live.policyChanged')
-              : errorInfo?.status === 409 && errorInfo.code === 'ACCESS_REQUEST.STEP_NOT_PENDING'
-                ? t('manager.live.stale')
-                : errorInfo?.code === 'GROUP_REQUEST.LINES_MISMATCH' ||
-                    errorInfo?.code === 'GROUP_REQUEST.LINE_HOLDS_ACCESS'
-                  ? t('manager.live.group.mismatch')
-                  : t('manager.live.uncertain')}
+            {apiErrorMessage(
+              decision.error,
+              errorInfo?.code === 'POLICY.VERSION_CHANGED'
+                ? t('manager.live.policyChanged')
+                : errorInfo?.status === 409 && errorInfo.code === 'ACCESS_REQUEST.STEP_NOT_PENDING'
+                  ? t('manager.live.stale')
+                  : errorInfo?.code === 'GROUP_REQUEST.LINES_MISMATCH' ||
+                      errorInfo?.code === 'GROUP_REQUEST.LINE_HOLDS_ACCESS'
+                    ? t('manager.live.group.mismatch')
+                    : t('manager.live.uncertain')
+            )}
           </Text>
           <ErrorReference error={decision.error} />
           {errorInfo?.code === 'POLICY.VERSION_CHANGED' ? (
@@ -317,11 +342,33 @@ export function ManagerGroupDecision({
         accessibilityRole='button'
         accessibilityState={{ disabled: blocked || locked, busy: decision.isPending }}
         disabled={blocked || locked}
-        onPress={submit}
+        onPress={openConfirmation}
         style={[styles.primary, (blocked || locked) && styles.disabled]}
       >
         <Text style={styles.primaryText}>{t('manager.live.confirm')}</Text>
       </PressableFeedback>
+      <ConfirmationDialog
+        visible={!!pendingDecision}
+        title={t('common.confirmation.groupTitle')}
+        message={t('common.confirmation.groupMessage', {
+          approved: new Intl.NumberFormat(i18n.language).format(
+            pendingDecision?.lines.filter((line) => line.decision === 'APPROVE').length ?? 0
+          ),
+          rejected: new Intl.NumberFormat(i18n.language).format(
+            pendingDecision?.lines.filter((line) => line.decision === 'REJECT').length ?? 0
+          ),
+          returned: new Intl.NumberFormat(i18n.language).format(
+            pendingDecision?.lines.filter((line) => line.decision === 'RETURN').length ?? 0
+          )
+        })}
+        cancelLabel={t('common.confirmation.review')}
+        confirmLabel={t('common.confirmation.send')}
+        onCancel={() => setPendingDecision(undefined)}
+        onConfirm={submit}
+        busy={locked}
+        disabled={!confirmationReady}
+        destructive={pendingDecision?.lines.some((line) => line.decision === 'REJECT')}
+      />
     </View>
   )
 }

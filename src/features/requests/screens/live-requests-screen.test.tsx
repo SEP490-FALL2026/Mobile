@@ -52,6 +52,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'EVENTS',
       data: {
         items: [],
@@ -64,6 +65,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.LISTED',
       data: {
         items: [
@@ -87,7 +89,8 @@ beforeEach(async () => {
             withdrawal: null,
             canWithdraw: true,
             involvement: 'SENT',
-            myLine: null
+            myLine: null,
+            ticketRef: null
           }
         ],
         pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
@@ -99,6 +102,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.RETRIEVED',
       data: {
         request: {
@@ -149,7 +153,9 @@ beforeEach(async () => {
           },
           needDecision: null,
           withdrawal: null,
-          cancellation: null
+          cancellation: null,
+          ticketRef: null,
+          latestReply: null
         }
       }
     }
@@ -178,13 +184,34 @@ test('identifies requests created for the signed-in user', async () => {
     ...response,
     data: {
       ...response.data,
-      data: { ...response.data.data, items: [{ ...item, involvement: 'FOR_ME', canWithdraw: false }] }
+      data: { ...response.data.data, items: [{ ...item, involvement: 'FOR_ME', canWithdraw: false, ticketRef: null }] }
     }
   })
 
   const screen = await renderScreen(<LiveRequestsScreen />)
   await screen.findByText('Yêu cầu được tạo cho bạn')
   expect(screen.queryByRole('button', { name: 'Rút yêu cầu cho Figma' })).toBeNull()
+})
+
+test('labels an individual item of a ticket without adding bulk actions', async () => {
+  const response = await jest.mocked(meAccessRequestList)()
+  if (!response.data.data) throw new Error('Expected request list')
+  jest.mocked(meAccessRequestList).mockResolvedValue({
+    ...response,
+    data: {
+      ...response.data,
+      data: {
+        ...response.data.data,
+        items: response.data.data.items.map((item) => ({
+          ...item,
+          ticketRef: { id: 'private-ticket', position: 2, itemCount: 3 }
+        }))
+      }
+    }
+  })
+  const screen = await renderScreen(<LiveRequestsScreen />)
+  await screen.findByText('Mục 2/3 của phiếu')
+  expect(screen.queryByText('private-ticket')).toBeNull()
 })
 
 test('shows the returned-for-revision state from the server', async () => {
@@ -208,6 +235,7 @@ test('shows actual request events and supports pagination', async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'EVENTS',
       data: {
         items: [
@@ -341,6 +369,7 @@ test('handles draft details without displaying invented request information in E
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'DRAFT.RETRIEVED',
       data: {
         draft: {
@@ -366,6 +395,7 @@ test('does not display a draft returned for a different ID', async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'DRAFT.RETRIEVED',
       data: {
         draft: {

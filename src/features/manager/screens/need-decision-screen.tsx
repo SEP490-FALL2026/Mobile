@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { BackHandler, Platform, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
+import type { NeedDecisionBodyDto } from '@/shared/api/generated/contracts/access-requests'
+import { apiErrorMessage, apiSuccessMessage } from '@/shared/api/api-message'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -13,6 +16,7 @@ import { BackButton } from '@/shared/ui/back-button'
 import { ChecklistQuestion } from '@/shared/ui/checklist-question'
 import { ChecklistToolbar } from '@/shared/ui/checklist-toolbar'
 import { Collapsible } from '@/shared/ui/collapsible'
+import { ConfirmationDialog } from '@/shared/ui/confirmation-dialog'
 import { ErrorReference } from '@/shared/ui/error-reference'
 import { LoadingState } from '@/shared/ui/loading-state'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
@@ -44,6 +48,8 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const [groupDone, setGroupDone] = useState(false)
   const [recoveryBusy, setRecoveryBusy] = useState(false)
   const [recoveryError, setRecoveryError] = useState(false)
+  const [recoveryFailure, setRecoveryFailure] = useState<unknown>()
+  const [pendingDecision, setPendingDecision] = useState<{ stepId: string; body: NeedDecisionBodyDto }>()
   const sent = useRef(false)
   const recovering = useRef(false)
   const assigned = useAssignedNeedApproval(requestId, hasScope)
@@ -78,6 +84,13 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const locked = inFlight || decision.isError || decision.isSuccess
   const refusal = decision.isError ? decisionRefusal(decision.error) : undefined
   const blocked = locked || !canDecide || !complete || (choice === 'APPROVE' && hasNo)
+  const confirmationReady =
+    !!pendingDecision &&
+    !blocked &&
+    !detail.isFetching &&
+    pendingDecision.stepId === request?.needStep.id &&
+    pendingDecision.body.checklist.policyVersionId === policy.data?.policyVersionId &&
+    pendingDecision.body.decision === choice
 
   async function reloadChangedPolicy() {
     if (recovering.current || !decision.isError || !policyVersionChanged(decision.error)) return
@@ -85,6 +98,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
     recovering.current = true
     setRecoveryBusy(true)
     setRecoveryError(false)
+    setRecoveryFailure(undefined)
     setResponse(undefined)
     const [updatedPolicy, updatedDetail] = await Promise.all([policy.refetch(), detail.refetch()])
     recovering.current = false
@@ -97,23 +111,36 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
       updatedPolicy.data.policyVersionId === previousVersion
     ) {
       setRecoveryError(true)
+      setRecoveryFailure(
+        updatedPolicy.isError ? updatedPolicy.error : updatedDetail.isError ? updatedDetail.error : undefined
+      )
       return
     }
     sent.current = false
     decision.reset()
   }
 
-  function confirm() {
-    if (!choice || !canDecide || !policy.data || !checklist || !complete || locked || sent.current) return
+  function openConfirmation() {
+    if (
+      !choice ||
+      !item ||
+      !canDecide ||
+      !policy.data ||
+      !checklist ||
+      !complete ||
+      locked ||
+      sent.current ||
+      pendingDecision
+    )
+      return
     if (choice === 'APPROVE' && hasNo) return
     if (choice !== 'APPROVE' && !hasNo && (reason.trim().length < 1 || reason.trim().length > 1000)) {
       setValidation(true)
       return
     }
     setValidation(false)
-    sent.current = true
-    decision.mutate({
-      id: requestId,
+    setPendingDecision({
+      stepId: item.stepId,
       body: {
         decision: choice,
         ...(choice !== 'APPROVE' && reason.trim() ? { reason: reason.trim() } : {}),
@@ -126,6 +153,12 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
         }
       }
     })
+  }
+
+  function confirm() {
+    if (!pendingDecision || !confirmationReady || sent.current) return
+    sent.current = true
+    decision.mutate({ id: requestId, body: pendingDecision.body }, { onSettled: () => setPendingDecision(undefined) })
   }
 
   if (session.state === 'anonymous') return <Redirect href='/' />
@@ -156,9 +189,11 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
           <LoadingState label={t('manager.live.loading')} />
         ) : assigned.isError ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('manager.live.notificationError')}
-            </Text>
+            <ApiErrorNotice
+              error={assigned.error}
+              fallback={t('manager.live.notificationError')}
+              style={styles.error}
+            />
             <PressableFeedback accessibilityRole='button' onPress={() => void assigned.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -169,9 +204,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
           </Text>
         ) : detail.isError || !request ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('manager.live.detailError')}
-            </Text>
+            <ApiErrorNotice error={detail.error} fallback={t('manager.live.detailError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -180,19 +213,23 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
           <>
             {decision.isSuccess ? (
               <Text accessibilityRole='summary' style={styles.success}>
-                {t('manager.live.saved')}
+                {apiSuccessMessage(decision.data, t('manager.live.saved'))}
               </Text>
             ) : null}
             {decision.isError ? (
               policyVersionChanged(decision.error) ? (
                 <View>
-                  <Text accessibilityRole='alert' style={styles.error}>
-                    {t('manager.live.policyChanged')}
-                  </Text>
+                  <ApiErrorNotice
+                    error={decision.error}
+                    fallback={t('manager.live.policyChanged')}
+                    style={styles.error}
+                  />
                   {recoveryError ? (
-                    <Text accessibilityRole='alert' style={styles.error}>
-                      {t('manager.live.policyReloadError')}
-                    </Text>
+                    <ApiErrorNotice
+                      error={recoveryFailure}
+                      fallback={t('manager.live.policyReloadError')}
+                      style={styles.error}
+                    />
                   ) : null}
                   <PressableFeedback
                     accessibilityRole='button'
@@ -207,7 +244,10 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
               ) : (
                 <>
                   <Text accessibilityRole='alert' style={styles.error}>
-                    {refusal ? t(`manager.live.${refusal}`) : t('manager.live.uncertain')}
+                    {apiErrorMessage(
+                      decision.error,
+                      refusal ? t(`manager.live.${refusal}`) : t('manager.live.uncertain')
+                    )}
                   </Text>
                   <ErrorReference error={decision.error} />
                 </>
@@ -225,6 +265,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                   checklist={policy.data}
                   checklistLoading={policy.isLoading}
                   checklistError={policy.isError}
+                  checklistFailure={policy.error}
                   onReloadChecklist={() => void policy.refetch()}
                   onBusyChange={setGroupBusy}
                   onDone={() => setGroupDone(true)}
@@ -282,9 +323,11 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                     onPress={() => void policy.refetch()}
                     style={styles.action}
                   >
-                    <Text accessibilityRole='alert' style={styles.error}>
-                      {t('manager.live.checklistError')}
-                    </Text>
+                    <ApiErrorNotice
+                      error={policy.error}
+                      fallback={t('manager.live.checklistError')}
+                      style={styles.error}
+                    />
                     <Text style={styles.link}>{t('licenses.live.retry')}</Text>
                   </PressableFeedback>
                 ) : null}
@@ -373,7 +416,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                     accessibilityRole='button'
                     accessibilityState={{ disabled: blocked, busy: decision.isPending }}
                     disabled={blocked}
-                    onPress={confirm}
+                    onPress={openConfirmation}
                     style={[styles.primary, blocked && styles.disabled]}
                   >
                     <Text style={styles.primaryText}>{t('manager.live.confirm')}</Text>
@@ -384,6 +427,24 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
           </>
         )}
       </KeyboardAwareScrollView>
+      <ConfirmationDialog
+        visible={!!pendingDecision}
+        title={t(
+          pendingDecision?.body.decision === 'APPROVE'
+            ? 'manager.live.confirmApprove'
+            : pendingDecision?.body.decision === 'REJECT'
+              ? 'manager.live.confirmReject'
+              : 'manager.live.confirmReturn'
+        )}
+        message={t('common.confirmation.decisionMessage')}
+        cancelLabel={t('common.confirmation.review')}
+        confirmLabel={t('common.confirmation.send')}
+        onCancel={() => setPendingDecision(undefined)}
+        onConfirm={confirm}
+        busy={inFlight}
+        disabled={!confirmationReady}
+        destructive={pendingDecision?.body.decision === 'REJECT'}
+      />
       {decision.isSuccess || groupDone ? (
         <View style={styles.footer}>
           <PressableFeedback

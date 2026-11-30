@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { RefreshStatus, useRefreshFeedback } from '@/shared/ui/refresh-status'
 import { LoadingState } from '@/shared/ui/loading-state'
@@ -109,9 +110,11 @@ export function MySoftwareScreen() {
               onPress={() => void summary.refetch()}
               style={styles.retryInline}
             >
-              <Text accessibilityRole='alert' style={styles.subtitle}>
-                {t('licenses.live.summaryError')}
-              </Text>
+              <ApiErrorNotice
+                error={summary.error}
+                fallback={t('licenses.live.summaryError')}
+                style={styles.subtitle}
+              />
               <Text style={styles.buttonText}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           ) : null}
@@ -160,9 +163,11 @@ export function MySoftwareScreen() {
           ) : null}
           {profile.isError || software.isError ? (
             <View style={styles.messageCard}>
-              <Text accessibilityRole='alert' style={styles.subtitle}>
-                {t('licenses.live.error')}
-              </Text>
+              <ApiErrorNotice
+                error={profile.isError ? profile.error : software.error}
+                fallback={t('licenses.live.error')}
+                style={styles.subtitle}
+              />
               <PressableFeedback
                 accessibilityRole='button'
                 onPress={() => {

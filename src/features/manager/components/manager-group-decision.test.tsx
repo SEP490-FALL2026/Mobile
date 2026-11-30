@@ -55,6 +55,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'OK',
       data: {
         items: [person('e1', 'Lan'), person('e2', 'Minh')],
@@ -68,7 +69,7 @@ test('sends one decision per person with a single checklist', async () => {
   jest.mocked(accessRequestLineNeedDecide).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'OK', data: { request: { id } } }
+    data: { success: true, messageText: null, message: 'OK', data: { request: { id } } }
   } as never)
   const screen = await renderIt()
   await screen.findByText('Lan')
@@ -79,6 +80,15 @@ test('sends one decision per person with a single checklist', async () => {
   await fireEvent.changeText(screen.getByLabelText('Lý do từ chối Minh'), 'Không cần')
   await fireEvent.press(screen.getAllByRole('radio', { name: 'Có' })[0]!)
   await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  expect(accessRequestLineNeedDecide).not.toHaveBeenCalled()
+  screen.getByText('Gửi các quyết định này?')
+  screen.getByText(/Duyệt: 1 người; từ chối: 1 người; trả về: 0 người/)
+  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra lại' }))
+  expect(accessRequestLineNeedDecide).not.toHaveBeenCalled()
+  expect(screen.getByRole('radio', { name: 'Duyệt Lan' })).toBeChecked()
+  screen.getByDisplayValue('Không cần')
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
   await waitFor(() =>
     expect(accessRequestLineNeedDecide).toHaveBeenCalledWith(
       id,
@@ -103,4 +113,56 @@ test('blocks approval when a checklist answer is No', async () => {
   await fireEvent.press(screen.getAllByRole('radio', { name: 'Không' })[0]!)
   expect(screen.getByRole('button', { name: 'Xác nhận quyết định' }).props.accessibilityState.disabled).toBe(true)
   expect(accessRequestLineNeedDecide).not.toHaveBeenCalled()
+})
+
+test('confirms returning the group before sending every waiting person', async () => {
+  jest.mocked(accessRequestLineNeedDecide).mockImplementation(() => new Promise(() => undefined))
+  const screen = await renderIt()
+  await screen.findByText('Lan')
+  await fireEvent.press(screen.getByRole('switch', { name: 'Trả về cả nhóm' }))
+  await fireEvent.changeText(screen.getByLabelText('Lý do từ chối'), 'Bổ sung thông tin.')
+  await fireEvent.press(screen.getAllByRole('radio', { name: 'Có' })[0]!)
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  expect(accessRequestLineNeedDecide).not.toHaveBeenCalled()
+  screen.getByText(/trả về: 2 người/)
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
+  await waitFor(() => expect(accessRequestLineNeedDecide).toHaveBeenCalledTimes(1))
+  expect(accessRequestLineNeedDecide).toHaveBeenCalledWith(
+    id,
+    expect.objectContaining({
+      lines: [
+        { employeeId: 'e1', decision: 'RETURN', reason: 'Bổ sung thông tin.' },
+        { employeeId: 'e2', decision: 'RETURN', reason: 'Bổ sung thông tin.' }
+      ]
+    }),
+    expect.anything()
+  )
+})
+
+test('requires reviewing again when the group policy changes while confirmation is open', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  const view = (version: string) => (
+    <QueryClientProvider client={client}>
+      <ManagerGroupDecision
+        requestId={id}
+        checklist={{ ...checklist, policyVersionId: version }}
+        checklistLoading={false}
+        checklistError={false}
+        onReloadChecklist={jest.fn()}
+      />
+    </QueryClientProvider>
+  )
+  const screen = await render(view('policy-1'))
+  await screen.findByText('Lan')
+  await fireEvent.press(screen.getByRole('radio', { name: 'Duyệt Lan' }))
+  await fireEvent.press(screen.getByRole('radio', { name: 'Duyệt Minh' }))
+  await fireEvent.press(screen.getAllByRole('radio', { name: 'Có' })[0]!)
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  expect(screen.getByRole('button', { name: 'Xác nhận gửi' })).toBeEnabled()
+  await screen.rerender(view('policy-2'))
+  expect(screen.getByRole('button', { name: 'Xác nhận gửi' })).toBeDisabled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
+  expect(accessRequestLineNeedDecide).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra lại' }))
+  screen.getByText('Nhu cầu hợp lý?')
 })

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { SoftwareIcon } from '@/entities/software'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
@@ -120,11 +121,15 @@ export function RequestCatalog({
       ) : null}
       {query.isError ? (
         <View style={styles.card}>
-          <Text accessibilityRole='alert' style={styles.error}>
-            {isNoDepartment(query.error)
-              ? t('requests.createLive.previewNoDepartment')
-              : t('requests.createLive.catalogError')}
-          </Text>
+          <ApiErrorNotice
+            error={query.error}
+            fallback={
+              isNoDepartment(query.error)
+                ? t('requests.createLive.previewNoDepartment')
+                : t('requests.createLive.catalogError')
+            }
+            style={styles.error}
+          />
           {!isNoDepartment(query.error) ? (
             <PressableFeedback accessibilityRole='button' onPress={() => void query.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>

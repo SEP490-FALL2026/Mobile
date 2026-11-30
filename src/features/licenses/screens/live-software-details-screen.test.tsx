@@ -52,6 +52,7 @@ test('finds an ended right after searching all current pages', async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'LISTED',
       data: {
         asOf: '2026-11-09',
@@ -89,6 +90,7 @@ test('distinguishes missing access from a failed lookup', async () => {
       headers: new Headers(),
       data: {
         success: true,
+        messageText: null,
         message: 'LISTED',
         data: {
           asOf: '2026-11-09',

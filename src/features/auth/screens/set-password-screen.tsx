@@ -6,6 +6,7 @@ import { Text } from 'react-native'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ErrorReference } from '@/shared/ui/error-reference'
+import { apiErrorMessage } from '@/shared/api/api-message'
 
 import { AuthFormLayout, authFormStyles } from '../components/auth-form-layout'
 import { PasswordField } from '../components/password-field'
@@ -88,7 +89,7 @@ export function SetPasswordScreen({ token, purpose }: Props) {
       {failure ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {t(`auth.errors.password.${failure}`)}
+            {apiErrorMessage(setter.error, t(`auth.errors.password.${failure}`))}
           </Text>
           <ErrorReference error={setter.error} />
         </>

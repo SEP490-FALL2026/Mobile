@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { apiErrorInfo } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-message'
 import { pickAvatar } from '@/shared/native/avatar-picker'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -90,7 +91,7 @@ export function ProfileHero({ name, jobTitle, avatarUrl, onAvatarError }: Props)
       {errorKey ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {t(`account.edit.errors.${errorKey}`)}
+            {apiErrorMessage(pickError ? undefined : mutationError, t(`account.edit.errors.${errorKey}`))}
           </Text>
           <ErrorReference error={mutationError} />
         </>
@@ -127,7 +128,10 @@ export function WorkPhoneRow({ workPhone }: { workPhone: string | null | undefin
       {mutation.isError ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {t(`account.edit.errors.${profileErrorKey('phone', apiErrorInfo(mutation.error).code)}`)}
+            {apiErrorMessage(
+              mutation.error,
+              t(`account.edit.errors.${profileErrorKey('phone', apiErrorInfo(mutation.error).code)}`)
+            )}
           </Text>
           <ErrorReference error={mutation.error} />
         </>

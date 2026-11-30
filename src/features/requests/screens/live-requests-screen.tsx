@@ -6,7 +6,9 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { SoftwareIcon } from '@/entities/software'
+import { RequestTicketLabel } from '@/entities/access-request'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { RefreshStatus, useRefreshFeedback } from '@/shared/ui/refresh-status'
 import { LoadingState } from '@/shared/ui/loading-state'
@@ -102,9 +104,7 @@ export function LiveRequestsScreen() {
           {session.state === 'loading' || query.isLoading ? <LoadingState label={t('requests.live.loading')} /> : null}
           {query.isError ? (
             <View style={styles.card}>
-              <Text accessibilityRole='alert' style={styles.error}>
-                {t('requests.live.listError')}
-              </Text>
+              <ApiErrorNotice error={query.error} fallback={t('requests.live.listError')} style={styles.error} />
               <PressableFeedback accessibilityRole='button' onPress={() => void query.refetch()} style={styles.action}>
                 <Text style={styles.actionText}>{t('licenses.live.retry')}</Text>
               </PressableFeedback>
@@ -148,6 +148,7 @@ export function LiveRequestsScreen() {
                     <LiveRequestType type={item.type} />
                     <LiveRequestStatus state={item.state} />
                   </View>
+                  <RequestTicketLabel ticketRef={item.ticketRef} />
                   {item.involvement === 'FOR_ME' ? <Text style={styles.muted}>{t('requests.live.forMe')}</Text> : null}
                   <Text style={styles.muted}>
                     {t('requests.live.submitted', {

@@ -41,7 +41,7 @@ beforeEach(async () => {
   jest.mocked(notificationUnreadCount).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'COUNT', data: { unread: 2 } }
+    data: { success: true, messageText: null, message: 'COUNT', data: { unread: 2 } }
   })
 })
 

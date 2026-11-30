@@ -40,6 +40,7 @@ test('signs in, loads account rights with bearer auth, and logs out', async () =
       return new Response(
         JSON.stringify({
           success: true,
+          messageText: null,
           message: 'AUTH.LOGGED_IN',
           data: {
             accessToken: 'access-test',
@@ -53,11 +54,13 @@ test('signs in, loads account rights with bearer auth, and logs out', async () =
       )
     }
     if (url.endsWith('/auth/logout')) return new Response(null, { status: 204 })
-    expect(options?.headers).toEqual({ Authorization: 'Bearer access-test' })
+    expect(new Headers(options?.headers).get('Authorization')).toBe('Bearer access-test')
+    expect(new Headers(options?.headers).get('Accept-Language')).toBe('vi')
     if (url.endsWith('/me')) {
       return new Response(
         JSON.stringify({
           success: true,
+          messageText: null,
           message: 'ME.RETRIEVED',
           data: {
             appUserId: 'user-id',
@@ -86,6 +89,7 @@ test('signs in, loads account rights with bearer auth, and logs out', async () =
       return new Response(
         JSON.stringify({
           success: true,
+          messageText: null,
           message: 'DASHBOARD.EMPLOYEE_RETRIEVED',
           data: {
             asOf: '2026-11-09',
@@ -99,6 +103,7 @@ test('signs in, loads account rights with bearer auth, and logs out', async () =
       return new Response(
         JSON.stringify({
           success: true,
+          messageText: null,
           message: 'ME.SOFTWARE_RIGHTS_LISTED',
           data: {
             asOf: '2026-11-09',

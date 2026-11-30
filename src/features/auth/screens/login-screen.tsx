@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { InvalidApiOriginError } from '@/shared/api/secure-origin'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import type { MobileColors } from '@/shared/theme/colors'
@@ -24,6 +25,7 @@ export function LoginScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<'credentials' | 'rateLimit' | 'general' | 'configuration'>()
+  const [failure, setFailure] = useState<unknown>()
   const session = useSession()
   const profile = useAccountProfile()
 
@@ -36,6 +38,7 @@ export function LoginScreen() {
   async function submit() {
     if (busy) return
     setError(undefined)
+    setFailure(undefined)
     if (!email.trim() || !password) {
       setError('credentials')
       return
@@ -45,6 +48,7 @@ export function LoginScreen() {
       await session.login(email.trim(), password)
       setPassword('')
     } catch (failure) {
+      setFailure(failure)
       const status = typeof failure === 'object' && failure !== null && 'status' in failure ? failure.status : undefined
       setError(
         failure instanceof InvalidApiOriginError
@@ -64,9 +68,13 @@ export function LoginScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          <Text accessibilityRole={profile.isError ? 'alert' : 'progressbar'} style={styles.forgotLabel}>
-            {profile.isError ? t('auth.profileError') : t('auth.profileLoading')}
-          </Text>
+          {profile.isError ? (
+            <ApiErrorNotice error={profile.error} fallback={t('auth.profileError')} style={styles.forgotLabel} />
+          ) : (
+            <Text accessibilityRole='progressbar' style={styles.forgotLabel}>
+              {t('auth.profileLoading')}
+            </Text>
+          )}
           {profile.isError ? (
             <PressableFeedback
               accessibilityRole='button'
@@ -83,9 +91,13 @@ export function LoginScreen() {
             onPress={() => {
               setBusy(true)
               setError(undefined)
+              setFailure(undefined)
               void session
                 .logout()
-                .catch(() => setError('general'))
+                .catch((failure) => {
+                  setFailure(failure)
+                  setError('general')
+                })
                 .finally(() => setBusy(false))
             }}
             style={styles.loginButton}
@@ -93,9 +105,7 @@ export function LoginScreen() {
             <Text style={styles.loginLabel}>{t('licenses.live.logout')}</Text>
           </PressableFeedback>
           {error ? (
-            <Text accessibilityRole='alert' style={styles.forgotLabel}>
-              {t('licenses.live.logoutError')}
-            </Text>
+            <ApiErrorNotice error={failure} fallback={t('licenses.live.logoutError')} style={styles.forgotLabel} />
           ) : null}
         </View>
       </SafeAreaView>
@@ -192,9 +202,11 @@ export function LoginScreen() {
               <Text style={styles.forgotLabel}>{t('auth.forgotPassword')}</Text>
             </PressableFeedback>
             {error || session.restoreFailed ? (
-              <Text accessibilityRole='alert' style={styles.errorText}>
-                {error ? t(`auth.errors.${error}`) : t('auth.errors.restore')}
-              </Text>
+              <ApiErrorNotice
+                error={error ? failure : undefined}
+                fallback={error ? t(`auth.errors.${error}`) : t('auth.errors.restore')}
+                style={styles.errorText}
+              />
             ) : null}
 
             <PressableFeedback

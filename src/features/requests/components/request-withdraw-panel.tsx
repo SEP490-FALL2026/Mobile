@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
 import { apiErrorInfo } from '@/shared/api/api-error'
+import { apiErrorMessage, apiSuccessMessage } from '@/shared/api/api-message'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ErrorReference } from '@/shared/ui/error-reference'
@@ -98,10 +99,13 @@ export function RequestWithdrawResult({ flow }: { flow: RequestWithdrawFlow }) {
       {withdrawal.isError ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {t(
-              apiErrorInfo(withdrawal.error).code === 'ACCESS_REQUEST.WITHDRAWAL_AFTER_DECISION'
-                ? 'requests.createLive.withdrawAfterDecision'
-                : 'requests.createLive.withdrawError'
+            {apiErrorMessage(
+              withdrawal.error,
+              t(
+                apiErrorInfo(withdrawal.error).code === 'ACCESS_REQUEST.WITHDRAWAL_AFTER_DECISION'
+                  ? 'requests.createLive.withdrawAfterDecision'
+                  : 'requests.createLive.withdrawError'
+              )
             )}
           </Text>
           <ErrorReference error={withdrawal.error} />
@@ -109,7 +113,9 @@ export function RequestWithdrawResult({ flow }: { flow: RequestWithdrawFlow }) {
       ) : null}
       {withdrawal.isSuccess ? (
         <View accessibilityRole='summary' style={styles.result}>
-          <Text style={styles.muted}>{t('requests.createLive.withdrawSuccess')}</Text>
+          <Text style={styles.muted}>
+            {apiSuccessMessage(withdrawal.data, t('requests.createLive.withdrawSuccess'))}
+          </Text>
           <Text style={styles.muted}>{t('requests.createLive.withdrawResultState')}</Text>
           <LiveRequestStatus state={withdrawal.data.state} />
         </View>

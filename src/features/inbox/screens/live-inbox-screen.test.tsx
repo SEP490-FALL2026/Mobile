@@ -61,6 +61,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'NOTIFICATIONS.LISTED',
       data: {
         items: [
@@ -83,17 +84,17 @@ beforeEach(async () => {
   jest.mocked(notificationUnreadCount).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'NOTIFICATIONS.COUNTED', data: { unread: 1 } }
+    data: { success: true, messageText: null, message: 'NOTIFICATIONS.COUNTED', data: { unread: 1 } }
   })
   jest.mocked(notificationMarkRead).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'NOTIFICATIONS.READ', data: null }
+    data: { success: true, messageText: null, message: 'NOTIFICATIONS.READ', data: null }
   })
   jest.mocked(notificationMarkAllRead).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'NOTIFICATIONS.READ', data: { updated: 1 } }
+    data: { success: true, messageText: null, message: 'NOTIFICATIONS.READ', data: { updated: 1 } }
   })
 })
 
@@ -158,6 +159,19 @@ test('shows load failure and retries', async () => {
   await screen.findByText('Đã cấp quyền sử dụng')
 })
 
+test('shows the translated inbox error and keeps its support reference', async () => {
+  jest.mocked(notificationList).mockRejectedValue({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: { code: 'AUTHORIZATION.FORBIDDEN', message: 'Bạn chưa thể xem hộp thư.', requestId: 'inbox-support' }
+    }
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Bạn chưa thể xem hộp thư.')
+  screen.getByText(/inbox-support/)
+})
+
 test('shows unknown codes rather than inventing a notification meaning', async () => {
   const response = await jest.mocked(notificationList)()
   if (!response.data.data) throw new Error('Expected notification data')
@@ -212,6 +226,32 @@ test('opens the request and shows a persistent warning when marking the notifica
   screen.getByText('Chưa thể xác nhận kết quả. Hãy kiểm tra hộp thư trước khi thử lại.')
   await fireEvent.press(screen.getByRole('button', { name: 'Đóng' }))
   expect(screen.queryByText('Chưa thể xác nhận kết quả. Hãy kiểm tra hộp thư trước khi thử lại.')).toBeNull()
+})
+
+test('keeps a translated mark-read failure visible after opening its destination', async () => {
+  jest.mocked(notificationMarkRead).mockRejectedValueOnce({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: { code: 'AUTHORIZATION.FORBIDDEN', message: 'Chưa thể đánh dấu đã đọc.', requestId: 'mark-read-support' }
+    }
+  })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } }
+  })
+  const screen = await render(
+    <QueryClientProvider client={client}>
+      <NotificationReadErrorProvider>
+        <LiveInboxScreen />
+      </NotificationReadErrorProvider>
+    </QueryClientProvider>
+  )
+  await screen.findByText('Đã cấp quyền sử dụng')
+  await fireEvent.press(screen.getByRole('button', { name: 'Mở thông báo: Đã cấp quyền sử dụng' }))
+  await screen.findByText('Chưa thể đánh dấu đã đọc.')
+  screen.getByText(/mark-read-support/)
+  expect(mockRouter.push).toHaveBeenCalled()
+  expect(notificationMarkRead).toHaveBeenCalledTimes(1)
 })
 
 test('opens the backend subject rather than an unrelated legacy request id', async () => {

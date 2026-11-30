@@ -74,6 +74,42 @@ const renderScreen = () => renderWithClient(<LiveNeedApprovalsScreen />)
 const renderDetail = (requestId: string, source?: 'reminder') =>
   renderWithClient(<NeedApprovalDetailScreen requestId={requestId} source={source} />)
 const renderDecision = (requestId: string) => renderWithClient(<NeedDecisionScreen requestId={requestId} />)
+
+test.each([
+  ['Duyệt nhu cầu', 'APPROVE', 'Duyệt nhu cầu này?'],
+  ['Từ chối', 'REJECT', 'Từ chối nhu cầu này?'],
+  ['Trả về', 'RETURN', 'Trả lại yêu cầu này?']
+])('requires popup confirmation before the manager sends %s', async (label, outcome, title) => {
+  jest.mocked(accessRequestNeedDecide).mockImplementation(() => new Promise(() => undefined))
+  const screen = await renderDecision(id)
+  await screen.findByRole('header', { name: 'Figma' })
+  await fireEvent.press(screen.getByRole('button', { name: label }))
+  await screen.findByText('Có (hệ thống kiểm tra)')
+  if (outcome !== 'APPROVE') await fireEvent.changeText(screen.getByLabelText('Lý do từ chối'), 'Cần xem lại.')
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  expect(accessRequestNeedDecide).not.toHaveBeenCalled()
+  expect(screen.getAllByText(title).length).toBeGreaterThan(0)
+  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra lại' }))
+  expect(accessRequestNeedDecide).not.toHaveBeenCalled()
+  if (outcome !== 'APPROVE') screen.getByDisplayValue('Cần xem lại.')
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  const send = screen.getByRole('button', { name: 'Xác nhận gửi' })
+  await fireEvent.press(send)
+  await fireEvent.press(send)
+  await waitFor(() => expect(accessRequestNeedDecide).toHaveBeenCalledTimes(1))
+  expect(accessRequestNeedDecide).toHaveBeenCalledWith(
+    id,
+    expect.objectContaining({ decision: outcome }),
+    expect.anything()
+  )
+})
+
+async function confirmAndSend(screen: Awaited<ReturnType<typeof renderDecision>>) {
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  const send = screen.queryByRole('button', { name: 'Xác nhận gửi' })
+  if (send) await fireEvent.press(send)
+}
+
 beforeEach(async () => {
   jest.clearAllMocks()
   await setAppLanguage('vi', false)
@@ -82,6 +118,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'POLICY.STEP',
       data: {
         policyCode: 'POL-MF1',
@@ -96,6 +133,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'NOTIFICATIONS.LISTED',
       data: {
         items: [],
@@ -106,13 +144,14 @@ beforeEach(async () => {
   jest.mocked(notificationUnreadCount).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'NOTIFICATIONS.COUNTED', data: { unread: 0 } }
+    data: { success: true, messageText: null, message: 'NOTIFICATIONS.COUNTED', data: { unread: 0 } }
   })
   jest.mocked(meGet).mockResolvedValue({
     status: 200,
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ME.RETRIEVED',
       data: {
         appUserId: id,
@@ -132,6 +171,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ACCESS_REQUEST.SIMILAR_SEATS_LISTED',
       data: {
         items: [],
@@ -144,6 +184,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'NEED.LISTED',
       data: {
         items: [
@@ -151,6 +192,7 @@ beforeEach(async () => {
             requestId: id,
             stepId: id,
             stepKind: 'NEED',
+            ticketRef: null,
             deciderRole: 'MANAGER',
             type: 'GRANT',
             openedAt: '2026-11-09T00:00:00Z',
@@ -178,6 +220,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.RETRIEVED',
       data: {
         request: {
@@ -228,7 +271,9 @@ beforeEach(async () => {
           },
           needDecision: null,
           withdrawal: null,
-          cancellation: null
+          cancellation: null,
+          ticketRef: null,
+          latestReply: null
         }
       }
     }
@@ -458,6 +503,7 @@ test('rejects with a required reason and refreshes the assigned queue', async ()
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'NEED.DECIDED',
       data: {
         request: {
@@ -477,11 +523,11 @@ test('rejects with a required reason and refreshes the assigned queue', async ()
   await screen.findByRole('header', { name: 'Figma' })
   await fireEvent.press(screen.getByRole('button', { name: 'Từ chối' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   screen.getByText('Nhập lý do từ chối từ 1 đến 1000 ký tự.')
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
   await fireEvent.changeText(screen.getByLabelText('Lý do từ chối'), '  Chưa cần  ')
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Đã ghi nhận quyết định nhu cầu. Quay lại danh sách để xem các việc được giao mới nhất.')
   expect(accessRequestNeedDecide).toHaveBeenCalledWith(
     id,
@@ -501,7 +547,7 @@ test('does not retry or report success for an uncertain approval', async () => {
   await screen.findByRole('header', { name: 'Figma' })
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Chưa thể xác nhận quyết định. Hãy quay lại danh sách và kiểm tra trước khi thử lại.')
   expect(accessRequestNeedDecide).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('button', { name: 'Xác nhận quyết định' }).props.accessibilityState.disabled).toBe(true)
@@ -530,7 +576,7 @@ test('blocks navigation and Android system exit while a decision is in flight', 
     expect(back()).toBe(false)
     await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
     await screen.findByText('Có (hệ thống kiểm tra)')
-    await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+    await confirmAndSend(screen)
     await waitFor(() => {
       expect(mockPreventRemove).toHaveBeenLastCalledWith(true)
       expect(back()).toBe(true)
@@ -557,7 +603,7 @@ test('reports a server refusal when another decision already closed the step', a
   await screen.findByRole('header', { name: 'Figma' })
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Bước này không còn sẵn sàng để quyết định. Hãy quay lại và tải mới danh sách.')
   expect(accessRequestNeedDecide).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('button', { name: 'Xác nhận quyết định' }).props.accessibilityState.disabled).toBe(true)
@@ -589,7 +635,7 @@ test('reloads a changed checklist and requires a fresh answer before another dec
   await screen.findByRole('header', { name: 'Figma' })
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Chính sách đã thay đổi. Hãy tải lại checklist và trả lời lại trước khi quyết định.')
   await fireEvent.press(screen.getByRole('button', { name: 'Tải lại checklist' }))
   await screen.findByText('Câu hỏi mới')
@@ -606,6 +652,7 @@ test('confirms approval only after confirmation', async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'NEED.DECIDED',
       data: {
         request: {
@@ -626,7 +673,7 @@ test('confirms approval only after confirmation', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Đã ghi nhận quyết định nhu cầu. Quay lại danh sách để xem các việc được giao mới nhất.')
   expect(accessRequestNeedDecide).toHaveBeenCalledWith(
     id,
@@ -642,14 +689,14 @@ test('rejects inconsistent server responses', async () => {
   jest.mocked(accessRequestNeedDecide).mockResolvedValueOnce({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'NEED.DECIDED', data: { request: response.data.data.request } }
+    data: { success: true, messageText: null, message: 'NEED.DECIDED', data: { request: response.data.data.request } }
   })
   const screen = await renderDecision(id)
   await screen.findByRole('header', { name: 'Figma' })
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
-  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  await confirmAndSend(screen)
   await screen.findByText('Chưa thể xác nhận quyết định. Hãy quay lại danh sách và kiểm tra trước khi thử lại.')
   expect(accessRequestNeedDecide).toHaveBeenCalledWith(
     id,

@@ -58,6 +58,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ME',
       data: { ...account, pendingPolicyAcknowledgements: [...account.pendingPolicyAcknowledgements] }
     }
@@ -67,6 +68,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'POLICY',
       data: {
         id: 'version',
@@ -94,6 +96,7 @@ test('blocks a directly opened screen until the server confirms the policy', asy
       headers: new Headers(),
       data: {
         success: true,
+        messageText: null,
         message: 'ACK',
         data: { policyCode: 'POL-MF1', versionNumber: version, acknowledgedAt: null, alreadyAcknowledged: false }
       }
@@ -122,6 +125,26 @@ test('keeps the gate closed when acknowledgement and account refresh fail', asyn
   expect(policyAcknowledgementCreate).toHaveBeenCalledTimes(1)
 })
 
+test('shows the translated policy write error without opening the gated screen', async () => {
+  jest.mocked(policyAcknowledgementCreate).mockRejectedValue({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: {
+        code: 'AUTHORIZATION.FORBIDDEN',
+        message: 'Chưa thể xác nhận chính sách này.',
+        requestId: 'policy-support'
+      }
+    }
+  })
+  const screen = await renderGate()
+  await screen.findByText('Nội dung chính sách')
+  await fireEvent.press(screen.getByRole('button', { name: 'Tôi đã đọc và hiểu' }))
+  await screen.findByText('Chưa thể xác nhận chính sách này.')
+  screen.getByText(/policy-support/)
+  expect(screen.queryByText('Truy cập nhanh')).toBeNull()
+})
+
 test('requires reading again when the acknowledged version changed during submission', async () => {
   jest.mocked(policyAcknowledgementCreate).mockImplementation(async () => {
     version = 2
@@ -131,6 +154,7 @@ test('requires reading again when the acknowledged version changed during submis
       headers: new Headers(),
       data: {
         success: true,
+        messageText: null,
         message: 'ACK',
         data: { policyCode: 'POL-MF1', versionNumber: 2, acknowledgedAt: null, alreadyAcknowledged: false }
       }
@@ -159,6 +183,7 @@ test('keeps blocking until all pending policies are acknowledged', async () => {
       headers: new Headers(),
       data: {
         success: true,
+        messageText: null,
         message: 'ACK',
         data: { policyCode: code, versionNumber: 1, acknowledgedAt: null, alreadyAcknowledged: false }
       }

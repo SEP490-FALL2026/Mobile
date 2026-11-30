@@ -68,7 +68,11 @@ export function useNeedApproval(requestId: string | undefined, permitted = true)
         if (!request || request.id !== id || request.needDecision?.decision !== expected) {
           throw new Error('Missing or inconsistent decision response')
         }
-        return request
+        return {
+          ...request,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       }),
     onSettled: async (_, __, { id }) => {
       await Promise.all([

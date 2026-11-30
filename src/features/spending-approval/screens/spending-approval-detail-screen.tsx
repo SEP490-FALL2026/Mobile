@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
+import { RequestLatestReply, RequestTicketLabel } from '@/entities/access-request'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -20,7 +22,11 @@ import {
   InfoRow,
   createSpendingStyles
 } from '../components/spending-approval-parts'
-import { useAssignedSpendApproval, useSpendApproval } from '../hooks/use-live-spending-approvals'
+import {
+  useAssignedSpendApproval,
+  useSpendApproval,
+  useSpendingRequestContext
+} from '../hooks/use-live-spending-approvals'
 import { formatSpendDate, formatSpendMoney } from '../model/live-spending-approvals'
 
 // One assigned request: what is being bought, for whom, and the budget it lands in. The decision itself is a
@@ -37,6 +43,12 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
   const assigned = useAssignedSpendApproval(requestId, !!isApprover)
   const { detail } = useSpendApproval(assigned.data ? requestId : undefined, !!isApprover)
   const approval = detail.data
+  const requestContext = useSpendingRequestContext(requestId, !!isApprover && !!assigned.data && !!approval)
+  const contextRequest =
+    !requestContext.isError && requestContext.data && 'request' in requestContext.data
+      ? requestContext.data.request
+      : undefined
+  const replyReady = requestContext.isSuccess && !requestContext.isFetching && !!contextRequest
   const pending = approval?.step.state === 'PENDING'
   const vendorCharge = approval?.vendorChargeUntilRenewal
   const vendorChargeDate = formatSpendDate(vendorCharge?.until, i18n.language)
@@ -57,9 +69,11 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
           <LoadingState label={t('spending.live.detailLoading')} />
         ) : assigned.isError ? (
           <View style={styles.notice}>
-            <Text accessibilityRole='alert' style={styles.bodyText}>
-              {t('spending.live.notificationError')}
-            </Text>
+            <ApiErrorNotice
+              error={assigned.error}
+              fallback={t('spending.live.notificationError')}
+              style={styles.bodyText}
+            />
             <ActionButton label={t('account.retry')} onPress={() => void assigned.refetch()} />
           </View>
         ) : !assigned.data ? (
@@ -68,9 +82,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
           </Text>
         ) : detail.isError || !approval ? (
           <View style={styles.notice}>
-            <Text accessibilityRole='alert' style={styles.bodyText}>
-              {t('spending.live.detailError')}
-            </Text>
+            <ApiErrorNotice error={detail.error} fallback={t('spending.live.detailError')} style={styles.bodyText} />
             <ActionButton label={t('account.retry')} onPress={() => void detail.refetch()} />
           </View>
         ) : (
@@ -88,6 +100,23 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
               <Text accessibilityRole='alert' style={styles.noticeText}>
                 {t('spending.live.notPending')}
               </Text>
+            ) : null}
+            <RequestTicketLabel ticketRef={contextRequest?.ticketRef ?? assigned.data.ticketRef} />
+            <RequestLatestReply reply={contextRequest?.latestReply} />
+            {requestContext.isFetching ? (
+              <Text accessibilityRole='progressbar' style={styles.muted}>
+                {t('requests.live.replyLoading')}
+              </Text>
+            ) : null}
+            {requestContext.isError ? (
+              <View style={styles.notice}>
+                <ApiErrorNotice
+                  error={requestContext.error}
+                  fallback={t('requests.live.replyLoadError')}
+                  style={styles.noticeText}
+                />
+                <ActionButton label={t('account.retry')} onPress={() => void requestContext.refetch()} />
+              </View>
             ) : null}
             <ApprovalSummary
               approval={approval}
@@ -173,8 +202,10 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
         <View style={styles.footer}>
           <PressableFeedback
             accessibilityRole='button'
+            accessibilityState={{ disabled: !replyReady }}
+            disabled={!replyReady}
             onPress={() => router.push({ pathname: '/spending-approvals/[requestId]/decide', params: { requestId } })}
-            style={styles.primaryButton}
+            style={[styles.primaryButton, !replyReady && { opacity: 0.5 }]}
           >
             <Text style={styles.primaryButtonText}>{t('spending.live.makeDecision')}</Text>
           </PressableFeedback>

@@ -8,6 +8,7 @@ import { useSession } from '@/shared/api/session-context'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ErrorReference } from '@/shared/ui/error-reference'
+import { apiErrorMessage } from '@/shared/api/api-message'
 
 import { AuthFormLayout, authFormStyles } from '../components/auth-form-layout'
 import { PasswordField } from '../components/password-field'
@@ -97,12 +98,16 @@ export function ChangePasswordScreen() {
       {failure === 'rateLimit' || failure === 'general' || failure === 'linkInvalid' ? (
         <>
           <Text accessibilityRole='alert' style={styles.error}>
-            {t(`auth.errors.password.${failure === 'rateLimit' ? 'rateLimit' : 'general'}`)}
+            {apiErrorMessage(
+              change.error,
+              t(`auth.errors.password.${failure === 'rateLimit' ? 'rateLimit' : 'general'}`)
+            )}
           </Text>
           <ErrorReference error={change.error} />
         </>
       ) : null}
       <Text style={styles.notice}>{t('auth.change.signOutNotice')}</Text>
+      {failure === 'policy' || failure === 'currentInvalid' ? <ErrorReference error={change.error} /> : null}
       <PressableFeedback
         accessibilityRole='button'
         accessibilityState={{ disabled: change.isPending, busy: change.isPending }}

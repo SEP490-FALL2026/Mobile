@@ -45,7 +45,11 @@ export function useGroupNeedDecision() {
         const result = await accessRequestLineNeedDecide(id, body, { headers: { Authorization: `Bearer ${token}` } })
         const request = result.data.data?.request
         if (!request || request.id !== id) throw new Error('Missing or inconsistent group decision response')
-        return request
+        return {
+          ...request,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       }),
     onSettled: async (_, __, { id }) => {
       await Promise.all([

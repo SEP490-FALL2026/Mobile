@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
+import { RequestTicketLabel } from '@/entities/access-request'
 import type { ApprovalListResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/spend-approvals'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -47,6 +48,7 @@ export function LiveSpendingApprovalCard({
         />
       </View>
       <View style={styles.meta}>
+        <RequestTicketLabel ticketRef={item.ticketRef} />
         <Text style={styles.metaText}>{t('spending.live.requester', { name: item.requester.fullName })}</Text>
         {item.beneficiary ? (
           <Text style={styles.metaText}>{t('spending.live.beneficiary', { name: item.beneficiary.fullName })}</Text>

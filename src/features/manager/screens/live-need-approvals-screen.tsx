@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -30,6 +31,7 @@ export function LiveNeedApprovalsScreen() {
   const queueRefresh = useRefreshFeedback()
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState(false)
+  const [logoutFailure, setLogoutFailure] = useState<unknown>()
   const profile = useAccountProfile()
   const isManager = !!profile.data?.roles.includes('MANAGER') && !profile.isError
   const hasScope = isManager && !!profile.data?.managerScope
@@ -39,10 +41,12 @@ export function LiveNeedApprovalsScreen() {
     if (loggingOut) return
     setLoggingOut(true)
     setLogoutError(false)
+    setLogoutFailure(undefined)
     try {
       await session.logout()
-    } catch {
+    } catch (failure) {
       setLogoutError(true)
+      setLogoutFailure(failure)
     } finally {
       setLoggingOut(false)
     }
@@ -64,9 +68,7 @@ export function LiveNeedApprovalsScreen() {
         }
       >
         {logoutError ? (
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('licenses.live.logoutError')}
-          </Text>
+          <ApiErrorNotice error={logoutFailure} fallback={t('licenses.live.logoutError')} style={styles.error} />
         ) : null}
         {(session.state === 'loading' || profile.isLoading) && !profile.isError ? (
           <Text accessibilityRole='progressbar' style={styles.muted}>
@@ -75,9 +77,7 @@ export function LiveNeedApprovalsScreen() {
         ) : null}
         {profile.isError ? (
           <View>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('manager.live.profileError')}
-            </Text>
+            <ApiErrorNotice error={profile.error} fallback={t('manager.live.profileError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void profile.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -154,9 +154,7 @@ export function LiveNeedApprovalsScreen() {
             ) : null}
             {hasScope && queue.isError ? (
               <View style={styles.card}>
-                <Text accessibilityRole='alert' style={styles.error}>
-                  {t('manager.live.queueError')}
-                </Text>
+                <ApiErrorNotice error={queue.error} fallback={t('manager.live.queueError')} style={styles.error} />
                 <PressableFeedback
                   accessibilityRole='button'
                   onPress={() => void queue.refetch()}

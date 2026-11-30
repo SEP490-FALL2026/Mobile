@@ -27,6 +27,11 @@ Return closes the step without requiring a spend decision record and follows the
 server's one-step or head routing. Mutation responses must match the request, step,
 and expected outcome; inconsistent responses are treated as uncertain. Navigation
 and Android system back on the last route are blocked while a decision is in flight.
+Manager and spending decisions open a shared native confirmation dialog after form
+validation. The dialog keeps a snapshot of the selected decision, checklist version
+and step (or group lines); confirmation rechecks that the current context still
+matches before sending once. Cancel and Android back keep the form intact. Cancel
+and send are disabled during the write, and the dialog closes when it settles.
 On an explicit policy-version conflict, the user may reload the policy, request and
 group lines; a different version and the same pending step are required before
 answering again. Neither this recovery nor uncertain writes automatically retry.
@@ -319,6 +324,10 @@ contracts root. The runtime base expression is
 `env.API_BASE_URL`. The built-in fetch generator preserves typed response data/status
 and throws for non-success HTTP responses so TanStack Query receives error states.
 Generated source is committed and reviewed with the contract, but never hand-edited.
+The generated fetch functions use `shared/api/http-client.ts`, the Orval fetch
+mutator, to attach `Accept-Language` from the current app language on every request,
+including login and refresh. It preserves the `{ data, status, headers }` transport
+shape and the error's status, envelope and response language. It does not retry.
 The generated fetch functions do not attach authentication automatically. The live
 personal-software screen calls them through the session's authenticated read
 boundary. Other protected operations must not bypass that boundary or assume that
@@ -352,6 +361,36 @@ On 2026-11-28 the snapshot was imported from BE `dev` `f50b71b8` (OpenAPI SHA-25
 `1e5cca8688ddff465d46df724cd7b82f577707f051276398e526fcff39d50b8e`). This export
 includes the annual K1 preview refusals, the employee start-date and device-bound
 plan errors, and the optional vendor charge estimate used in spending approval.
+On 2026-11-30 the snapshot was imported from BE `dev` `e925ba74`
+(`e925ba7441c086f8707a97a4ae28797c3dfa3cb4`, OpenAPI SHA-256
+`18272ff85fdb464d939bb217ef3800e2d4500c78d2fa0c40cd2bd217711a167a`).
+It includes the wave 4 ticket references and latest replies, and the wave 6
+nullable `messageText` success field. Docs report that the deployed backend is
+still wave 4 (`75346093`, OpenAPI SHA-256
+`c998a7a2bf0ef7b3156a30e459dd0548f8e652e9b622054c25c3ad715ff21327`).
+Runtime readers therefore accept missing `messageText`, `ticketRef` and
+`latestReply`; new routes are not enabled on mobile. Existing success feedback
+uses server text when available. Errors use server text only for the 155 codes
+translated at this backend revision, with a matching `Content-Language`; old
+servers, untranslated codes and a different response language retain local copy.
+The translated-code set is taken from that revision's `APP_ERROR_MESSAGES`.
+`shared/ui/api-error-notice.tsx` applies the same error-language selection and
+support reference to account, authentication, inbox, policy, catalog, list and
+detail failures. Caught write failures retain their original error for this view,
+including the inbox warning that survives navigation. Client validation and
+code-based recovery decisions keep their existing behavior; untranslated codes,
+missing response language and a response in a different language use local copy.
+
+`entities/access-request` presents ticket positions and latest replies across
+employee, manager and spending screens without exposing ticket or author IDs.
+Spending detail reads the reply through the existing `accessRequestGet` operation.
+Mobile continues to submit and decide individual items. Withdrawal availability
+comes from `meAccessRequestList.canWithdraw`, never inferred from request state.
+For a directly opened detail, the eligibility query narrows the caller's sent
+requests to the submission timestamp's one-millisecond window and searches its
+pages by request ID. Missing or failed eligibility is denied, with an explicit
+retry for a failed read; the write endpoint still rechecks authorization.
+
 The import adds missing top-level tag declarations and request/response aliases
 to satisfy the mobile naming conventions without renaming the backend DTOs. It also
 adds the already-inherited string type to example-only `message` overlays, and

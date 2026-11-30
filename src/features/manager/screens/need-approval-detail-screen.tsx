@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
+import { RequestLatestReply, RequestTicketLabel } from '@/entities/access-request'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -49,9 +51,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
       <ScrollView contentContainerStyle={styles.content}>
         <BackButton label={t('common.back')} onPress={() => goBackOr(router, '/live-need-approvals')} />
         {profile.isError ? (
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('manager.live.profileError')}
-          </Text>
+          <ApiErrorNotice error={profile.error} fallback={t('manager.live.profileError')} style={styles.error} />
         ) : isManager && !hasScope ? (
           <Text accessibilityRole='alert' style={styles.error}>
             {t('manager.live.noScope')}
@@ -60,9 +60,11 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
           <LoadingState label={t('manager.live.loading')} />
         ) : assigned.isError ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('manager.live.notificationError')}
-            </Text>
+            <ApiErrorNotice
+              error={assigned.error}
+              fallback={t('manager.live.notificationError')}
+              style={styles.error}
+            />
             <PressableFeedback accessibilityRole='button' onPress={() => void assigned.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -73,9 +75,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
           </Text>
         ) : detail.isError || !request ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('manager.live.detailError')}
-            </Text>
+            <ApiErrorNotice error={detail.error} fallback={t('manager.live.detailError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -95,6 +95,8 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
                 {t('manager.live.stale')}
               </Text>
             ) : null}
+            <RequestTicketLabel ticketRef={request.ticketRef} />
+            <RequestLatestReply reply={request.latestReply} />
             <View style={styles.card}>
               <Text style={styles.label}>{t('requests.live.requester')}</Text>
               <Text style={styles.value}>{request.requester.fullName}</Text>

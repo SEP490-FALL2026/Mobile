@@ -52,8 +52,10 @@ describe('generated backend client', () => {
     ).rejects.toMatchObject({ status: 401, info: error })
     expect(fetchMock).toHaveBeenCalledWith(
       `${env.API_BASE_URL}/api/v1/me/software-rights?view=current&page=2&pageSize=20`,
-      expect.objectContaining({ method: 'GET', headers: { Authorization: 'Bearer test' } })
+      expect.objectContaining({ method: 'GET' })
     )
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe('Bearer test')
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Accept-Language')).toBe('vi')
   })
 
   it('handles a successful logout with no response body', async () => {

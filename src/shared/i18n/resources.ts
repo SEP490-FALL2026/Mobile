@@ -9,6 +9,14 @@ export const resources = {
           status: 'Page {{page}} of {{total}}'
         },
         cancel: 'Cancel',
+        confirmation: {
+          review: 'Review again',
+          send: 'Confirm and send',
+          decisionMessage: 'Please check your selection. Once sent, this decision cannot be edited.',
+          groupTitle: 'Send these decisions?',
+          groupMessage:
+            'Approve: {{approved}} people; reject: {{rejected}} people; return: {{returned}} people. Once sent, these decisions cannot be edited.'
+        },
         refreshFailed: 'Could not refresh. Please try again.',
         refreshed: 'Up to date',
         refreshing: 'Refreshing…',
@@ -358,6 +366,9 @@ export const resources = {
             paidLicensed: 'Paid licensed software'
           },
           confirmDecision: 'Confirm individual decision',
+          confirmApprove: 'Approve this spending?',
+          confirmReject: 'Reject this spending?',
+          confirmReturn: 'Return this request?',
           controlLevels: {
             FULL: 'Full control',
             PARTIAL: 'Partial control',
@@ -794,6 +805,16 @@ export const resources = {
           previewInvalid: 'The server rejected the request details. Check them and try again.'
         },
         live: {
+          ticketItem: 'Item {{position}}/{{total}} of ticket',
+          replyHeading: 'Latest reply',
+          replyAuthorAt: '{{name}} · {{date}}',
+          replyKinds: {
+            REQUESTER_RESUBMISSION: 'Requester provided more information',
+            HEAD_RESUBMISSION: 'Department head provided more information'
+          },
+          withdrawalEligibilityError: 'Could not check whether this request can be withdrawn.',
+          replyLoadError: 'Could not load the latest reply.',
+          replyLoading: 'Loading the latest reply…',
           timeline: {
             title: 'Request history',
             loading: 'Loading history…',
@@ -935,6 +956,14 @@ export const resources = {
           status: 'Trang {{page}}/{{total}}'
         },
         cancel: 'Hủy',
+        confirmation: {
+          review: 'Kiểm tra lại',
+          send: 'Xác nhận gửi',
+          decisionMessage: 'Vui lòng kiểm tra lựa chọn của bạn. Quyết định đã gửi không thể chỉnh sửa.',
+          groupTitle: 'Gửi các quyết định này?',
+          groupMessage:
+            'Duyệt: {{approved}} người; từ chối: {{rejected}} người; trả về: {{returned}} người. Các quyết định đã gửi không thể chỉnh sửa.'
+        },
         refreshFailed: 'Chưa làm mới được. Vui lòng thử lại.',
         refreshed: 'Đã cập nhật',
         refreshing: 'Đang làm mới…',
@@ -1281,6 +1310,9 @@ export const resources = {
             paidLicensed: 'Phần mềm trả phí có bản quyền'
           },
           confirmDecision: 'Xác nhận quyết định riêng lẻ',
+          confirmApprove: 'Duyệt khoản chi này?',
+          confirmReject: 'Từ chối khoản chi này?',
+          confirmReturn: 'Trả về yêu cầu này?',
           controlLevels: {
             FULL: 'Kiểm soát đầy đủ',
             PARTIAL: 'Kiểm soát một phần',
@@ -1710,6 +1742,16 @@ export const resources = {
           previewInvalid: 'Máy chủ không chấp nhận thông tin yêu cầu. Hãy kiểm tra và thử lại.'
         },
         live: {
+          ticketItem: 'Mục {{position}}/{{total}} của phiếu',
+          replyHeading: 'Ghi chú trả lời mới nhất',
+          replyAuthorAt: '{{name}} · {{date}}',
+          replyKinds: {
+            REQUESTER_RESUBMISSION: 'Người gửi đã bổ sung',
+            HEAD_RESUBMISSION: 'Trưởng phòng đã bổ sung'
+          },
+          withdrawalEligibilityError: 'Chưa kiểm tra được quyền rút yêu cầu.',
+          replyLoadError: 'Chưa tải được ghi chú trả lời mới nhất.',
+          replyLoading: 'Đang tải ghi chú trả lời mới nhất…',
           timeline: {
             title: 'Lịch sử yêu cầu',
             loading: 'Đang tải lịch sử…',

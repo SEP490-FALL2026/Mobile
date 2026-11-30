@@ -35,6 +35,10 @@ export default defineConfig({
         ]
       },
       override: {
+        mutator: {
+          path: './src/shared/api/http-client.ts',
+          name: 'apiFetch'
+        },
         fetch: {
           forceSuccessResponse: true
         }

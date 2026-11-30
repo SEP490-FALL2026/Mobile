@@ -87,6 +87,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'LISTED',
       data: {
         departmentId: id,
@@ -111,6 +112,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'LISTED',
       data: {
         items: [
@@ -136,6 +138,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'PLAN.LISTED',
       data: {
         items: [
@@ -160,6 +163,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.PREVIEW',
       data: {
         preview: {
@@ -491,9 +495,17 @@ test('sends deployed-contract JSON through the generated preview and submit clie
     .spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(new Response(JSON.stringify(previewResponse.data), { status: 200 }))
     .mockResolvedValueOnce(
-      new Response(JSON.stringify({ success: true, message: 'ACCESS_REQUEST.SUBMITTED', data: { request: { id } } }), {
-        status: 201
-      })
+      new Response(
+        JSON.stringify({
+          success: true,
+          messageText: null,
+          message: 'ACCESS_REQUEST.SUBMITTED',
+          data: { request: { id } }
+        }),
+        {
+          status: 201
+        }
+      )
     )
   jest.mocked(accessRequestPreview).mockImplementationOnce(api.accessRequestPreview)
   jest.mocked(accessRequestSubmit).mockImplementationOnce(api.accessRequestSubmit)
@@ -632,6 +644,23 @@ test('loads catalog errors and retries', async () => {
   await waitFor(() => screen.getByText('Figma'))
 })
 
+test('shows the translated catalog error and its support reference', async () => {
+  jest.mocked(meDepartmentSoftwareList).mockRejectedValue({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: {
+        code: 'AUTHORIZATION.FORBIDDEN',
+        message: 'Bạn không có quyền xem danh mục này.',
+        requestId: 'catalog-support'
+      }
+    }
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Bạn không có quyền xem danh mục này.')
+  screen.getByText(/catalog-support/)
+})
+
 test('uses one back button that steps back through the flow before leaving it', async () => {
   const screen = await renderScreen()
   await openFigma(screen)
@@ -735,6 +764,7 @@ test('navigates to the created request after successful submission', async () =>
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.CREATED',
       data: {
         request: {
@@ -785,7 +815,9 @@ test('navigates to the created request after successful submission', async () =>
           },
           needDecision: null,
           withdrawal: null,
-          cancellation: null
+          cancellation: null,
+          ticketRef: null,
+          latestReply: null
         }
       }
     }

@@ -7,6 +7,7 @@ import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ErrorReference } from '@/shared/ui/error-reference'
+import { apiErrorMessage } from '@/shared/api/api-message'
 
 import { AuthFormLayout, authFormStyles } from '../components/auth-form-layout'
 import { passwordErrorKey, useRequestPasswordReset } from '../hooks/use-password-actions'
@@ -69,7 +70,10 @@ export function ForgotPasswordScreen() {
           {failure ? (
             <>
               <Text accessibilityRole='alert' style={styles.error}>
-                {t(failure === 'rateLimit' ? 'auth.errors.rateLimit' : 'auth.errors.general')}
+                {apiErrorMessage(
+                  request.error,
+                  t(failure === 'rateLimit' ? 'auth.errors.rateLimit' : 'auth.errors.general')
+                )}
               </Text>
               <ErrorReference error={request.error} />
             </>

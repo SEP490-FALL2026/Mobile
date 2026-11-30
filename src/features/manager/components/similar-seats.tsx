@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -22,9 +23,7 @@ export function SimilarSeats({ requestId }: { requestId: string }) {
       {seats.isLoading ? <Text style={styles.muted}>{t('manager.live.similarLoading')}</Text> : null}
       {seats.isError ? (
         <PressableFeedback accessibilityRole='button' onPress={() => void seats.refetch()} style={styles.action}>
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('manager.live.similarError')}
-          </Text>
+          <ApiErrorNotice error={seats.error} fallback={t('manager.live.similarError')} style={styles.error} />
           <Text style={styles.link}>{t('licenses.live.retry')}</Text>
         </PressableFeedback>
       ) : null}

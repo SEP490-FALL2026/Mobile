@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
@@ -25,6 +26,7 @@ export function AccountProfileScreen() {
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState(false)
+  const [logoutFailure, setLogoutFailure] = useState<unknown>()
   const logoutPending = useRef(false)
   const account = !profile.isError && session.state === 'authenticated' ? profile.data : undefined
 
@@ -33,10 +35,12 @@ export function AccountProfileScreen() {
     logoutPending.current = true
     setLoggingOut(true)
     setLogoutError(false)
+    setLogoutFailure(undefined)
     try {
       await session.logout()
-    } catch {
+    } catch (failure) {
       setLogoutError(true)
+      setLogoutFailure(failure)
     } finally {
       logoutPending.current = false
       setLoggingOut(false)
@@ -71,9 +75,7 @@ export function AccountProfileScreen() {
         ) : null}
         {profile.isError ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('account.error')}
-            </Text>
+            <ApiErrorNotice error={profile.error} fallback={t('account.error')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void profile.refetch()} style={styles.retry}>
               <Text style={styles.retryText}>{t('account.retry')}</Text>
             </PressableFeedback>
@@ -161,9 +163,7 @@ export function AccountProfileScreen() {
             </Text>
             <Text style={styles.subtitle}>{t('account.logoutMessage')}</Text>
             {logoutError ? (
-              <Text accessibilityRole='alert' style={styles.error}>
-                {t('licenses.live.logoutError')}
-              </Text>
+              <ApiErrorNotice error={logoutFailure} fallback={t('licenses.live.logoutError')} style={styles.error} />
             ) : null}
             <PressableFeedback
               accessibilityRole='button'

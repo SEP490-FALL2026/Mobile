@@ -11,6 +11,9 @@ import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/requestable-software'
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
 import { useSession } from '@/shared/api/session-context'
+import { apiErrorMessage } from '@/shared/api/api-message'
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
+import { ErrorReference } from '@/shared/ui/error-reference'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -228,13 +231,13 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.content}>
-          <Text accessibilityRole={profile.isError || profile.data ? 'alert' : 'progressbar'} style={styles.error}>
-            {profile.isError
-              ? t('account.error')
-              : profile.data
-                ? t('requests.createLive.ineligible')
-                : t('account.loading')}
-          </Text>
+          {profile.isError ? (
+            <ApiErrorNotice error={profile.error} fallback={t('account.error')} style={styles.error} />
+          ) : (
+            <Text accessibilityRole={profile.data ? 'alert' : 'progressbar'} style={styles.error}>
+              {profile.data ? t('requests.createLive.ineligible') : t('account.loading')}
+            </Text>
+          )}
           {profile.isError ? (
             <PressableFeedback accessibilityRole='button' onPress={() => void profile.refetch()} style={styles.action}>
               <Text style={styles.actionText}>{t('account.retry')}</Text>
@@ -248,6 +251,14 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     )
   }
   const rejection = submit.isError ? submitRejection(submit.error) : undefined
+  const submissionErrorMessage = apiErrorMessage(
+    submit.error,
+    rejection === 'notStarted' || rejection === 'deviceBound'
+      ? t(`requests.createLive.${rejection}`)
+      : rejection
+        ? t(`requests.createLive.submitRejected.${rejection}`)
+        : t('requests.createLive.submitUncertain')
+  )
   const conflictId = submit.isError ? submitConflictId(submit.error, rejection) : undefined
   const chooseAnotherPlan = rejection === 'deviceBound' || rejection === 'annualTooShort'
   function resetSubmission() {
@@ -341,14 +352,9 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
         {locked ? (
           <View>
             <Text accessibilityRole='alert' style={styles.error}>
-              {submit.isError
-                ? rejection === 'notStarted' || rejection === 'deviceBound'
-                  ? t(`requests.createLive.${rejection}`)
-                  : rejection
-                    ? t(`requests.createLive.submitRejected.${rejection}`)
-                    : t('requests.createLive.submitUncertain')
-                : t('requests.createLive.sending')}
+              {submit.isError ? submissionErrorMessage : t('requests.createLive.sending')}
             </Text>
+            {submit.isError ? <ErrorReference error={submit.error} /> : null}
             {conflictId && rejection === 'openRequest' ? (
               <PressableFeedback
                 accessibilityRole='button'
@@ -497,9 +503,11 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                   </Text>
                 ) : null}
                 {previewIssue ? (
-                  <Text accessibilityRole='alert' style={styles.error}>
-                    {t(`requests.createLive.${previewIssue}`)}
-                  </Text>
+                  <ApiErrorNotice
+                    error={preview.error}
+                    fallback={t(`requests.createLive.${previewIssue}`)}
+                    style={styles.error}
+                  />
                 ) : null}
                 {previewIssue === 'deviceBound' ? (
                   <PressableFeedback accessibilityRole='button' onPress={openCatalog} style={styles.action}>

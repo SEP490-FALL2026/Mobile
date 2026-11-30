@@ -20,11 +20,13 @@ function request(overrides: Partial<AccessRequestResponseDtoDataRequest> = {}): 
 }
 
 test('offers withdrawal only to the requester of a withdrawable request', () => {
-  expect(canOfferWithdrawal(request(), id)).toBe(true)
-  expect(canOfferWithdrawal(request(), 'other')).toBe(false)
-  expect(canOfferWithdrawal(request({ state: 'COMPLETED' }), id)).toBe(false)
-  expect(canOfferWithdrawal(request({ state: 'REJECTED' }), id)).toBe(false)
-  expect(canOfferWithdrawal(request({ state: 'AWAITING_REQUESTER_REVISION' }), id)).toBe(true)
+  expect(canOfferWithdrawal(request(), id, true)).toBe(true)
+  expect(canOfferWithdrawal(request(), 'other', true)).toBe(false)
+  expect(canOfferWithdrawal(request(), id, false)).toBe(false)
+  expect(canOfferWithdrawal(request(), id, undefined)).toBe(false)
+  expect(canOfferWithdrawal(request({ state: 'AWAITING_REQUESTER_REVISION' }), id, true)).toBe(true)
+  expect(canOfferWithdrawal(request({ state: 'AWAITING_SPEND_SUBMISSION' }), id, false)).toBe(false)
+  expect(canOfferWithdrawal(request({ withdrawal: { reason: 'Done' } as never }), id, true)).toBe(false)
 })
 
 test('offers a new request only after a closed individual request', () => {

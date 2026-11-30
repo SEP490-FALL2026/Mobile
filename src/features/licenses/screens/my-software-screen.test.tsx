@@ -41,6 +41,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'DASHBOARD.EMPLOYEE_RETRIEVED',
       data: {
         asOf: '2026-11-09',
@@ -53,6 +54,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ME.RETRIEVED',
       data: {
         appUserId: 'user-id',
@@ -79,6 +81,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ME.SOFTWARE_RIGHTS_LISTED',
       data: {
         asOf: '2026-11-09',
@@ -250,6 +253,23 @@ test('shows errors and retries without falling back to mock data', async () => {
   expect(screen.queryByText('Linear Plus')).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }))
   await screen.findByText('Figma')
+})
+
+test('shows the translated software list error and its support reference', async () => {
+  jest.mocked(meSoftwareRightList).mockRejectedValue({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: {
+        code: 'AUTHORIZATION.FORBIDDEN',
+        message: 'Bạn không có quyền xem phần mềm.',
+        requestId: 'software-support'
+      }
+    }
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Bạn không có quyền xem phần mềm.')
+  screen.getByText(/software-support/)
 })
 
 test('loads subsequent pages from the server', async () => {

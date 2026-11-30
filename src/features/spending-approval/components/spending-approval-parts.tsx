@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import type { ApprovalDetailResponseDtoDataSpendApproval } from '@/shared/api/generated/contracts'
 import type { LinesResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/group-requests'
 import type { PolicyStepResponseDtoDataStepChecklistItem } from '@/shared/api/generated/contracts/policies'
@@ -125,6 +126,7 @@ export function GroupLines({
   onChoose,
   loading,
   decisionError,
+  error,
   onRetry
 }: {
   items: LinesResponseDtoDataItemsItem[]
@@ -133,6 +135,7 @@ export function GroupLines({
   onChoose: (employeeId: string, decision: 'APPROVE' | 'REJECT') => void
   loading: boolean
   decisionError: boolean
+  error?: unknown
   onRetry: () => void
 }) {
   const { colors } = useMobileTheme()
@@ -147,9 +150,7 @@ export function GroupLines({
       ) : null}
       {decisionError ? (
         <View>
-          <Text accessibilityRole='alert' style={styles.errorText}>
-            {t('spending.live.groupError')}
-          </Text>
+          <ApiErrorNotice error={error} fallback={t('spending.live.groupError')} style={styles.errorText} />
           <ActionButton label={t('account.retry')} onPress={onRetry} />
         </View>
       ) : null}
@@ -198,6 +199,7 @@ export function DecisionForm({
   checklistComplete,
   checklistLoading,
   checklistError,
+  checklistFailure,
   onRetryChecklist,
   reason,
   onReasonChange,
@@ -219,6 +221,7 @@ export function DecisionForm({
   checklistComplete: boolean
   checklistLoading: boolean
   checklistError: boolean
+  checklistFailure?: unknown
   onRetryChecklist: () => void
   reason: string
   onReasonChange: (reason: string) => void
@@ -255,9 +258,11 @@ export function DecisionForm({
       ) : null}
       {checklistError ? (
         <View>
-          <Text accessibilityRole='alert' style={styles.errorText}>
-            {t('spending.live.checklistError')}
-          </Text>
+          <ApiErrorNotice
+            error={checklistFailure}
+            fallback={t('spending.live.checklistError')}
+            style={styles.errorText}
+          />
           <ActionButton label={t('account.retry')} onPress={onRetryChecklist} />
         </View>
       ) : null}

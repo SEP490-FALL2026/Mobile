@@ -47,6 +47,7 @@ beforeEach(async () => {
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'ME.RETRIEVED',
       data: {
         appUserId: 'user-id',
@@ -80,6 +81,19 @@ test('shows only the signed-in account details', async () => {
   expect(screen.getByRole('button', { name: 'Đổi mật khẩu' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Đổi ảnh' })).toBeTruthy()
   expect(meGet).toHaveBeenCalledWith(expect.objectContaining({ headers: { Authorization: 'Bearer test-token' } }))
+})
+
+test('shows the translated profile error with its support reference', async () => {
+  jest.mocked(meGet).mockRejectedValue({
+    status: 403,
+    contentLanguage: 'vi',
+    info: {
+      error: { code: 'AUTHORIZATION.FORBIDDEN', message: 'Bạn không có quyền xem hồ sơ.', requestId: 'profile-support' }
+    }
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Bạn không có quyền xem hồ sơ.')
+  screen.getByText(/profile-support/)
 })
 
 test('shows the manager scope only when provided', async () => {

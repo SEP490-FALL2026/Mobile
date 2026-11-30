@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { SoftwareIcon } from '@/entities/software'
+import { RequestLatestReply, RequestTicketLabel } from '@/entities/access-request'
 import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
@@ -24,6 +26,7 @@ import {
 } from '../components/request-withdraw-panel'
 import { useLiveRequest } from '../hooks/use-live-requests'
 import { useRequestWithdraw } from '../hooks/use-request-withdraw'
+import { useRequestWithdrawalEligibility } from '../hooks/use-request-withdrawal-eligibility'
 import { approvalRoute, canOfferWithdrawal, canRequestAgain } from '../model/request-detail.model'
 
 export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
@@ -43,8 +46,14 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
   const submitted = request ? new Date(request.submittedAt) : null
   const expectedEnd = request?.expectedEndDate ? new Date(`${request.expectedEndDate}T00:00:00.000Z`) : null
   const name = request?.plan?.applicationName ?? request?.proposal?.softwareName ?? t('requests.live.unnamed')
+  const eligibility = useRequestWithdrawalEligibility(request, profile.data?.employee.id)
   const canWithdraw =
-    !!request && canOfferWithdrawal(request, profile.data?.employee.id) && !withdraw.withdrawal.isSuccess
+    !!request &&
+    !eligibility.isFetching &&
+    !eligibility.isError &&
+    canOfferWithdrawal(request, profile.data?.employee.id, eligibility.data) &&
+    !withdraw.withdrawal.isSuccess &&
+    !withdraw.withdrawal.isError
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   return (
@@ -64,9 +73,11 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
         ) : null}
         {query.isError ? (
           <View style={styles.card}>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t(notFound ? 'requests.live.detailNotFound' : 'requests.live.detailError')}
-            </Text>
+            <ApiErrorNotice
+              error={query.error}
+              fallback={t(notFound ? 'requests.live.detailNotFound' : 'requests.live.detailError')}
+              style={styles.error}
+            />
             <PressableFeedback accessibilityRole='button' onPress={() => void query.refetch()} style={styles.action}>
               <Text style={styles.actionText}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
@@ -88,6 +99,7 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
                 <LiveRequestStatus state={request.state} />
                 <LiveRequestType type={request.type} />
               </View>
+              <RequestTicketLabel ticketRef={request.ticketRef} />
               {request.type === 'GROUP_GRANT' ? (
                 <Text style={styles.muted}>
                   {t('requests.live.lineCount', {
@@ -150,7 +162,24 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
                 </>
               ) : null}
             </View>
+            <RequestLatestReply reply={request.latestReply} />
             <RequestApprovalRoute steps={approvalRoute(request)} />
+            {eligibility.isError ? (
+              <View style={styles.card}>
+                <ApiErrorNotice
+                  error={eligibility.error}
+                  fallback={t('requests.live.withdrawalEligibilityError')}
+                  style={styles.error}
+                />
+                <PressableFeedback
+                  accessibilityRole='button'
+                  onPress={() => void eligibility.refetch()}
+                  style={styles.action}
+                >
+                  <Text style={styles.actionText}>{t('licenses.live.retry')}</Text>
+                </PressableFeedback>
+              </View>
+            ) : null}
             {request.state === 'AWAITING_REQUESTER_REVISION' ? (
               <View accessibilityRole='alert' style={styles.card}>
                 <Text style={styles.value}>{t('requests.live.revisionWebOnly')}</Text>

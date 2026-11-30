@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
+import { RequestTicketLabel } from '@/entities/access-request'
 import type { NeedQueueResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/need-decisions'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -52,6 +53,7 @@ export function NeedQueueCard({
       </View>
       <View style={styles.divider} />
       <Text style={styles.name}>{name}</Text>
+      <RequestTicketLabel ticketRef={item.ticketRef} />
       {item.type !== 'GRANT' ? <Text style={styles.muted}>{t(`requests.live.types.${item.type}`)}</Text> : null}
       {item.type === 'GROUP_GRANT' ? (
         <Text style={styles.muted}>

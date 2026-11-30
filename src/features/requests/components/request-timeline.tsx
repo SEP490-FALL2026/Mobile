@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { RequestEventPageResponseDtoDataItemsItemKind } from '@/shared/api/generated/contracts/access-requests'
 import type { MobileColors } from '@/shared/theme/colors'
@@ -31,9 +32,7 @@ export function RequestTimeline({ requestId, showTitle = true }: { requestId: st
       ) : null}
       {events.isError ? (
         <View>
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('requests.live.timeline.error')}
-          </Text>
+          <ApiErrorNotice error={events.error} fallback={t('requests.live.timeline.error')} style={styles.error} />
           <PressableFeedback accessibilityRole='button' onPress={() => void events.refetch()} style={styles.action}>
             <Text style={styles.link}>{t('account.retry')}</Text>
           </PressableFeedback>

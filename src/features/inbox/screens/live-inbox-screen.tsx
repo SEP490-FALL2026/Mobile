@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { RefreshStatus, useRefreshFeedback } from '@/shared/ui/refresh-status'
 import { LoadingState } from '@/shared/ui/loading-state'
@@ -70,8 +71,8 @@ export function LiveInboxScreen() {
     if (!item.readAt) {
       try {
         await markRead.mutateAsync(item.id)
-      } catch {
-        showReadError()
+      } catch (failure) {
+        showReadError(failure)
       }
     }
     opening.current = false
@@ -121,9 +122,7 @@ export function LiveInboxScreen() {
           </View>
           {count.isError ? (
             <PressableFeedback accessibilityRole='button' onPress={() => void count.refetch()} style={styles.action}>
-              <Text accessibilityRole='alert' style={styles.muted}>
-                {t('inbox.live.countError')}
-              </Text>
+              <ApiErrorNotice error={count.error} fallback={t('inbox.live.countError')} style={styles.muted} />
               <Text style={styles.actionText}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           ) : null}
@@ -145,9 +144,7 @@ export function LiveInboxScreen() {
             <Text style={styles.actionText}>{t('inbox.live.markAll')}</Text>
           </PressableFeedback>
           {markRead.isError && markRead.variables === null ? (
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('inbox.live.writeError')}
-            </Text>
+            <ApiErrorNotice error={markRead.error} fallback={t('inbox.live.writeError')} style={styles.error} />
           ) : null}
           {webNotice ? (
             <Text accessibilityRole='alert' style={styles.muted}>
@@ -157,9 +154,7 @@ export function LiveInboxScreen() {
           {session.state === 'loading' || list.isLoading ? <LoadingState label={t('inbox.live.loading')} /> : null}
           {list.isError ? (
             <View style={styles.card}>
-              <Text accessibilityRole='alert' style={styles.error}>
-                {t('inbox.live.loadError')}
-              </Text>
+              <ApiErrorNotice error={list.error} fallback={t('inbox.live.loadError')} style={styles.error} />
               <PressableFeedback accessibilityRole='button' onPress={() => void list.refetch()} style={styles.action}>
                 <Text style={styles.actionText}>{t('licenses.live.retry')}</Text>
               </PressableFeedback>

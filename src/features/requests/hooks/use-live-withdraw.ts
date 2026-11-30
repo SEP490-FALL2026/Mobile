@@ -15,12 +15,17 @@ export function useLiveWithdraw() {
         if (!request || request.id !== id || typeof request.state !== 'string' || !request.state) {
           throw new Error('Missing or inconsistent withdrawal response')
         }
-        return request
+        return {
+          ...request,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       }),
     onSettled: async (_, __, id) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['session', 'requests'] }),
         client.invalidateQueries({ queryKey: ['session', 'request', id] }),
+        client.invalidateQueries({ queryKey: ['session', 'request-withdrawal-eligibility', id] }),
         client.invalidateQueries({ queryKey: ['session', 'request-events', id] })
       ])
     }

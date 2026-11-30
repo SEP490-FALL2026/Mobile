@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
@@ -20,9 +21,11 @@ export function PolicyGate({ children }: PropsWithChildren) {
   const [forced, setForced] = useState<{ owner: string; code: string }>()
   const [changed, setChanged] = useState(false)
   const [writeError, setWriteError] = useState(false)
+  const [writeFailure, setWriteFailure] = useState<unknown>()
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [logoutError, setLogoutError] = useState(false)
+  const [logoutFailure, setLogoutFailure] = useState<unknown>()
   const busy = useRef(false)
   const account = session.state === 'authenticated' && !profile.isError ? profile.data : undefined
   const code =
@@ -35,6 +38,7 @@ export function PolicyGate({ children }: PropsWithChildren) {
     setForced(undefined)
     setChanged(false)
     setWriteError(false)
+    setWriteFailure(undefined)
     setConfirmLogout(false)
   }, [session.state])
 
@@ -49,15 +53,20 @@ export function PolicyGate({ children }: PropsWithChildren) {
     const version = policy.data.versionNumber
     busy.current = true
     setWriteError(false)
+    setWriteFailure(undefined)
     try {
       const result = await acknowledge.mutateAsync(code)
       const versionChanged = result.versionNumber !== version
       setForced(versionChanged ? { owner: account.appUserId, code } : undefined)
       setChanged(versionChanged)
       const refreshed = await profile.refetch()
-      if (refreshed.isError) setWriteError(true)
-    } catch {
+      if (refreshed.isError) {
+        setWriteError(true)
+        setWriteFailure(refreshed.error)
+      }
+    } catch (failure) {
       setWriteError(true)
+      setWriteFailure(failure)
       await profile.refetch()
     } finally {
       busy.current = false
@@ -68,10 +77,12 @@ export function PolicyGate({ children }: PropsWithChildren) {
     if (logoutBusy || busy.current) return
     setLogoutBusy(true)
     setLogoutError(false)
+    setLogoutFailure(undefined)
     try {
       await session.logout()
-    } catch {
+    } catch (failure) {
       setLogoutError(true)
+      setLogoutFailure(failure)
     } finally {
       setLogoutBusy(false)
     }
@@ -96,9 +107,13 @@ export function PolicyGate({ children }: PropsWithChildren) {
             </Text>
             {!account ? (
               <>
-                <Text accessibilityRole={profile.isError ? 'alert' : 'progressbar'} style={styles.text}>
-                  {profile.isError ? t('account.error') : t('account.loading')}
-                </Text>
+                {profile.isError ? (
+                  <ApiErrorNotice error={profile.error} fallback={t('account.error')} style={styles.text} />
+                ) : (
+                  <Text accessibilityRole='progressbar' style={styles.text}>
+                    {t('account.loading')}
+                  </Text>
+                )}
                 {profile.isError ? (
                   <PressableFeedback
                     accessibilityRole='button'
@@ -118,9 +133,7 @@ export function PolicyGate({ children }: PropsWithChildren) {
                   </Text>
                 ) : null}
                 {writeError ? (
-                  <Text accessibilityRole='alert' style={styles.error}>
-                    {t('policy.writeError')}
-                  </Text>
+                  <ApiErrorNotice error={writeFailure} fallback={t('policy.writeError')} style={styles.error} />
                 ) : null}
                 {policy.isLoading || policy.isFetching ? (
                   <Text accessibilityRole='progressbar' style={styles.text}>
@@ -129,9 +142,7 @@ export function PolicyGate({ children }: PropsWithChildren) {
                 ) : null}
                 {policy.isError ? (
                   <View>
-                    <Text accessibilityRole='alert' style={styles.error}>
-                      {t('policy.loadError')}
-                    </Text>
+                    <ApiErrorNotice error={policy.error} fallback={t('policy.loadError')} style={styles.error} />
                     <PressableFeedback
                       accessibilityRole='button'
                       onPress={() => void policy.refetch()}
@@ -225,9 +236,11 @@ export function PolicyGate({ children }: PropsWithChildren) {
                   <Text style={styles.link}>{t('account.logoutConfirm')}</Text>
                 </PressableFeedback>
                 {logoutError ? (
-                  <Text accessibilityRole='alert' style={styles.error}>
-                    {t('licenses.live.logoutError')}
-                  </Text>
+                  <ApiErrorNotice
+                    error={logoutFailure}
+                    fallback={t('licenses.live.logoutError')}
+                    style={styles.error}
+                  />
                 ) : null}
               </View>
             ) : (

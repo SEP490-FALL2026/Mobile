@@ -4,11 +4,12 @@ import { StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 
-const NotificationReadErrorContext = createContext<(() => void) | undefined>(undefined)
+const NotificationReadErrorContext = createContext<((error?: unknown) => void) | undefined>(undefined)
 
 export function useNotificationReadError() {
   const showError = useContext(NotificationReadErrorContext)
@@ -20,24 +21,28 @@ export function NotificationReadErrorProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation()
   const { colors } = useMobileTheme()
   const session = useSession()
-  const [visible, setVisible] = useState(false)
+  const [notice, setNotice] = useState<{ error: unknown }>()
   const styles = createStyles(colors)
 
   useEffect(() => {
-    if (session.state !== 'authenticated') setVisible(false)
+    if (session.state !== 'authenticated') setNotice(undefined)
   }, [session.state])
 
   return (
-    <NotificationReadErrorContext.Provider value={() => setVisible(true)}>
+    <NotificationReadErrorContext.Provider value={(error) => setNotice({ error })}>
       <View style={styles.root}>
         {children}
-        {visible ? (
+        {notice ? (
           <SafeAreaView edges={['top']} style={styles.overlay}>
             <View style={styles.notice}>
-              <Text accessibilityRole='alert' accessibilityLiveRegion='assertive' style={styles.message}>
-                {t('inbox.live.writeError')}
-              </Text>
-              <PressableFeedback accessibilityRole='button' onPress={() => setVisible(false)} style={styles.dismiss}>
+              <ApiErrorNotice
+                error={notice.error}
+                fallback={t('inbox.live.writeError')}
+                style={styles.message}
+                containerStyle={styles.messageGroup}
+                liveRegion='assertive'
+              />
+              <PressableFeedback accessibilityRole='button' onPress={() => setNotice(undefined)} style={styles.dismiss}>
                 <Text style={styles.dismissText}>{t('inbox.live.dismiss')}</Text>
               </PressableFeedback>
             </View>
@@ -65,7 +70,8 @@ const createStyles = (colors: MobileColors) =>
       alignItems: 'center',
       gap: 12
     },
-    message: { flex: 1, color: colors.danger, fontSize: 14, lineHeight: 20 },
+    messageGroup: { flex: 1 },
+    message: { color: colors.danger, fontSize: 14, lineHeight: 20 },
     dismiss: { minHeight: 44, justifyContent: 'center' },
     dismissText: { color: colors.primaryInk, fontWeight: '700' }
   })

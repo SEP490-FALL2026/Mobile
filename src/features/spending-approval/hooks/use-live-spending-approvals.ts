@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { accessRequestGet } from '@/shared/api/generated/api/access-requests/access-requests'
 
 import {
   accessRequestLineList,
@@ -21,6 +22,23 @@ import { LIST_PAGE_SIZE } from '@/shared/lib/list-page-size'
 
 const NOTIFICATION_PAGE_SIZE = 100
 const MAX_NOTIFICATION_PAGES = 100
+
+export function useSpendingRequestContext(requestId: string, enabled: boolean) {
+  const session = useSession()
+  return useQuery({
+    queryKey: ['session', 'request', requestId],
+    enabled: session.state === 'authenticated' && enabled,
+    queryFn: ({ signal }) =>
+      session.read(async (token) => {
+        const result = await accessRequestGet(requestId, { signal, headers: { Authorization: `Bearer ${token}` } })
+        const data = result.data.data
+        if (!data || !('request' in data) || data.request.id !== requestId) {
+          throw new Error('Missing or inconsistent request context')
+        }
+        return data
+      })
+  })
+}
 
 function assertQueuePage(
   data: unknown,
@@ -137,7 +155,11 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
         ) {
           throw new Error('Missing or inconsistent spend approval details')
         }
-        return spendApproval
+        return {
+          ...spendApproval,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       })
   })
 
@@ -214,7 +236,11 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
         ) {
           throw new Error('Missing or inconsistent spend approval decision response')
         }
-        return spendApproval
+        return {
+          ...spendApproval,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       }),
     onSettled: async (_, __, { id }) => {
       await Promise.all([
@@ -259,7 +285,11 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
         ) {
           throw new Error('Missing or inconsistent grouped spend decision response')
         }
-        return spendApproval
+        return {
+          ...spendApproval,
+          messageText: result.data.messageText,
+          contentLanguage: result.headers.get('Content-Language')
+        }
       }),
     onSettled: async (_, __, { id }) => {
       await Promise.all([

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
@@ -42,9 +43,7 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
         ) : null}
         {detail.isError ? (
           <>
-            <Text accessibilityRole='alert' style={styles.error}>
-              {t('licenses.live.error')}
-            </Text>
+            <ApiErrorNotice error={detail.error} fallback={t('licenses.live.error')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>

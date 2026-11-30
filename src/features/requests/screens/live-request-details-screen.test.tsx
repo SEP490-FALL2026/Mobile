@@ -8,6 +8,7 @@ import {
   accessRequestWithdraw
 } from '@/shared/api/generated/api/access-requests/access-requests'
 import { setAppLanguage } from '@/shared/i18n/i18n'
+import { meAccessRequestList } from '@/shared/api/generated/api/me/me'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) }
 const mockSession = {
@@ -37,15 +38,25 @@ jest.mock('@/shared/api/generated/api/access-requests/access-requests', () => ({
   accessRequestEventList: jest.fn(),
   accessRequestWithdraw: jest.fn()
 }))
+jest.mock('@/shared/api/generated/api/me/me', () => ({ meAccessRequestList: jest.fn() }))
 
 const id = '01234567-89ab-cdef-0123-456789abcdef'
 
 function mockRequest(state: string, extra: Record<string, unknown> = {}) {
+  jest.mocked(meAccessRequestList).mockResolvedValue({
+    data: {
+      data: {
+        items: [{ id, canWithdraw: ['PENDING', 'AWAITING_REQUESTER_REVISION'].includes(state), ticketRef: null }],
+        pagination: { page: 1, totalPages: 1 }
+      }
+    }
+  } as never)
   jest.mocked(accessRequestGet).mockResolvedValue({
     status: 200,
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'REQUEST.RETRIEVED',
       data: {
         request: {
@@ -87,6 +98,8 @@ function mockRequest(state: string, extra: Record<string, unknown> = {}) {
           needDecision: null,
           withdrawal: null,
           cancellation: null,
+          ticketRef: null,
+          latestReply: null,
           ...extra
         }
       }
@@ -108,15 +121,64 @@ function renderScreen() {
 beforeEach(async () => {
   await setAppLanguage('vi', false)
   jest.clearAllMocks()
+  jest.mocked(meAccessRequestList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      messageText: null,
+      message: 'ACCESS_REQUESTS.LISTED',
+      data: { items: [{ id, canWithdraw: true, ticketRef: null }], pagination: { page: 1, totalPages: 1 } }
+    }
+  } as never)
   jest.mocked(accessRequestEventList).mockResolvedValue({
     status: 200,
     headers: new Headers(),
     data: {
       success: true,
+      messageText: null,
       message: 'EVENTS',
       data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } }
     }
   } as never)
+})
+
+test('hides withdrawal when the server denies it even though the state looks withdrawable', async () => {
+  mockRequest('AWAITING_SPEND_SUBMISSION')
+  jest.mocked(meAccessRequestList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      messageText: null,
+      message: 'ACCESS_REQUESTS.LISTED',
+      data: { items: [{ id, canWithdraw: false, ticketRef: null }], pagination: { page: 1, totalPages: 1 } }
+    }
+  } as never)
+  const screen = await renderScreen()
+  await screen.findByText('Ai cần đồng ý')
+  await waitFor(() => expect(meAccessRequestList).toHaveBeenCalled())
+  expect(screen.queryByRole('button', { name: 'Rút yêu cầu' })).toBeNull()
+})
+
+test('finds the server withdrawal flag on a later page for a detail opened directly', async () => {
+  mockRequest('PENDING')
+  jest
+    .mocked(meAccessRequestList)
+    .mockResolvedValueOnce({
+      data: {
+        data: { items: [{ id: 'other', canWithdraw: true, ticketRef: null }], pagination: { page: 1, totalPages: 2 } }
+      }
+    } as never)
+    .mockResolvedValueOnce({
+      data: { data: { items: [{ id, canWithdraw: true, ticketRef: null }], pagination: { page: 2, totalPages: 2 } } }
+    } as never)
+  const screen = await renderScreen()
+  await screen.findByRole('button', { name: 'Rút yêu cầu' })
+  expect(meAccessRequestList).toHaveBeenCalledWith(
+    expect.objectContaining({ page: 2, involvement: 'SENT' }),
+    expect.anything()
+  )
 })
 
 test('shows the approval route and holder', async () => {
@@ -124,6 +186,23 @@ test('shows the approval route and holder', async () => {
   const screen = await renderScreen()
   await screen.findByText('Ai cần đồng ý')
   screen.getByText('Đang chờ: Bình')
+})
+
+test('shows the ticket position and latest reply without exposing internal identifiers', async () => {
+  mockRequest('PENDING', {
+    ticketRef: { id: 'private-ticket-id', position: 2, itemCount: 3 },
+    latestReply: {
+      kind: 'REQUESTER_RESUBMISSION',
+      note: 'Đã bổ sung thời gian cho dự án.',
+      author: { id: 'private-author-id', name: 'An' },
+      createdAt: '2026-11-30T08:00:00Z'
+    }
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Mục 2/3 của phiếu')
+  screen.getByText('Đã bổ sung thời gian cho dự án.')
+  screen.getByText('Người gửi đã bổ sung')
+  expect(screen.queryByText(/private-/)).toBeNull()
 })
 
 test('keeps the history on its own screen and shows a single back button', async () => {
@@ -145,7 +224,7 @@ test('confirms before withdrawing and reports the returned state', async () => {
   jest.mocked(accessRequestWithdraw).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: { success: true, message: 'OK', data: { request: { id, state: 'WITHDRAWN' } } }
+    data: { success: true, messageText: null, message: 'OK', data: { request: { id, state: 'WITHDRAWN' } } }
   } as never)
   const screen = await renderScreen()
   await fireEvent.press(await screen.findByRole('button', { name: 'Rút yêu cầu' }))

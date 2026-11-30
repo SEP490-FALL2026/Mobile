@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
@@ -57,9 +58,7 @@ export function LiveSpendingApprovalsScreen() {
       >
         {profile.isError ? (
           <View style={styles.notice}>
-            <Text accessibilityRole='alert' style={styles.bodyText}>
-              {t('spending.live.profileError')}
-            </Text>
+            <ApiErrorNotice error={profile.error} fallback={t('spending.live.profileError')} style={styles.bodyText} />
             <ActionButton label={t('account.retry')} onPress={() => void profile.refetch()} />
           </View>
         ) : !account ? (
@@ -109,9 +108,7 @@ export function LiveSpendingApprovalsScreen() {
             />
             {queue.isError ? (
               <View style={styles.notice}>
-                <Text accessibilityRole='alert' style={styles.bodyText}>
-                  {t('spending.live.queueError')}
-                </Text>
+                <ApiErrorNotice error={queue.error} fallback={t('spending.live.queueError')} style={styles.bodyText} />
                 <ActionButton label={t('account.retry')} onPress={() => void queue.refetch()} />
               </View>
             ) : null}
