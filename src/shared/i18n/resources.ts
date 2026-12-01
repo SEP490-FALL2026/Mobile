@@ -583,6 +583,12 @@ export const resources = {
           dismiss: 'Dismiss',
           newNotification: 'New notification',
           webOnly: 'This can only be done on the web application. Open the web application to continue.',
+          spendingAssigned: {
+            title: 'New requests to approve for spending',
+            single: 'One request was assigned to you for spending approval.',
+            multiple: '{{formattedCount}} requests were assigned to you for spending approval.',
+            unknownCount: 'Open Spending Approvals to see your assigned requests.'
+          },
           openError: 'Could not open this notification. Please try again.',
           opening: 'Opening notification',
           empty: 'No notifications on this page.',
@@ -1571,6 +1577,12 @@ export const resources = {
           dismiss: 'Đóng',
           newNotification: 'Thông báo mới',
           webOnly: 'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+          spendingAssigned: {
+            title: 'Có yêu cầu mới cần duyệt chi',
+            single: 'Bạn được giao 1 yêu cầu để duyệt chi.',
+            multiple: 'Bạn được giao {{formattedCount}} yêu cầu để duyệt chi.',
+            unknownCount: 'Mở mục Duyệt chi để xem các yêu cầu được giao.'
+          },
           openError: 'Chưa thể mở thông báo này. Vui lòng thử lại.',
           opening: 'Đang mở thông báo',
           empty: 'Không có thông báo trên trang này.',

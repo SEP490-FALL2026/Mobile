@@ -61,7 +61,8 @@ the request is found in the caller's assigned queue; an unavailable item display
 a native alert in the inbox. If an assignment disappears after navigation or a detail
 route is opened directly, the detail returns to the previous screen (or its queue)
 and shows the same alert. Queue read failures remain retryable and are not treated
-as an unavailable assignment.
+as an unavailable assignment. A `SPEND_BATCH_SUBMITTED` notification describes the
+requests assigned to the Spending Approver and opens their current spending queue.
 Personal expiry
 notices open the matching software access, and access revocation notices open the
 software list. Unsupported, malformed, and web-only

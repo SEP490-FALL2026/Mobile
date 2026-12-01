@@ -5,6 +5,7 @@ export type NotificationDestination =
   | { type: 'request'; requestId: string }
   | { type: 'manager'; requestId: string; source: 'assigned' | 'reminder' }
   | { type: 'spending'; requestId: string }
+  | { type: 'spending-queue' }
   | { type: 'software' }
   | { type: 'software-detail'; assignmentId: string }
   | { type: 'web' }
@@ -39,6 +40,11 @@ export function notificationDestination(
   notification: NotificationListResponseDtoDataItemsItem,
   account: MeResponseDtoData | undefined
 ): NotificationDestination {
+  if (notification.code === 'SPEND_BATCH_SUBMITTED') {
+    return account?.roles.length === 1 && account.roles[0] === 'SPENDING_APPROVER'
+      ? { type: 'spending-queue' }
+      : { type: 'web' }
+  }
   const requestId =
     notification.subject?.type === 'ACCESS_REQUEST'
       ? notification.subject.id

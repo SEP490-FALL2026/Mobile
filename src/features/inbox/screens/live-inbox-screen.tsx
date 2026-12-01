@@ -72,6 +72,9 @@ export function LiveInboxScreen() {
       case 'spending':
         router.push({ pathname: '/spending-approvals/[requestId]', params: { requestId: target.requestId } })
         break
+      case 'spending-queue':
+        router.push('/spending-approvals')
+        break
       case 'software':
         router.push('/my-software')
         break
@@ -215,12 +218,24 @@ export function LiveInboxScreen() {
             ] as const
             const code = codes.find((value) => value === item.code)
             const date = new Date(item.createdAt)
-            const title =
-              typeof item.title === 'string' && item.title.trim()
+            const spendingBatch = item.code === 'SPEND_BATCH_SUBMITTED'
+            const sentCount = item.params.sentCount
+            const title = spendingBatch
+              ? t('inbox.live.spendingAssigned.title')
+              : typeof item.title === 'string' && item.title.trim()
                 ? item.title
                 : code
                   ? t(`inbox.live.codes.${code}`)
                   : t('inbox.live.newNotification')
+            let message = item.message
+            if (spendingBatch) {
+              if (sentCount === 1) message = t('inbox.live.spendingAssigned.single')
+              else if (typeof sentCount === 'number' && Number.isSafeInteger(sentCount) && sentCount > 1) {
+                message = t('inbox.live.spendingAssigned.multiple', {
+                  formattedCount: new Intl.NumberFormat(i18n.language).format(sentCount)
+                })
+              } else message = t('inbox.live.spendingAssigned.unknownCount')
+            }
             return (
               <PressableFeedback
                 key={item.id}
@@ -246,8 +261,8 @@ export function LiveInboxScreen() {
                         {t('inbox.live.opening')}
                       </Text>
                     ) : null}
-                    {typeof item.message === 'string' && item.message.length > 0 ? (
-                      <Text style={styles.muted}>{item.message}</Text>
+                    {typeof message === 'string' && message.length > 0 ? (
+                      <Text style={styles.muted}>{message}</Text>
                     ) : null}
                     <View style={styles.readStatus}>
                       {!item.readAt ? (

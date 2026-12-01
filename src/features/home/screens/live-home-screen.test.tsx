@@ -75,14 +75,23 @@ test('only shows need approval for a manager with active scope', async () => {
   expect(screen.queryByRole('button', { name: 'Duyệt nhu cầu' })).toBeNull()
 })
 
-test.each(['SUPER_ADMIN', 'SPENDING_APPROVER'])('does not offer requests to %s', async (role) => {
+test.each([
+  ['SUPER_ADMIN', true],
+  ['SPENDING_APPROVER', false]
+])('limits quick actions for %s', async (role, showsSoftware) => {
   mockAccount.roles = [role]
   const screen = await renderScreen()
   await screen.findByText('2 thông báo chưa đọc')
   await fireEvent.press(screen.getByRole('button', { name: 'Sentry. Mở truy cập nhanh' }))
   await screen.findByRole('button', { name: 'Sentry. Đóng truy cập nhanh' })
-  screen.getByRole('button', { name: 'Phần mềm của tôi' })
+  expect(!!screen.queryByRole('button', { name: 'Phần mềm của tôi' })).toBe(showsSoftware)
   expect(screen.queryByRole('button', { name: /Tạo yêu cầu/ })).toBeNull()
+  if (role === 'SPENDING_APPROVER') {
+    await fireEvent.press(screen.getByRole('button', { name: 'Duyệt chi' }))
+    expect(mockRouter.push).toHaveBeenCalledWith('/spending-approvals')
+  } else {
+    expect(screen.queryByRole('button', { name: 'Duyệt chi' })).toBeNull()
+  }
 })
 
 test('does not offer requests to an unplaced employee', async () => {

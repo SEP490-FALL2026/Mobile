@@ -392,6 +392,27 @@ test('keeps the inbox open and allows retry when checking assignment fails', asy
   expect(spendApprovalList).toHaveBeenCalledTimes(2)
 })
 
+test('describes a spending batch as requests to approve and opens the spending queue', async () => {
+  mockProfile.data.roles = ['SPENDING_APPROVER']
+  const response = await jest.mocked(notificationList)()
+  const batchId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+  Object.assign(response.data.data!.items[0], {
+    code: 'SPEND_BATCH_SUBMITTED',
+    subject: { type: 'SPEND_BATCH', id: batchId },
+    params: { batchId, sentCount: 2 },
+    title: 'Có lô trình duyệt chi mới',
+    message: 'Trưởng phòng vừa trình một lô.',
+    target: { operationId: 'spendBatchGet', pathParams: { id: batchId } }
+  })
+  const screen = await renderScreen()
+  const button = await screen.findByRole('button', { name: 'Mở thông báo: Có yêu cầu mới cần duyệt chi' })
+  expect(screen.getByText('Bạn được giao 2 yêu cầu để duyệt chi.')).toBeOnTheScreen()
+  await fireEvent.press(button)
+  await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/spending-approvals'))
+  expect(notificationMarkRead).toHaveBeenCalledTimes(1)
+  expect(mockAlert).not.toHaveBeenCalled()
+})
+
 test('checks all queue pages before opening an assigned spending notification', async () => {
   mockProfile.data.roles = ['SPENDING_APPROVER']
   const requestId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'

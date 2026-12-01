@@ -74,16 +74,26 @@ export function LiveHomeScreen() {
         ? apiErrorMessage(count.error, t('home.live.countError'))
         : t('home.live.countLoading')
 
-  const actions: QuickAction[] = [
-    {
+  const actions: QuickAction[] = []
+  if (role === 'SPENDING_APPROVER') {
+    actions.push({
+      id: 'spending-approvals',
+      label: t('navigation.tab.spending-approvals'),
+      hint: t('home.live.spendingDescription'),
+      icon: 'credit-card',
+      tone: 'green',
+      href: '/spending-approvals'
+    })
+  } else {
+    actions.push({
       id: 'software',
       label: t('home.live.software'),
       hint: t('home.live.softwareDescription'),
       icon: 'squares-four',
       tone: 'blue',
       href: '/my-software'
-    }
-  ]
+    })
+  }
   if (mayRequest) {
     actions.push({
       id: 'create',
