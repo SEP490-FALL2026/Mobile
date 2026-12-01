@@ -1,9 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { BackHandler, Platform } from 'react-native'
+import { Alert, BackHandler, Platform } from 'react-native'
 
 import { NotificationReadErrorProvider } from '@/features/inbox'
-import { LiveNeedApprovalsScreen, NeedApprovalDetailScreen, NeedDecisionScreen } from '@/features/manager'
+import {
+  LiveNeedApprovalsScreen,
+  NeedApprovalDetailScreen,
+  NeedDecisionScreen,
+  SpendSubmissionReviewScreen
+} from '@/features/manager'
 import {
   accessRequestGet,
   accessRequestNeedDecide,
@@ -13,6 +18,12 @@ import { meGet } from '@/shared/api/generated/api/me/me'
 import { needDecisionList } from '@/shared/api/generated/api/need-decisions/need-decisions'
 import { notificationList, notificationUnreadCount } from '@/shared/api/generated/api/notifications/notifications'
 import { policyStepGet } from '@/shared/api/generated/api/policies/policies'
+import {
+  spendBatchSubmit,
+  spendQueueList,
+  spendReserveConfirm
+} from '@/shared/api/generated/api/spend-submission/spend-submission'
+import type { QueueResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/spend-submission'
 import { setAppLanguage } from '@/shared/i18n/i18n'
 
 const mockRouter = {
@@ -30,6 +41,10 @@ const mockSession = {
   read: <T,>(fn: (token: string) => Promise<T>) => fn('test-token'),
   write: <T,>(fn: (token: string) => Promise<T>) => fn('test-token')
 }
+jest.mock('@/shared/ui/notice-provider', () => ({
+  NoticeProvider: ({ children }: { children: React.ReactNode }) => children,
+  useNotice: () => (message: string) => require('react-native').Alert.alert('Th?ng b?o', message, [{ text: '??ng' }])
+}))
 jest.mock('expo-router', () => ({
   Redirect: (props: { href: string }) => {
     mockRedirect(props.href)
@@ -47,6 +62,11 @@ jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession
 jest.mock('@/shared/api/generated/api/need-decisions/need-decisions', () => ({ needDecisionList: jest.fn() }))
 jest.mock('@/shared/api/generated/api/me/me', () => ({ meGet: jest.fn() }))
 jest.mock('@/shared/api/generated/api/policies/policies', () => ({ policyStepGet: jest.fn() }))
+jest.mock('@/shared/api/generated/api/spend-submission/spend-submission', () => ({
+  spendBatchSubmit: jest.fn(),
+  spendQueueList: jest.fn(),
+  spendReserveConfirm: jest.fn()
+}))
 jest.mock('@/shared/api/generated/api/notifications/notifications', () => ({
   notificationList: jest.fn(),
   notificationUnreadCount: jest.fn(),
@@ -60,6 +80,7 @@ jest.mock('@/shared/api/generated/api/access-requests/access-requests', () => ({
 }))
 
 const id = '01234567-89ab-cdef-0123-456789abcdef'
+const mockAlert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
 function renderWithClient(element: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } }
@@ -71,6 +92,191 @@ function renderWithClient(element: React.ReactElement) {
   )
 }
 const renderScreen = () => renderWithClient(<LiveNeedApprovalsScreen />)
+
+test('switches between the manager queues without pushing a new screen', async () => {
+  mockSpendQueue([])
+  const screen = await renderScreen()
+  await screen.findByRole('button', { name: 'Duyệt nhu cầu', selected: true })
+  const spendTab = screen.getByRole('button', { name: 'Gửi đề nghị chi', selected: false })
+  expect(spendQueueList).not.toHaveBeenCalled()
+  await fireEvent.press(spendTab)
+  await screen.findByText('Không có đề nghị chi nào đang chờ gửi.')
+  expect(screen.getByRole('button', { name: 'Gửi đề nghị chi', selected: true })).toBeOnTheScreen()
+  expect(screen.queryByText('1 yêu cầu được giao')).toBeNull()
+  expect(mockRouter.push).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu', selected: false }))
+  await screen.findByText('1 yêu cầu được giao')
+})
+
+const secondSpendId = '11234567-89ab-cdef-0123-456789abcdef'
+const spendPerson = { employeeId: id, employeeCode: 'E1', fullName: 'Nguyễn Văn An' }
+const spendItem: QueueResponseDtoDataItemsItem = {
+  requestId: id,
+  plan: { planId: id, planName: 'Professional', applicationName: 'Figma' },
+  softwareName: null,
+  requester: spendPerson,
+  beneficiary: spendPerson,
+  lineCount: 1,
+  amount: { amount: '1500000', currency: 'VND' },
+  budgetYear: 2026,
+  stage: 'NOT_SUBMITTED',
+  budgetOutcome: 'WITHIN_BASE',
+  blockedReasons: [],
+  overBy: null,
+  readyToSubmit: true,
+  updatedAt: '2026-11-25T00:00:00Z',
+  queuedAt: null,
+  waitedWorkingDays: 0,
+  overdue: false,
+  reminders: 0,
+  ticketRef: null,
+  replyNoteRequired: false
+}
+
+function mockSpendQueue(items: QueueResponseDtoDataItemsItem[]) {
+  jest.mocked(spendQueueList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'SPEND_QUEUE.LISTED',
+      messageText: null,
+      data: { items, pagination: { page: 1, pageSize: 5, totalItems: items.length, totalPages: 1 } }
+    }
+  })
+}
+
+test('only lets the manager select spending requests that can be submitted', async () => {
+  mockSpendQueue([
+    spendItem,
+    { ...spendItem, requestId: secondSpendId, budgetOutcome: 'BLOCKED', blockedReasons: ['NO_APPROVED_BUDGET'] }
+  ])
+  const screen = await renderWithClient(<LiveNeedApprovalsScreen initialQueue='spending' />)
+  const [ready, blocked] = await screen.findAllByRole('checkbox')
+  expect(blocked).toBeDisabled()
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Xem đề nghị chi cho Figma' })[0])
+  expect(mockRouter.push).toHaveBeenCalledWith({
+    pathname: '/live-requests/[requestId]',
+    params: { requestId: id, source: 'spending' }
+  })
+  expect(ready).not.toBeChecked()
+  await fireEvent.press(ready)
+  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu đã chọn (1)' }))
+  expect(mockRouter.push).toHaveBeenCalledWith({
+    pathname: '/spend-submission/review',
+    params: { ids: id, page: '1' }
+  })
+})
+
+test('requires a reply note and explicit confirmation, then shows each spending result', async () => {
+  mockSpendQueue([
+    { ...spendItem, replyNoteRequired: true },
+    { ...spendItem, requestId: secondSpendId, plan: null, softwareName: 'Cursor' }
+  ])
+  jest.mocked(spendBatchSubmit).mockResolvedValue({
+    status: 201,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'SPEND_BATCH.SUBMITTED',
+      messageText: null,
+      data: {
+        batch: {
+          id,
+          department: { id, code: 'IT' },
+          submittedBy: spendPerson,
+          submittedAt: '2026-11-25T00:00:00Z',
+          itemCount: 2
+        },
+        results: [
+          { requestId: id, outcome: 'SENT_TO_APPROVER', stopReason: null, reserveConfirmation: 'NOT_GIVEN' },
+          {
+            requestId: secondSpendId,
+            outcome: 'STOPPED',
+            stopReason: 'PRICE_EXPIRED',
+            reserveConfirmation: 'NOT_GIVEN'
+          }
+        ]
+      }
+    }
+  })
+  const screen = await renderWithClient(
+    <SpendSubmissionReviewScreen requestIds={[id, secondSpendId]} page={1} reserve={false} />
+  )
+  const note = await screen.findByLabelText('Ghi chú trả lời người duyệt chi')
+  const send = screen.getByRole('button', { name: 'Gửi người duyệt chi' })
+  expect(send).toBeDisabled()
+  await fireEvent.changeText(note, 'Đã bổ sung nội dung.')
+  await fireEvent.press(send)
+  expect(spendBatchSubmit).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Hủy' }))
+  await fireEvent.press(send)
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
+  await screen.findByText('Đã gửi người duyệt chi')
+  await screen.findByText('Báo giá đã hết hiệu lực.')
+  expect(spendBatchSubmit).toHaveBeenCalledTimes(1)
+  expect(spendBatchSubmit).toHaveBeenCalledWith(
+    { requestIds: [id, secondSpendId], replyNotes: [{ requestId: id, note: 'Đã bổ sung nội dung.' }] },
+    expect.anything()
+  )
+})
+
+test('requires the active reserve checklist before a reserve confirmation', async () => {
+  mockSpendQueue([{ ...spendItem, stage: 'RESERVE_CONFIRMATION', budgetOutcome: 'USES_RESERVE' }])
+  jest.mocked(policyStepGet).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      messageText: null,
+      message: 'POLICY.STEP',
+      data: {
+        policyCode: 'POL-MF1',
+        policyVersionId: id,
+        versionNumber: 1,
+        step: {
+          code: '1.6',
+          title: 'Xác nhận dự phòng',
+          checklist: [{ code: 'Q1', text: 'Đã kiểm tra nhu cầu?', check: 'PERSON' }]
+        }
+      }
+    }
+  })
+  jest.mocked(spendReserveConfirm).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'SPEND.RESERVE_CONFIRMED',
+      messageText: null,
+      data: {
+        reserveConfirmation: {
+          requestId: id,
+          result: 'BLOCKED',
+          budgetOutcome: 'BLOCKED',
+          blockedReasons: ['OVER_RESERVE'],
+          confirmationKept: false
+        }
+      }
+    }
+  })
+  const screen = await renderWithClient(<SpendSubmissionReviewScreen requestIds={[id]} page={1} reserve />)
+  const reason = await screen.findByLabelText('Lý do dùng quỹ dự phòng (một dòng)')
+  await fireEvent.changeText(reason, 'Cần cho dự án.')
+  await fireEvent.press(await screen.findByRole('button', { name: 'Không' }))
+  const submit = screen.getByRole('button', { name: 'Xác nhận dùng quỹ dự phòng' })
+  expect(submit).toBeDisabled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
+  await fireEvent.press(submit)
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
+  await screen.findByText('Vượt ngân sách kể cả phần dự phòng.')
+  expect(spendReserveConfirm).toHaveBeenCalledWith(
+    id,
+    { reason: 'Cần cho dự án.', checklist: { policyVersionId: id, answers: [{ itemCode: 'Q1', answer: 'YES' }] } },
+    expect.anything()
+  )
+  expect(spendBatchSubmit).not.toHaveBeenCalled()
+})
 const renderDetail = (requestId: string, source?: 'reminder') =>
   renderWithClient(<NeedApprovalDetailScreen requestId={requestId} source={source} />)
 const renderDecision = (requestId: string) => renderWithClient(<NeedDecisionScreen requestId={requestId} />)
@@ -360,10 +566,15 @@ test('does not open a stale or unsupported assigned notification as an individua
         }
       : response
   )
-  const screen = await renderDetail(id)
-  await screen.findByText(
-    'Yêu cầu không còn được giao cho bạn hoặc chưa thể duyệt trên ứng dụng. Hãy kiểm tra hàng đợi hoặc xem trên web.'
+  await renderDetail(id)
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Yêu cầu không còn được giao cho bạn hoặc chưa thể duyệt trên ứng dụng. Hãy kiểm tra hàng đợi hoặc xem trên web.',
+      expect.any(Array)
+    )
   )
+  expect(mockRouter.replace).toHaveBeenCalledWith('/live-need-approvals')
   expect(accessRequestGet).not.toHaveBeenCalled()
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
 })

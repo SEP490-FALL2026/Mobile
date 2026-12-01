@@ -29,7 +29,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession }))
 jest.mock('@/shared/api/use-account-profile', () => ({
   useAccountProfile: () => ({
-    data: { roles: ['EMPLOYEE'], employee: { id: '01234567-89ab-cdef-0123-456789abcdef', unplaced: false } },
+    data: mockProfile,
     isError: false
   })
 }))
@@ -41,6 +41,11 @@ jest.mock('@/shared/api/generated/api/access-requests/access-requests', () => ({
 jest.mock('@/shared/api/generated/api/me/me', () => ({ meAccessRequestList: jest.fn() }))
 
 const id = '01234567-89ab-cdef-0123-456789abcdef'
+const mockProfile = {
+  roles: ['EMPLOYEE'],
+  employee: { id, unplaced: false },
+  managerScope: null as { departmentId: string } | null
+}
 
 function mockRequest(state: string, extra: Record<string, unknown> = {}) {
   jest.mocked(meAccessRequestList).mockResolvedValue({
@@ -107,13 +112,13 @@ function mockRequest(state: string, extra: Record<string, unknown> = {}) {
   } as never)
 }
 
-function renderScreen() {
+function renderScreen(fromSpending = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } }
   })
   return render(
     <QueryClientProvider client={client}>
-      <LiveRequestDetailsScreen requestId={id} />
+      <LiveRequestDetailsScreen requestId={id} fromSpending={fromSpending} />
     </QueryClientProvider>
   )
 }
@@ -121,6 +126,8 @@ function renderScreen() {
 beforeEach(async () => {
   await setAppLanguage('vi', false)
   jest.clearAllMocks()
+  mockProfile.roles = ['EMPLOYEE']
+  mockProfile.managerScope = null
   jest.mocked(meAccessRequestList).mockResolvedValue({
     status: 200,
     headers: new Headers(),
@@ -141,6 +148,45 @@ beforeEach(async () => {
       data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } }
     }
   } as never)
+})
+
+test('a manager can withdraw a teammate’s spending request only after confirming with a reason', async () => {
+  mockProfile.roles = ['MANAGER']
+  mockProfile.managerScope = { departmentId: id }
+  mockRequest('AWAITING_SPEND_SUBMISSION', {
+    requester: { employeeId: '11234567-89ab-cdef-0123-456789abcdef', fullName: 'An' },
+    spend: { stage: 'NOT_SUBMITTED', blockedReasons: [], overBy: null, refusalReason: null }
+  })
+  jest.mocked(accessRequestWithdraw).mockResolvedValue({
+    data: { data: { request: { id, state: 'WITHDRAWN' } }, messageText: null },
+    headers: new Headers()
+  } as never)
+  const screen = await renderScreen(true)
+  await fireEvent.press(await screen.findByRole('button', { name: 'Rút yêu cầu' }))
+  const confirm = screen.getByRole('button', { name: 'Xác nhận rút' })
+  expect(confirm).toBeDisabled()
+  await fireEvent.changeText(screen.getByLabelText('Lý do rút yêu cầu'), '  Không còn nhu cầu.  ')
+  expect(accessRequestWithdraw).not.toHaveBeenCalled()
+  await fireEvent.press(confirm)
+  await waitFor(() =>
+    expect(accessRequestWithdraw).toHaveBeenCalledWith(id, { reason: 'Không còn nhu cầu.' }, expect.anything())
+  )
+  await screen.findByText('Đã rút')
+})
+
+test.each([
+  ['a different department', 'other-department', 'AWAITING_SPEND_SUBMISSION', 'NOT_SUBMITTED'],
+  ['a request already sent to the approver', id, 'AWAITING_SPEND_DECISION', 'WAITING_SPEND_DECISION']
+])('does not let the manager withdraw %s', async (_, departmentId, state, stage) => {
+  mockProfile.roles = ['MANAGER']
+  mockProfile.managerScope = { departmentId }
+  mockRequest(state, {
+    requester: { employeeId: '11234567-89ab-cdef-0123-456789abcdef', fullName: 'An' },
+    spend: { stage, blockedReasons: [], overBy: null, refusalReason: null }
+  })
+  const screen = await renderScreen(true)
+  await screen.findByText('Figma')
+  expect(screen.queryByRole('button', { name: 'Rút yêu cầu' })).toBeNull()
 })
 
 test('hides withdrawal when the server denies it even though the state looks withdrawable', async () => {

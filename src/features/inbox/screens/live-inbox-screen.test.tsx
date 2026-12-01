@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { Text } from 'react-native'
+import { Alert, Text } from 'react-native'
 
 import { LiveInboxScreen, NotificationReadErrorProvider } from '@/features/inbox'
 import {
@@ -10,6 +10,10 @@ import {
   notificationUnreadCount
 } from '@/shared/api/generated/api/notifications/notifications'
 import { i18n, setAppLanguage } from '@/shared/i18n/i18n'
+import { needDecisionList } from '@/shared/api/generated/api/need-decisions/need-decisions'
+import { spendApprovalList } from '@/shared/api/generated/api/spend-approvals/spend-approvals'
+
+const mockAlert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
 
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) }
 const mockSession = {
@@ -25,7 +29,16 @@ const mockProfile = {
   },
   isError: false
 }
-jest.mock('expo-router', () => ({ Redirect: () => null, useRouter: () => mockRouter }))
+jest.mock('@/shared/ui/notice-provider', () => ({
+  NoticeProvider: ({ children }: { children: React.ReactNode }) => children,
+  useNotice: () => (message: string) => require('react-native').Alert.alert('Th?ng b?o', message, [{ text: '??ng' }])
+}))
+jest.mock('expo-router', () => ({
+  Redirect: () => null,
+  useRouter: () => mockRouter,
+  useFocusEffect: (callback: () => void | (() => void)) =>
+    jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback])
+}))
 jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession }))
 jest.mock('@/shared/api/use-account-profile', () => ({
   useAccountProfile: () => mockProfile
@@ -36,6 +49,8 @@ jest.mock('@/shared/api/generated/api/notifications/notifications', () => ({
   notificationMarkRead: jest.fn(),
   notificationMarkAllRead: jest.fn()
 }))
+jest.mock('@/shared/api/generated/api/need-decisions/need-decisions', () => ({ needDecisionList: jest.fn() }))
+jest.mock('@/shared/api/generated/api/spend-approvals/spend-approvals', () => ({ spendApprovalList: jest.fn() }))
 
 function renderScreen() {
   const client = new QueryClient({
@@ -179,7 +194,13 @@ test('shows unknown codes rather than inventing a notification meaning', async (
   const screen = await renderScreen()
   await screen.findByText('Thông báo mới')
   await fireEvent.press(screen.getByRole('button', { name: 'Mở thông báo: Thông báo mới' }))
-  await screen.findByText('Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.')
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      expect.any(Array)
+    )
+  )
   expect(mockRouter.push).not.toHaveBeenCalled()
 })
 
@@ -270,6 +291,19 @@ test('opens the backend subject rather than an unrelated legacy request id', asy
 })
 
 test('passes the assigned request to the manager queue after marking the notification read', async () => {
+  jest.mocked(needDecisionList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'OK',
+      messageText: null,
+      data: {
+        items: [{ requestId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', type: 'GRANT', stepKind: 'NEED' }],
+        pagination: { page: 1, pageSize: 100, totalPages: 1, totalItems: 1 }
+      }
+    }
+  } as Awaited<ReturnType<typeof needDecisionList>>)
   mockProfile.data.roles = ['MANAGER']
   mockProfile.data.managerScope = { departmentId: 'department', departmentCode: 'IT', departmentName: 'IT' }
   const response = await jest.mocked(notificationList)()
@@ -295,8 +329,157 @@ test('does not open a malformed request id', async () => {
   const screen = await renderScreen()
   await screen.findByText('Đã cấp quyền sử dụng')
   await fireEvent.press(screen.getByRole('button', { name: 'Mở thông báo: Đã cấp quyền sử dụng' }))
-  await screen.findByText('Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.')
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      expect.any(Array)
+    )
+  )
   expect(mockRouter.push).not.toHaveBeenCalled()
+})
+
+test.each(['MANAGER', 'SPENDING_APPROVER'])(
+  'shows a popup without navigating for an unassigned %s notification',
+  async (role) => {
+    mockProfile.data.roles = [role]
+    mockProfile.data.managerScope = { departmentId: 'department', departmentCode: 'IT', departmentName: 'IT' }
+    const emptyQueue = {
+      status: 200 as const,
+      headers: new Headers(),
+      data: {
+        success: true as const,
+        message: 'OK',
+        messageText: null,
+        data: { items: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }
+      }
+    }
+    jest.mocked(needDecisionList).mockResolvedValue(emptyQueue)
+    jest.mocked(spendApprovalList).mockResolvedValue(emptyQueue)
+    const response = await jest.mocked(notificationList)()
+    response.data.data!.items[0].code = 'STEP_ASSIGNED'
+    response.data.data!.items[0].subject = { type: 'ACCESS_REQUEST', id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
+    response.data.data!.items[0].params = { stepKind: role === 'MANAGER' ? 'NEED' : 'SPEND_APPROVAL' }
+    const screen = await renderScreen()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Mở thông báo: Có bước xử lý được giao cho bạn' }))
+    await waitFor(() =>
+      expect(mockAlert).toHaveBeenCalledWith(
+        expect.any(String),
+        i18n.t(role === 'MANAGER' ? 'manager.live.notificationUnavailable' : 'spending.live.notificationUnavailable'),
+        expect.any(Array)
+      )
+    )
+    expect(mockRouter.push).not.toHaveBeenCalled()
+    expect(notificationMarkRead).toHaveBeenCalledTimes(1)
+    screen.getByText('Thông báo')
+  }
+)
+
+test('keeps the inbox open and allows retry when checking assignment fails', async () => {
+  mockProfile.data.roles = ['SPENDING_APPROVER']
+  jest.mocked(spendApprovalList).mockRejectedValue(new Error('offline'))
+  const response = await jest.mocked(notificationList)()
+  response.data.data!.items[0].code = 'STEP_ASSIGNED'
+  response.data.data!.items[0].subject = { type: 'ACCESS_REQUEST', id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
+  response.data.data!.items[0].params = { stepKind: 'SPEND_APPROVAL' }
+  const screen = await renderScreen()
+  const button = await screen.findByRole('button', { name: 'Mở thông báo: Có bước xử lý được giao cho bạn' })
+  await fireEvent.press(button)
+  await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1))
+  expect(mockRouter.push).not.toHaveBeenCalled()
+  await fireEvent.press(button)
+  await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(2))
+  expect(spendApprovalList).toHaveBeenCalledTimes(2)
+})
+
+test('checks all queue pages before opening an assigned spending notification', async () => {
+  mockProfile.data.roles = ['SPENDING_APPROVER']
+  const requestId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+  jest.mocked(spendApprovalList).mockImplementation(
+    async (params) =>
+      ({
+        status: 200,
+        headers: new Headers(),
+        data: {
+          success: true,
+          message: 'OK',
+          messageText: null,
+          data: {
+            items:
+              params?.page === 2
+                ? [
+                    {
+                      requestId,
+                      stepKind: 'SPEND_APPROVAL',
+                      stepId: 'step',
+                      routing: { mode: 'VIA_HEAD', oneStepReason: null },
+                      openedAt: '2026-11-18T00:00:00Z',
+                      slaWorkingDays: 5,
+                      dueOn: '2026-11-25',
+                      plan: null,
+                      softwareName: 'App',
+                      requester: { employeeId: 'employee', employeeCode: 'E-1', fullName: 'Requester' },
+                      beneficiary: null,
+                      lineCount: 1,
+                      costCenter: { id: 'center', code: 'CC-1' },
+                      amount: null,
+                      primaryCode: null,
+                      outcome: null,
+                      nextYearBudget: null,
+                      batchId: null,
+                      ticketRef: null
+                    }
+                  ]
+                : [],
+            pagination: { page: params?.page ?? 1, pageSize: 100, totalItems: 101, totalPages: 2 }
+          }
+        }
+      }) as Awaited<ReturnType<typeof spendApprovalList>>
+  )
+  const response = await jest.mocked(notificationList)()
+  response.data.data!.items[0].code = 'STEP_ASSIGNED'
+  response.data.data!.items[0].subject = { type: 'ACCESS_REQUEST', id: requestId }
+  response.data.data!.items[0].params = { stepKind: 'SPEND_APPROVAL' }
+  const screen = await renderScreen()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Mở thông báo: Có bước xử lý được giao cho bạn' }))
+  await waitFor(() =>
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/spending-approvals/[requestId]',
+      params: { requestId }
+    })
+  )
+  expect(spendApprovalList).toHaveBeenCalledTimes(2)
+  expect(mockAlert).not.toHaveBeenCalled()
+})
+
+test('keeps a manager reminder linked to request detail when it is no longer assigned', async () => {
+  mockProfile.data.roles = ['MANAGER']
+  mockProfile.data.managerScope = { departmentId: 'department', departmentCode: 'IT', departmentName: 'IT' }
+  jest.mocked(needDecisionList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'OK',
+      messageText: null,
+      data: { items: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }
+    }
+  })
+  const response = await jest.mocked(notificationList)()
+  const requestId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+  response.data.data!.items[0].code = 'STEP_SLA_REMINDER'
+  response.data.data!.items[0].title = 'Nhắc việc'
+  response.data.data!.items[0].subject = { type: 'ACCESS_REQUEST', id: requestId }
+  response.data.data!.items[0].params = { stepKind: 'NEED' }
+  const screen = await renderScreen()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Mở thông báo: Nhắc việc' }))
+  await waitFor(() =>
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/live-requests/[requestId]',
+      params: { requestId }
+    })
+  )
+  expect(mockAlert).not.toHaveBeenCalled()
 })
 
 test('opens the holder’s software access from an expiry notification', async () => {
@@ -325,7 +508,13 @@ test('does not open another employee’s expiry notification as personal softwar
   const screen = await renderScreen()
   await screen.findByText('Quyền phần mềm sắp hết hạn')
   await fireEvent.press(screen.getByRole('button', { name: 'Mở thông báo: Quyền phần mềm sắp hết hạn' }))
-  await screen.findByText('Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.')
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      expect.any(Array)
+    )
+  )
   expect(mockRouter.push).not.toHaveBeenCalled()
 })
 

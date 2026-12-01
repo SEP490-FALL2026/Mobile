@@ -7,6 +7,8 @@ import {
 import type { LineNeedDecisionBodyDto } from '@/shared/api/generated/contracts/group-requests'
 import { useSession } from '@/shared/api/session-context'
 
+import { spendQueueKey } from './use-spend-submission'
+
 export function useGroupNeedLines(requestId: string | undefined, enabled: boolean) {
   const session = useSession()
   return useQuery({
@@ -57,6 +59,7 @@ export function useGroupNeedDecision() {
         client.invalidateQueries({ queryKey: ['session', 'need-approval-detail', id] }),
         client.invalidateQueries({ queryKey: ['session', 'need-approval-lines', id] }),
         client.invalidateQueries({ queryKey: ['session', 'request', id] }),
+        client.invalidateQueries({ queryKey: spendQueueKey }),
         client.invalidateQueries({ queryKey: ['session', 'notifications'] })
       ])
     }

@@ -1,4 +1,6 @@
-import { Redirect, useRouter } from 'expo-router'
+import { useNotice } from '@/shared/ui/notice-provider'
+import { Redirect, useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -35,6 +37,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
   const { colors } = useMobileTheme()
   const styles = createSpendingStyles(colors)
   const { t, i18n } = useTranslation()
+  const showPopup = useNotice()
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
@@ -53,9 +56,21 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
   const vendorCharge = approval?.vendorChargeUntilRenewal
   const vendorChargeDate = formatSpendDate(vendorCharge?.until, i18n.language)
   const vendorChargeAmount = formatSpendMoney(vendorCharge?.amount, i18n.language)
+  const unavailable = !!isApprover && !profile.isError && assigned.isSuccess && !assigned.isFetching && !assigned.data
+  const noticeShown = useRef(false)
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!unavailable || noticeShown.current || session.state !== 'authenticated') return
+      noticeShown.current = true
+      goBackOr(router, '/spending-approvals')
+      showPopup(t('spending.live.notificationUnavailable'))
+    }, [unavailable, router, session.state, t, showPopup])
+  )
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   if (session.state === 'authenticated' && account && !isApprover) return <Redirect href='/home' />
+  if (unavailable) return null
 
   const appName =
     approval?.request.plan?.applicationName ?? approval?.request.softwareName ?? t('spending.live.unnamed')
@@ -76,11 +91,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
             />
             <ActionButton label={t('account.retry')} onPress={() => void assigned.refetch()} />
           </View>
-        ) : !assigned.data ? (
-          <Text accessibilityRole='alert' style={styles.noticeText}>
-            {t('spending.live.notificationUnavailable')}
-          </Text>
-        ) : detail.isError || !approval ? (
+        ) : !assigned.data ? null : detail.isError || !approval ? (
           <View style={styles.notice}>
             <ApiErrorNotice error={detail.error} fallback={t('spending.live.detailError')} style={styles.bodyText} />
             <ActionButton label={t('account.retry')} onPress={() => void detail.refetch()} />

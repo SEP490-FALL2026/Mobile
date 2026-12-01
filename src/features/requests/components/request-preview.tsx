@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 
@@ -50,132 +51,158 @@ export function RequestPreview({
 
   return (
     <View style={styles.content}>
-      <Text accessibilityRole='header' style={styles.heading}>
-        {t('requests.createLive.review')}
-      </Text>
-      <Text style={styles.text}>
-        {t('requests.createLive.selected', { app: preview.plan.applicationName, plan: preview.plan.planName })}
-      </Text>
-      <Text style={styles.text}>{t('requests.createLive.reviewDetails.reason', { reason })}</Text>
-      {!isOneTime ? (
-        <Text style={styles.text}>
-          {preview.termMonths === null
-            ? t('requests.createLive.reviewDetails.longTerm')
-            : t('requests.live.months', { months: number(preview.termMonths) })}
+      <View style={styles.sectionHeader}>
+        <View style={styles.headerIcon}>
+          <Feather name='check-circle' size={18} color={colors.primaryInk} />
+        </View>
+        <Text accessibilityRole='header' style={styles.heading}>
+          {t('requests.createLive.review')}
         </Text>
-      ) : null}
-      <Text style={styles.text}>
-        {t('requests.createLive.reviewDetails.limit', {
-          count: number(preview.limits.openNewCount),
-          max: number(preview.limits.openNewMax),
-          date: date(preview.limits.resetsOn)
-        })}
-      </Text>
-      <Text accessibilityRole='header' style={styles.heading}>
-        {t('requests.createLive.reviewDetails.priceTitle')}
-      </Text>
-      {preview.priceSource === 'PLAN_REFERENCE' ? (
-        <Text accessibilityRole='alert' style={styles.text}>
-          {t('requests.createLive.reviewDetails.referencePrice')}
-        </Text>
-      ) : null}
-      {preview.pricing.status === 'MISSING' ? (
-        <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceMissing')}</Text>
-      ) : null}
-      {preview.pricing.status === 'NOT_APPLICABLE' ? (
-        <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceNotApplicable')}</Text>
-      ) : null}
-      {preview.pricing.monthlyPrice && preview.pricing.months !== null ? (
+      </View>
+      <View style={styles.summary}>
         <Text style={styles.text}>
-          {t('requests.createLive.reviewDetails.monthly', {
-            amount: money(preview.pricing.monthlyPrice),
-            months: number(preview.pricing.months)
+          {t('requests.createLive.selected', { app: preview.plan.applicationName, plan: preview.plan.planName })}
+        </Text>
+        <Text style={styles.text}>{t('requests.createLive.reviewDetails.reason', { reason })}</Text>
+        {!isOneTime ? (
+          <Text style={styles.text}>
+            {preview.termMonths === null
+              ? t('requests.createLive.reviewDetails.longTerm')
+              : t('requests.live.months', { months: number(preview.termMonths) })}
+          </Text>
+        ) : null}
+        <Text style={styles.text}>
+          {t('requests.createLive.reviewDetails.limit', {
+            count: number(preview.limits.openNewCount),
+            max: number(preview.limits.openNewMax),
+            date: date(preview.limits.resetsOn)
           })}
         </Text>
-      ) : null}
-      {preview.pricing.amount ? (
-        <Text style={styles.text}>
-          {t('requests.createLive.reviewDetails.price', { amount: money(preview.pricing.amount) })}
+      </View>
+      <View style={styles.sectionHeader}>
+        <View style={styles.headerIcon}>
+          <Feather name='credit-card' size={18} color={colors.primaryInk} />
+        </View>
+        <Text accessibilityRole='header' style={styles.heading}>
+          {t('requests.createLive.reviewDetails.priceTitle')}
         </Text>
-      ) : null}
-      {preview.cost ? (
-        <>
+      </View>
+      <View style={styles.detailCard}>
+        {preview.priceSource === 'PLAN_REFERENCE' ? (
+          <Text accessibilityRole='alert' style={styles.text}>
+            {t('requests.createLive.reviewDetails.referencePrice')}
+          </Text>
+        ) : null}
+        {preview.pricing.status === 'MISSING' ? (
+          <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceMissing')}</Text>
+        ) : null}
+        {preview.pricing.status === 'NOT_APPLICABLE' ? (
+          <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceNotApplicable')}</Text>
+        ) : null}
+        {preview.pricing.monthlyPrice && preview.pricing.months !== null ? (
           <Text style={styles.text}>
-            {t('requests.createLive.reviewDetails.currentYear', {
-              year: number(preview.cost.currentYear.year),
-              amount: money(preview.cost.currentYear.amount)
+            {t('requests.createLive.reviewDetails.monthly', {
+              amount: money(preview.pricing.monthlyPrice),
+              months: number(preview.pricing.months)
             })}
           </Text>
-          {preview.cost.currentYear.months !== null ? (
+        ) : null}
+        {preview.pricing.amount ? (
+          <Text style={styles.text}>
+            {t('requests.createLive.reviewDetails.price', { amount: money(preview.pricing.amount) })}
+          </Text>
+        ) : null}
+        {preview.cost ? (
+          <>
             <Text style={styles.text}>
-              {t('requests.createLive.reviewDetails.costMonths', { months: number(preview.cost.currentYear.months) })}
+              {t('requests.createLive.reviewDetails.currentYear', {
+                year: number(preview.cost.currentYear.year),
+                amount: money(preview.cost.currentYear.amount)
+              })}
             </Text>
-          ) : null}
-          {preview.cost.nextYear ? (
-            <>
+            {preview.cost.currentYear.months !== null ? (
               <Text style={styles.text}>
-                {t('requests.createLive.reviewDetails.nextYear', {
-                  date: date(preview.cost.nextYear.from),
-                  amount: money(preview.cost.nextYear.amount)
-                })}
+                {t('requests.createLive.reviewDetails.costMonths', { months: number(preview.cost.currentYear.months) })}
               </Text>
-              {preview.cost.nextYear.months !== null ? (
+            ) : null}
+            {preview.cost.nextYear ? (
+              <>
                 <Text style={styles.text}>
-                  {t('requests.createLive.reviewDetails.nextCostMonths', {
-                    months: number(preview.cost.nextYear.months)
+                  {t('requests.createLive.reviewDetails.nextYear', {
+                    date: date(preview.cost.nextYear.from),
+                    amount: money(preview.cost.nextYear.amount)
                   })}
                 </Text>
-              ) : null}
-            </>
-          ) : null}
-          {preview.cost.termCutAt ? (
-            <Text style={styles.text}>
-              {t('requests.createLive.reviewDetails.termCut', { date: date(preview.cost.termCutAt) })}
+                {preview.cost.nextYear.months !== null ? (
+                  <Text style={styles.text}>
+                    {t('requests.createLive.reviewDetails.nextCostMonths', {
+                      months: number(preview.cost.nextYear.months)
+                    })}
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
+            {preview.cost.termCutAt ? (
+              <Text style={styles.text}>
+                {t('requests.createLive.reviewDetails.termCut', { date: date(preview.cost.termCutAt) })}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
+        {preview.costEstimate ? (
+          <>
+            {preview.costEstimate.label === 'ESTIMATE_NO_PROFILE' ? (
+              <Text style={styles.text}>{t('requests.createLive.reviewDetails.noTaxProfile')}</Text>
+            ) : null}
+            <Text style={styles.total}>
+              {t('requests.createLive.reviewDetails.totalEstimate', {
+                amount: money(preview.costEstimate.totalPayable)
+              })}
             </Text>
-          ) : null}
-        </>
-      ) : null}
-      {preview.costEstimate ? (
-        <>
-          {preview.costEstimate.label === 'ESTIMATE_NO_PROFILE' ? (
-            <Text style={styles.text}>{t('requests.createLive.reviewDetails.noTaxProfile')}</Text>
-          ) : null}
+            <Text style={styles.text}>
+              {t('requests.createLive.reviewDetails.taxEstimate', {
+                amount: money(preview.costEstimate.nonDeductibleTax)
+              })}
+            </Text>
+          </>
+        ) : null}
+        {preview.annualVendorAmount ? (
           <Text style={styles.text}>
-            {t('requests.createLive.reviewDetails.totalEstimate', { amount: money(preview.costEstimate.totalPayable) })}
+            {t('requests.createLive.reviewDetails.annualVendor', { amount: money(preview.annualVendorAmount) })}
           </Text>
-          <Text style={styles.text}>
-            {t('requests.createLive.reviewDetails.taxEstimate', {
-              amount: money(preview.costEstimate.nonDeductibleTax)
-            })}
-          </Text>
-        </>
-      ) : null}
-      {preview.annualVendorAmount ? (
-        <Text style={styles.text}>
-          {t('requests.createLive.reviewDetails.annualVendor', { amount: money(preview.annualVendorAmount) })}
+        ) : null}
+      </View>
+      <View style={styles.sectionHeader}>
+        <View style={styles.headerIcon}>
+          <Feather name='git-merge' size={18} color={colors.primaryInk} />
+        </View>
+        <Text accessibilityRole='header' style={styles.heading}>
+          {t('requests.createLive.reviewDetails.chainTitle')}
         </Text>
-      ) : null}
-      <Text accessibilityRole='header' style={styles.heading}>
-        {t('requests.createLive.reviewDetails.chainTitle')}
-      </Text>
+      </View>
       {preview.chain.map((step) => (
         <View key={step.sequence} style={styles.step}>
-          <Text style={styles.text}>{t(`requests.createLive.reviewDetails.kinds.${step.kind}`)}</Text>
-          <Text style={styles.text}>{t(`requests.createLive.reviewDetails.roles.${step.role}`)}</Text>
-          {step.assignee ? (
+          <View style={styles.stepNumber}>
+            <Text style={styles.stepNumberText}>{number(step.sequence)}</Text>
+          </View>
+          <View style={styles.stepContent}>
+            <Text style={styles.stepTitle}>{t(`requests.createLive.reviewDetails.kinds.${step.kind}`)}</Text>
+            <Text style={styles.text}>{t(`requests.createLive.reviewDetails.roles.${step.role}`)}</Text>
+            {step.assignee ? (
+              <Text style={styles.text}>
+                {t('requests.createLive.reviewDetails.assignee', { name: step.assignee.fullName })}
+              </Text>
+            ) : null}
             <Text style={styles.text}>
-              {t('requests.createLive.reviewDetails.assignee', { name: step.assignee.fullName })}
+              {t('requests.createLive.expectedDays', { days: number(step.expectedWorkingDays) })}
             </Text>
-          ) : null}
-          <Text style={styles.text}>
-            {t('requests.createLive.expectedDays', { days: number(step.expectedWorkingDays) })}
-          </Text>
-          {step.explanation ? (
-            <Text style={styles.text}>{t(`requests.createLive.reviewDetails.explanations.${step.explanation}`)}</Text>
-          ) : null}
-          {step.waitingReason ? (
-            <Text style={styles.text}>{t(`requests.createLive.reviewDetails.waiting.${step.waitingReason}`)}</Text>
-          ) : null}
+            {step.explanation ? (
+              <Text style={styles.text}>{t(`requests.createLive.reviewDetails.explanations.${step.explanation}`)}</Text>
+            ) : null}
+            {step.waitingReason ? (
+              <Text style={styles.text}>{t(`requests.createLive.reviewDetails.waiting.${step.waitingReason}`)}</Text>
+            ) : null}
+          </View>
         </View>
       ))}
       <Text style={styles.text}>
@@ -201,10 +228,41 @@ export function RequestPreview({
 
 const createStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    content: { gap: 8 },
-    heading: { color: colors.foreground, fontSize: 15, fontWeight: '700', marginTop: 6 },
+    content: { gap: 12 },
+    sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+    headerIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    heading: { color: colors.foreground, fontSize: 16, fontWeight: '800', flex: 1 },
+    summary: { backgroundColor: colors.primarySoft, borderRadius: 14, padding: 14, gap: 8 },
+    detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 14, gap: 9 },
     text: { color: colors.foreground, fontSize: 13, lineHeight: 20 },
-    step: { borderLeftWidth: 2, borderLeftColor: colors.primary, paddingLeft: 12, gap: 3 },
+    total: { color: colors.primaryInk, fontSize: 15, lineHeight: 22, fontWeight: '800' },
+    step: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      padding: 12
+    },
+    stepNumber: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    stepNumberText: { color: colors.primaryInk, fontWeight: '800', fontSize: 13 },
+    stepContent: { flex: 1, gap: 3 },
+    stepTitle: { color: colors.foreground, fontSize: 14, fontWeight: '800', lineHeight: 20 },
     action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
     link: { color: colors.primaryInk, fontWeight: '700' }
   })

@@ -27,9 +27,20 @@ import {
 import { useLiveRequest } from '../hooks/use-live-requests'
 import { useRequestWithdraw } from '../hooks/use-request-withdraw'
 import { useRequestWithdrawalEligibility } from '../hooks/use-request-withdrawal-eligibility'
-import { approvalRoute, canOfferWithdrawal, canRequestAgain } from '../model/request-detail.model'
+import {
+  approvalRoute,
+  canOfferManagerWithdrawal,
+  canOfferWithdrawal,
+  canRequestAgain
+} from '../model/request-detail.model'
 
-export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
+export function LiveRequestDetailsScreen({
+  requestId,
+  fromSpending = false
+}: {
+  requestId: string
+  fromSpending?: boolean
+}) {
   const { colors: mobileColors } = useMobileTheme()
   const styles = createStyles(mobileColors)
   const { t, i18n } = useTranslation()
@@ -47,11 +58,19 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
   const expectedEnd = request?.expectedEndDate ? new Date(`${request.expectedEndDate}T00:00:00.000Z`) : null
   const name = request?.plan?.applicationName ?? request?.proposal?.softwareName ?? t('requests.live.unnamed')
   const eligibility = useRequestWithdrawalEligibility(request, profile.data?.employee.id)
+  const managerScope =
+    fromSpending && !profile.isError && profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER'
+      ? profile.data.managerScope
+      : null
+  const managerWithdrawal =
+    !!request && canOfferManagerWithdrawal(request, profile.data?.employee.id, managerScope?.departmentId)
   const canWithdraw =
     !!request &&
-    !eligibility.isFetching &&
-    !eligibility.isError &&
-    canOfferWithdrawal(request, profile.data?.employee.id, eligibility.data) &&
+    (managerWithdrawal
+      ? !query.isFetching
+      : !eligibility.isFetching &&
+        !eligibility.isError &&
+        canOfferWithdrawal(request, profile.data?.employee.id, eligibility.data)) &&
     !withdraw.withdrawal.isSuccess &&
     !withdraw.withdrawal.isError
 
@@ -60,11 +79,20 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.topBar}>
-          <BackButton label={t('common.back')} onPress={() => goBackOr(router, '/live-requests')} />
+          <BackButton
+            label={t('common.back')}
+            onPress={() => {
+              if (withdraw.inFlight) return
+              goBackOr(
+                router,
+                fromSpending ? { pathname: '/live-need-approvals', params: { queue: 'spending' } } : '/live-requests'
+              )
+            }}
+          />
           {canWithdraw ? <RequestWithdrawButton flow={withdraw} /> : null}
         </View>
         <Text accessibilityRole='header' style={styles.title}>
-          {t('requests.live.detailsTitle')}
+          {t(fromSpending ? 'manager.submission.detailsTitle' : 'requests.live.detailsTitle')}
         </Text>
         {session.state === 'loading' || query.isLoading ? (
           <Text accessibilityRole='progressbar' style={styles.muted}>
@@ -186,7 +214,7 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
               </View>
             ) : null}
             <RequestWithdrawResult flow={withdraw} />
-            {canRequestAgain(request) && request.plan && mayCreateRequest(profile.data) ? (
+            {!fromSpending && canRequestAgain(request) && request.plan && mayCreateRequest(profile.data) ? (
               <PressableFeedback
                 accessibilityRole='button'
                 accessibilityLabel={t('requests.live.requestAgainNamed', { name })}
@@ -237,7 +265,9 @@ export function LiveRequestDetailsScreen({ requestId }: { requestId: string }) {
           </View>
         ) : null}
       </ScrollView>
-      <RequestWithdrawDialog flow={withdraw} />
+      {withdraw.confirming ? (
+        <RequestWithdrawDialog flow={withdraw} available={canWithdraw} requireReason={managerWithdrawal} />
+      ) : null}
     </SafeAreaView>
   )
 }

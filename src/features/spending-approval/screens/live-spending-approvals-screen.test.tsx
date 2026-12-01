@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { BackHandler, Platform } from 'react-native'
+import { Alert, BackHandler, Platform } from 'react-native'
 
 import {
   LiveSpendingApprovalsScreen,
@@ -35,6 +35,8 @@ const mockRouter = {
   canGoBack: jest.fn(() => false)
 }
 const mockPreventRemove = jest.fn()
+const mockAlert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
+let mockFocused = true
 const mockRedirect = jest.fn()
 const mockSession = {
   state: 'authenticated' as 'authenticated' | 'anonymous' | 'loading',
@@ -50,6 +52,10 @@ const mockProfile = {
   refetch: jest.fn()
 }
 
+jest.mock('@/shared/ui/notice-provider', () => ({
+  NoticeProvider: ({ children }: { children: React.ReactNode }) => children,
+  useNotice: () => (message: string) => require('react-native').Alert.alert('Th?ng b?o', message, [{ text: '??ng' }])
+}))
 jest.mock('expo-router', () => ({
   Redirect: (props: { href: string }) => {
     mockRedirect(props.href)
@@ -57,7 +63,9 @@ jest.mock('expo-router', () => ({
   },
   useRouter: () => mockRouter,
   useFocusEffect: (callback: () => void | (() => void)) =>
-    jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback])
+    jest.requireActual<typeof import('react')>('react').useEffect(() => {
+      if (mockFocused) return callback()
+    }, [callback])
 }))
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -218,6 +226,7 @@ async function confirmAndSend(screen: Awaited<ReturnType<typeof renderDecision>>
 
 beforeEach(async () => {
   jest.clearAllMocks()
+  mockFocused = true
   jest.mocked(accessRequestGet).mockResolvedValue({
     data: { data: { request: { id: '01234567-89ab-cdef-0123-456789abcdef', ticketRef: null, latestReply: null } } }
   } as never)
@@ -430,9 +439,26 @@ test('shows the estimated vendor charge until renewal when provided', async () =
 test('does not load a request that is not in the assigned queue', async () => {
   const screen = await renderDetail('99999999-89ab-cdef-0123-456789abcdef')
 
-  await screen.findByText('Mục này không còn được giao cho bạn hoặc không thể xử lý trên ứng dụng.')
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Mục này không còn được giao cho bạn hoặc không thể xử lý trên ứng dụng.',
+      expect.any(Array)
+    )
+  )
+  expect(mockRouter.replace).toHaveBeenCalledWith('/spending-approvals')
   expect(spendApprovalGet).not.toHaveBeenCalled()
   expect(screen.queryByRole('button', { name: 'Ra quyết định' })).toBeNull()
+})
+
+test('does not interrupt another screen when an inactive detail loses its assignment', async () => {
+  mockFocused = false
+  const screen = await renderDetail('99999999-89ab-cdef-0123-456789abcdef')
+  await waitFor(() => expect(screen.toJSON()).toBeNull())
+  expect(spendApprovalList).toHaveBeenCalled()
+  expect(mockAlert).not.toHaveBeenCalled()
+  expect(mockRouter.back).not.toHaveBeenCalled()
+  expect(mockRouter.replace).not.toHaveBeenCalled()
 })
 
 test('returns to the queue with Done after a successful decision', async () => {

@@ -22,15 +22,18 @@ export function useRequestWithdraw(requestId: string) {
     }, [inFlight])
   )
 
-  function confirm() {
-    if (sent.current) return
+  function confirm(reason?: string) {
+    if (!confirming || sent.current) return
     sent.current = true
-    withdrawal.mutate(requestId, {
-      onSettled: () => {
-        sent.current = false
-        setConfirming(false)
+    withdrawal.mutate(
+      { id: requestId, reason },
+      {
+        onSettled: () => {
+          sent.current = false
+          setConfirming(false)
+        }
       }
-    })
+    )
   }
 
   return {

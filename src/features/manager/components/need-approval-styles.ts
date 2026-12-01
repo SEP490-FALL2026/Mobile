@@ -13,6 +13,7 @@ export const createNeedApprovalStyles = (mobileColors: MobileColors) =>
       experimental_backgroundImage: mobileColors.backgroundGradient
     },
     screen: { flex: 1 },
+    workspaceHeader: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
     profile: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -1,5 +1,6 @@
-import { Redirect, useRouter } from 'expo-router'
-import { useEffect } from 'react'
+import { useNotice } from '@/shared/ui/notice-provider'
+import { Redirect, useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -26,6 +27,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
   const { colors: mobileColors } = useMobileTheme()
   const styles = createNeedApprovalStyles(mobileColors)
   const { t, i18n } = useTranslation()
+  const showPopup = useNotice()
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
@@ -38,13 +40,27 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
   const request = detail.data
   const open = !!item && !!request && !detail.isError && isOpenNeedStep(request, item)
   const fallBackToRequest = source === 'reminder' && assigned.isSuccess && !assigned.isFetching && !item
+  const unavailable = hasScope && assigned.isSuccess && !assigned.isFetching && !decidable && !fallBackToRequest
+  const noticeShown = useRef(false)
 
-  useEffect(() => {
-    if (fallBackToRequest) router.replace({ pathname: '/live-requests/[requestId]', params: { requestId } })
-  }, [fallBackToRequest, requestId, router])
+  useFocusEffect(
+    useCallback(() => {
+      if (fallBackToRequest) router.replace({ pathname: '/live-requests/[requestId]', params: { requestId } })
+    }, [fallBackToRequest, requestId, router])
+  )
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!unavailable || noticeShown.current || session.state !== 'authenticated') return
+      noticeShown.current = true
+      goBackOr(router, '/live-need-approvals')
+      showPopup(t('manager.live.notificationUnavailable'))
+    }, [unavailable, router, session.state, t, showPopup])
+  )
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   if (profile.data && !profile.isError && !isManager) return <Redirect href='/my-software' />
+  if (unavailable) return null
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -69,11 +85,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           </View>
-        ) : !decidable ? (
-          <Text accessibilityRole='alert' style={styles.error}>
-            {t('manager.live.notificationUnavailable')}
-          </Text>
-        ) : detail.isError || !request ? (
+        ) : !decidable ? null : detail.isError || !request ? (
           <View style={styles.card}>
             <ApiErrorNotice error={detail.error} fallback={t('manager.live.detailError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>

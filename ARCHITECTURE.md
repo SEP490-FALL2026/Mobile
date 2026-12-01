@@ -52,16 +52,20 @@ an unread notification marks it read once and opens a supported destination even
 the update fails; a dismissible warning survives navigation. Request notifications
 open real request detail. Assigned Manager need notifications search the caller's
 current assigned queue across pages (up to 100 pages; exceeding that limit is an
-explicit error) and open an individual GRANT only when found;
-unavailable or group work is not sent to the individual decision route. A need
+explicit error) before navigating and open supported GRANT, RENEWAL or GROUP_GRANT
+details only when found. Unavailable or unsupported work displays a native alert
+while the user stays in the inbox. A need
 reminder not in that queue opens request detail, where the backend checks visibility.
 Assigned and reminder Spending Approver notifications open the spending workspace only after
-the request is found in the caller's assigned queue; an unavailable item stays
-explicitly unavailable rather than opening an unverified decision detail.
+the request is found in the caller's assigned queue; an unavailable item displays
+a native alert in the inbox. If an assignment disappears after navigation or a detail
+route is opened directly, the detail returns to the previous screen (or its queue)
+and shows the same alert. Queue read failures remain retryable and are not treated
+as an unavailable assignment.
 Personal expiry
 notices open the matching software access, and access revocation notices open the
 software list. Unsupported, malformed, and web-only
-notification destinations stay in the inbox with an explicit web guidance message.
+notification destinations stay in the inbox with web guidance in a native alert.
 Live
 request list and detail routes are `/live-requests` and `/live-requests/[requestId]`.
 The list contains requests sent by or made for the caller, while notification detail
@@ -126,7 +130,21 @@ Navigation and Android system back on the last route are blocked while a Manager
 decision is in flight.
 An explicit `POLICY.VERSION_CHANGED` rejection instead lets the Manager reload the
 request and a different checklist version, then answer again before deciding manually.
-Manager group request creation and spend-batch submission remain web-only; a GH-3 flag
+Manager group request creation remains web-only. The Manager workspace uses the
+same segmented control as Requests to switch between the need approval queue and
+the department's paginated spending submission queue. The old `/spend-submission`
+entry redirects to the spending tab.
+Tapping a spending queue item opens the request detail. In that context the
+current department head can withdraw a teammate's request in an eligible
+spending stage after entering a reason and confirming. The backend checks
+authorization and the current stage again, and the app refreshes the spending queue.
+The Manager can select requests from a page and open `/spend-submission/review` to
+verify the selection, add required reply notes or reserve reasons, answer the
+current step 1.6 checklist for reserve use, and explicitly confirm the write.
+The same review route supports an individual confirmation for a request already
+awaiting reserve approval. The backend rechecks the budget and returns outcomes
+per request. The app refreshes the queue and never automatically retries writes.
+A GH-3 flag
 is not shown because the current detail contract does not expose it. The mobile app
 does not assume the newer proposed one-step manager-self-request routing has been
 implemented by the backend.

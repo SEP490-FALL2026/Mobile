@@ -7,6 +7,8 @@ import type { NeedDecisionBodyDto } from '@/shared/api/generated/contracts/acces
 import { useSession } from '@/shared/api/session-context'
 import { LIST_PAGE_SIZE } from '@/shared/lib/list-page-size'
 
+import { spendQueueKey } from './use-spend-submission'
+
 // The Manager's assigned queue, one page at a time.
 export function useNeedQueue(page: number, permitted = true) {
   const session = useSession()
@@ -77,6 +79,7 @@ export function useNeedApproval(requestId: string | undefined, permitted = true)
     onSettled: async (_, __, { id }) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['session', 'need-approvals'] }),
+        client.invalidateQueries({ queryKey: spendQueueKey }),
         client.invalidateQueries({ queryKey: ['session', 'notification-need-approval'] }),
         client.invalidateQueries({ queryKey: ['session', 'need-approval-detail', id] }),
         client.invalidateQueries({ queryKey: ['session', 'request', id] }),

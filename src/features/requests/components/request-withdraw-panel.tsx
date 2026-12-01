@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { apiErrorInfo } from '@/shared/api/api-error'
 import { apiErrorMessage, apiSuccessMessage } from '@/shared/api/api-message'
@@ -40,49 +41,82 @@ export function RequestWithdrawButton({ flow }: { flow: RequestWithdrawFlow }) {
 }
 
 // Confirmation popup: nothing is sent until the user confirms.
-export function RequestWithdrawDialog({ flow }: { flow: RequestWithdrawFlow }) {
+export function RequestWithdrawDialog({
+  flow,
+  available,
+  requireReason
+}: {
+  flow: RequestWithdrawFlow
+  available: boolean
+  requireReason: boolean
+}) {
   const { t } = useTranslation()
   const { colors } = useMobileTheme()
   const styles = createStyles(colors)
+  const [reason, setReason] = useState('')
+  const note = reason.trim()
+  const disabled = !available || flow.inFlight || (requireReason && !note)
   return (
     <Modal animationType='fade' onRequestClose={flow.close} statusBarTranslucent transparent visible={flow.confirming}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.backdrop}>
         <View accessibilityViewIsModal style={styles.dialog}>
-          <View style={styles.dialogIcon}>
-            <Feather
-              accessibilityElementsHidden
-              color={colors.danger}
-              importantForAccessibility='no'
-              name='alert-circle'
-              size={26}
-            />
-          </View>
-          <Text accessibilityRole='header' style={styles.dialogTitle}>
-            {t('requests.createLive.confirmWithdraw')}
-          </Text>
-          <Text style={styles.dialogNote}>{t('requests.createLive.withdrawNote')}</Text>
-          <View style={styles.dialogActions}>
-            <PressableFeedback
-              accessibilityRole='button'
-              accessibilityState={{ disabled: flow.inFlight }}
-              disabled={flow.inFlight}
-              onPress={flow.close}
-              style={[styles.cancel, flow.inFlight && styles.disabled]}
-            >
-              <Text style={styles.cancelText}>{t('requests.cancel')}</Text>
-            </PressableFeedback>
-            <PressableFeedback
-              accessibilityRole='button'
-              accessibilityState={{ disabled: flow.inFlight, busy: flow.inFlight }}
-              disabled={flow.inFlight}
-              onPress={flow.confirm}
-              style={[styles.confirm, flow.inFlight && styles.disabled]}
-            >
-              <Text style={styles.confirmText}>{t('requests.createLive.withdrawAction')}</Text>
-            </PressableFeedback>
-          </View>
+          <ScrollView
+            keyboardShouldPersistTaps='handled'
+            style={styles.scroll}
+            contentContainerStyle={styles.dialogContent}
+          >
+            <View style={styles.dialogIcon}>
+              <Feather
+                accessibilityElementsHidden
+                color={colors.danger}
+                importantForAccessibility='no'
+                name='alert-circle'
+                size={26}
+              />
+            </View>
+            <Text accessibilityRole='header' style={styles.dialogTitle}>
+              {t('requests.createLive.confirmWithdraw')}
+            </Text>
+            <Text style={styles.dialogNote}>{t('requests.createLive.withdrawNote')}</Text>
+            {requireReason ? (
+              <View style={styles.reason}>
+                <Text style={styles.label}>{t('manager.submission.withdrawReason')}</Text>
+                <TextInput
+                  accessibilityLabel={t('manager.submission.withdrawReason')}
+                  editable={!flow.inFlight}
+                  maxLength={1000}
+                  multiline
+                  onChangeText={setReason}
+                  style={styles.input}
+                  value={reason}
+                />
+              </View>
+            ) : null}
+            <View style={styles.dialogActions}>
+              <PressableFeedback
+                accessibilityRole='button'
+                accessibilityState={{ disabled: flow.inFlight }}
+                disabled={flow.inFlight}
+                onPress={flow.close}
+                style={[styles.cancel, flow.inFlight && styles.disabled]}
+              >
+                <Text style={styles.cancelText}>{t('requests.cancel')}</Text>
+              </PressableFeedback>
+              <PressableFeedback
+                accessibilityRole='button'
+                accessibilityState={{ disabled, busy: flow.inFlight }}
+                disabled={disabled}
+                onPress={() => {
+                  if (!disabled) flow.confirm(requireReason ? note : undefined)
+                }}
+                style={[styles.confirm, disabled && styles.disabled]}
+              >
+                <Text style={styles.confirmText}>{t('requests.createLive.withdrawAction')}</Text>
+              </PressableFeedback>
+            </View>
+          </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
@@ -147,15 +181,26 @@ const createStyles = (colors: MobileColors) =>
       padding: 24
     },
     dialog: {
-      alignItems: 'center',
       backgroundColor: colors.surface,
       borderCurve: 'continuous',
       borderRadius: 22,
       boxShadow: '0 12px 40px rgba(15, 18, 38, 0.25)',
-      gap: 10,
       maxWidth: 400,
-      padding: 22,
+      maxHeight: '90%',
       width: '100%'
+    },
+    scroll: { flexGrow: 0 },
+    dialogContent: { alignItems: 'center', gap: 10, padding: 22 },
+    reason: { alignSelf: 'stretch', gap: 6 },
+    label: { color: colors.foreground, fontWeight: '600' },
+    input: {
+      borderColor: colors.border,
+      borderRadius: 12,
+      borderWidth: 1,
+      color: colors.foreground,
+      minHeight: 72,
+      padding: 10,
+      textAlignVertical: 'top'
     },
     dialogIcon: {
       alignItems: 'center',

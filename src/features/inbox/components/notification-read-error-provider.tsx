@@ -1,3 +1,4 @@
+import { NoticeProvider } from '@/shared/ui/notice-provider'
 import { createContext, type PropsWithChildren, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
@@ -30,25 +31,31 @@ export function NotificationReadErrorProvider({ children }: PropsWithChildren) {
 
   return (
     <NotificationReadErrorContext.Provider value={(error) => setNotice({ error })}>
-      <View style={styles.root}>
-        {children}
-        {notice ? (
-          <SafeAreaView edges={['top']} style={styles.overlay}>
-            <View style={styles.notice}>
-              <ApiErrorNotice
-                error={notice.error}
-                fallback={t('inbox.live.writeError')}
-                style={styles.message}
-                containerStyle={styles.messageGroup}
-                liveRegion='assertive'
-              />
-              <PressableFeedback accessibilityRole='button' onPress={() => setNotice(undefined)} style={styles.dismiss}>
-                <Text style={styles.dismissText}>{t('inbox.live.dismiss')}</Text>
-              </PressableFeedback>
-            </View>
-          </SafeAreaView>
-        ) : null}
-      </View>
+      <NoticeProvider>
+        <View style={styles.root}>
+          {children}
+          {notice ? (
+            <SafeAreaView edges={['top']} style={styles.overlay}>
+              <View style={styles.notice}>
+                <ApiErrorNotice
+                  error={notice.error}
+                  fallback={t('inbox.live.writeError')}
+                  style={styles.message}
+                  containerStyle={styles.messageGroup}
+                  liveRegion='assertive'
+                />
+                <PressableFeedback
+                  accessibilityRole='button'
+                  onPress={() => setNotice(undefined)}
+                  style={styles.dismiss}
+                >
+                  <Text style={styles.dismissText}>{t('inbox.live.dismiss')}</Text>
+                </PressableFeedback>
+              </View>
+            </SafeAreaView>
+          ) : null}
+        </View>
+      </NoticeProvider>
     </NotificationReadErrorContext.Provider>
   )
 }

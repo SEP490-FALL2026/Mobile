@@ -1,6 +1,7 @@
+import { useNotice } from '@/shared/ui/notice-provider'
 import { Feather } from '@expo/vector-icons'
-import { Redirect, useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { Redirect, useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -20,22 +21,42 @@ import { Pagination } from '@/shared/ui/pagination'
 
 import { useNotificationReadError } from '../components/notification-read-error-provider'
 import { useLiveInbox } from '../hooks/use-live-inbox'
+import { useNotificationAvailability } from '../hooks/use-notification-availability'
 import { notificationDestination, type NotificationDestination } from '../model/notification-destination'
 
 export function LiveInboxScreen() {
   const { colors: mobileColors } = useMobileTheme()
   const styles = createStyles(mobileColors)
   const { t, i18n } = useTranslation()
+  const showPopup = useNotice()
   const pull = useRefreshFeedback()
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
   const [page, setPage] = useState(1)
+  const [openingId, setOpeningId] = useState<string | null>(null)
   const listScroll = useRef<ScrollView>(null)
-  const [webNotice, setWebNotice] = useState(false)
   const opening = useRef(false)
+  const mounted = useRef(true)
+  const focusVersion = useRef(0)
+  useFocusEffect(
+    useCallback(() => {
+      mounted.current = true
+      setOpeningId(null)
+      return () => {
+        mounted.current = false
+        focusVersion.current += 1
+        opening.current = false
+      }
+    }, [])
+  )
   const { list, count, markRead } = useLiveInbox(page)
   const showReadError = useNotificationReadError()
+  const resolveDestination = useNotificationAvailability()
+
+  function showNotice(message: string) {
+    showPopup(message)
+  }
 
   function navigate(target: NotificationDestination) {
     switch (target.type) {
@@ -58,7 +79,7 @@ export function LiveInboxScreen() {
         router.push({ pathname: '/my-software/[softwareId]', params: { softwareId: target.assignmentId } })
         break
       case 'web':
-        setWebNotice(true)
+        showNotice(t('inbox.live.webOnly'))
         break
     }
   }
@@ -66,17 +87,31 @@ export function LiveInboxScreen() {
   async function open(item: NotificationListResponseDtoDataItemsItem) {
     if (opening.current || markRead.isPending) return
     opening.current = true
-    setWebNotice(false)
+    setOpeningId(item.id)
+    const version = focusVersion.current
+    const stillHere = () => mounted.current && focusVersion.current === version
     const target = notificationDestination(item, !profile.isError ? profile.data : undefined)
-    if (!item.readAt) {
-      try {
-        await markRead.mutateAsync(item.id)
-      } catch (failure) {
-        showReadError(failure)
+    try {
+      if (!item.readAt) {
+        try {
+          await markRead.mutateAsync(item.id)
+        } catch (failure) {
+          showReadError(failure)
+        }
+      }
+      if (!stillHere()) return
+      const destination = await resolveDestination(target)
+      if (!stillHere()) return
+      if (destination.type === 'notice') showNotice(t(destination.messageKey))
+      else navigate(destination)
+    } catch {
+      if (stillHere()) showNotice(t('inbox.live.openError'))
+    } finally {
+      if (stillHere()) {
+        opening.current = false
+        setOpeningId(null)
       }
     }
-    opening.current = false
-    navigate(target)
   }
 
   if (session.state === 'anonymous') return <Redirect href='/' />
@@ -146,11 +181,6 @@ export function LiveInboxScreen() {
           {markRead.isError && markRead.variables === null ? (
             <ApiErrorNotice error={markRead.error} fallback={t('inbox.live.writeError')} style={styles.error} />
           ) : null}
-          {webNotice ? (
-            <Text accessibilityRole='alert' style={styles.muted}>
-              {t('inbox.live.webOnly')}
-            </Text>
-          ) : null}
           {session.state === 'loading' || list.isLoading ? <LoadingState label={t('inbox.live.loading')} /> : null}
           {list.isError ? (
             <View style={styles.card}>
@@ -198,8 +228,8 @@ export function LiveInboxScreen() {
                 accessibilityLabel={t('inbox.live.openNamed', {
                   name: title
                 })}
-                accessibilityState={{ disabled: markRead.isPending, busy: markRead.isPending }}
-                disabled={markRead.isPending}
+                accessibilityState={{ disabled: markRead.isPending || openingId !== null, busy: openingId === item.id }}
+                disabled={markRead.isPending || openingId !== null}
                 onPress={() => void open(item)}
                 style={[styles.card, !item.readAt && styles.unread]}
               >
@@ -211,6 +241,11 @@ export function LiveInboxScreen() {
                   />
                   <View style={styles.itemCopy}>
                     <Text style={styles.itemTitle}>{title}</Text>
+                    {openingId === item.id ? (
+                      <Text accessibilityRole='progressbar' style={styles.muted}>
+                        {t('inbox.live.opening')}
+                      </Text>
+                    ) : null}
                     {typeof item.message === 'string' && item.message.length > 0 ? (
                       <Text style={styles.muted}>{item.message}</Text>
                     ) : null}
