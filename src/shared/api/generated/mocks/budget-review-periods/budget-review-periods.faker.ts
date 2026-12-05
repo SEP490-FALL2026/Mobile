@@ -12,14 +12,16 @@ import type {
   BudgetReviewPeriodClose201,
   BudgetReviewPeriodGet200,
   BudgetReviewPeriodList200,
-  BudgetReviewPeriodSign200
+  BudgetReviewPeriodSign200,
+  BudgetReviewPeriodSignChallengeCreate201
 } from '../../contracts'
 
 import {
   getExplainedLineResponseDtoResponseMock,
   getReviewPeriodDetailResponseDtoResponseMock,
   getReviewPeriodListResponseDtoResponseMock,
-  getReviewPeriodResponseDtoResponseMock
+  getReviewPeriodResponseDtoResponseMock,
+  getReviewSigningChallengeResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
 export const getBudgetReviewPeriodCloseResponseMock = (): BudgetReviewPeriodClose201 => ({
@@ -34,6 +36,11 @@ export const getBudgetReviewPeriodListResponseMock = (): BudgetReviewPeriodList2
 
 export const getBudgetReviewPeriodGetResponseMock = (): BudgetReviewPeriodGet200 => ({
   ...{ ...getReviewPeriodDetailResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getBudgetReviewPeriodSignChallengeCreateResponseMock = (): BudgetReviewPeriodSignChallengeCreate201 => ({
+  ...{ ...getReviewSigningChallengeResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

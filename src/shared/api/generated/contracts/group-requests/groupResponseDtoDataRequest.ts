@@ -16,6 +16,7 @@ import type { GroupResponseDtoDataRequestLimitExemption } from './groupResponseD
 import type { GroupResponseDtoDataRequestNeedDecision } from './groupResponseDtoDataRequestNeedDecision'
 import type { GroupResponseDtoDataRequestNeedStep } from './groupResponseDtoDataRequestNeedStep'
 import type { GroupResponseDtoDataRequestPlan } from './groupResponseDtoDataRequestPlan'
+import type { GroupResponseDtoDataRequestPlanSwitch } from './groupResponseDtoDataRequestPlanSwitch'
 import type { GroupResponseDtoDataRequestPolicy } from './groupResponseDtoDataRequestPolicy'
 import type { GroupResponseDtoDataRequestPricing } from './groupResponseDtoDataRequestPricing'
 import type { GroupResponseDtoDataRequestProposal } from './groupResponseDtoDataRequestProposal'
@@ -65,6 +66,8 @@ export type GroupResponseDtoDataRequest = {
   serviceAccount: GroupResponseDtoDataRequestServiceAccount
   /** @nullable */
   limitExemption: GroupResponseDtoDataRequestLimitExemption
+  /** @nullable */
+  planSwitch: GroupResponseDtoDataRequestPlanSwitch
   /** @nullable */
   renewal: GroupResponseDtoDataRequestRenewal
   /** @nullable */

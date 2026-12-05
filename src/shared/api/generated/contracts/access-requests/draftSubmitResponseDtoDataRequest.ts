@@ -16,6 +16,7 @@ import type { DraftSubmitResponseDtoDataRequestLimitExemption } from './draftSub
 import type { DraftSubmitResponseDtoDataRequestNeedDecision } from './draftSubmitResponseDtoDataRequestNeedDecision'
 import type { DraftSubmitResponseDtoDataRequestNeedStep } from './draftSubmitResponseDtoDataRequestNeedStep'
 import type { DraftSubmitResponseDtoDataRequestPlan } from './draftSubmitResponseDtoDataRequestPlan'
+import type { DraftSubmitResponseDtoDataRequestPlanSwitch } from './draftSubmitResponseDtoDataRequestPlanSwitch'
 import type { DraftSubmitResponseDtoDataRequestPolicy } from './draftSubmitResponseDtoDataRequestPolicy'
 import type { DraftSubmitResponseDtoDataRequestPricing } from './draftSubmitResponseDtoDataRequestPricing'
 import type { DraftSubmitResponseDtoDataRequestProposal } from './draftSubmitResponseDtoDataRequestProposal'
@@ -65,6 +66,8 @@ export type DraftSubmitResponseDtoDataRequest = {
   serviceAccount: DraftSubmitResponseDtoDataRequestServiceAccount
   /** @nullable */
   limitExemption: DraftSubmitResponseDtoDataRequestLimitExemption
+  /** @nullable */
+  planSwitch: DraftSubmitResponseDtoDataRequestPlanSwitch
   /** @nullable */
   renewal: DraftSubmitResponseDtoDataRequestRenewal
   /** @nullable */

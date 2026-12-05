@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
-import { Alert, BackHandler, Platform } from 'react-native'
+import { Alert, BackHandler, Platform, StyleSheet } from 'react-native'
 
 import {
   LiveSpendingApprovalsScreen,
@@ -18,11 +18,6 @@ import {
   spendApprovalList
 } from '@/shared/api/generated/api/spend-approvals/spend-approvals'
 import type { PolicyStepGet200 } from '@/shared/api/generated/contracts/policies'
-import type {
-  AccessRequestLineList200,
-  LinesResponseDtoDataItemsItem,
-  SpendApprovalLineDecide200
-} from '@/shared/api/generated/contracts/group-requests'
 import type { SpendApprovalDecide200, SpendApprovalGet200 } from '@/shared/api/generated/contracts/spend-approvals'
 import { setAppLanguage } from '@/shared/i18n/i18n'
 import { accessRequestGet } from '@/shared/api/generated/api/access-requests/access-requests'
@@ -54,7 +49,10 @@ const mockProfile = {
 
 jest.mock('@/shared/ui/notice-provider', () => ({
   NoticeProvider: ({ children }: { children: React.ReactNode }) => children,
-  useNotice: () => (message: string) => require('react-native').Alert.alert('Th?ng b?o', message, [{ text: '??ng' }])
+  useNotice: () => (message: string) =>
+    jest
+      .requireActual<typeof import('react-native')>('react-native')
+      .Alert.alert('Thông báo', message, [{ text: 'Đóng' }])
 }))
 jest.mock('expo-router', () => ({
   Redirect: (props: { href: string }) => {
@@ -127,7 +125,17 @@ function makeApprovalDetail(lineCount = 1, group = lineCount > 1): SpendApproval
           budgetYear: 2026
         },
         need: null,
-        cost: null,
+        cost: {
+          basis: 'NOT_APPLICABLE',
+          label: 'NOT_APPLICABLE',
+          taxGroup: null,
+          preTax: { amount: '0', currency: 'VND' },
+          tax: { amount: '0', currency: 'VND' },
+          deductibleTax: { amount: '0', currency: 'VND' },
+          nonDeductibleTax: { amount: '0', currency: 'VND' },
+          estimatedCost: { amount: '0', currency: 'VND' },
+          totalPayable: { amount: '0', currency: 'VND' }
+        },
         termCost: null,
         assessment: null,
         decision: null,
@@ -155,24 +163,6 @@ function returnedApproval(detail: SpendApprovalGet200): SpendApprovalGet200 {
   }
 }
 
-function makeWaitingLine(employeeId: string, fullName: string): LinesResponseDtoDataItemsItem {
-  return {
-    employee: { employeeId, employeeCode: employeeId, fullName },
-    position: 1,
-    state: 'NEED_CONFIRMED',
-    needStep: { id: 'step-1', state: 'APPROVED', assignee: null },
-    expectedEndDate: null,
-    needDecision: null,
-    spendDecision: null,
-    cost: null,
-    share: null,
-    endedAt: null,
-    endedBy: null,
-    endReason: null,
-    cancelCause: null
-  }
-}
-
 function renderWithClient(element: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } }
@@ -187,7 +177,7 @@ const renderDecision = (requestId: string) => renderWithClient(<SpendingDecision
 test.each([
   ['Duyệt', 'APPROVE', 'Duyệt khoản chi này?'],
   ['Từ chối', 'REJECT', 'Từ chối khoản chi này?'],
-  ['Trả về trưởng bộ phận', 'RETURN', 'Trả về yêu cầu này?']
+  ['Trả về trưởng phòng', 'RETURN', 'Trả về yêu cầu này?']
 ])('requires popup confirmation before the spending approver sends %s', async (label, outcome, title) => {
   jest.mocked(spendApprovalDecide).mockImplementation(() => new Promise(() => undefined))
   const requestId = '01234567-89ab-cdef-0123-456789abcdef'
@@ -196,10 +186,7 @@ test.each([
   await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
   await fireEvent.press(screen.getByRole('button', { name: label }))
   if (outcome !== 'APPROVE')
-    await fireEvent.changeText(
-      screen.getByLabelText('Lý do (bắt buộc trừ khi checklist có câu trả lời Không)'),
-      'Cần xem lại.'
-    )
+    await fireEvent.changeText(screen.getByLabelText('Lý do (có thể để trống nếu đã trả lời “Không”)'), 'Cần xem lại.')
   await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định riêng lẻ' }))
   expect(spendApprovalDecide).not.toHaveBeenCalled()
   screen.getByText(title)
@@ -269,6 +256,8 @@ beforeEach(async () => {
             primaryCode: 'CLOSED_OR_EXPIRED_BUDGET_PERIOD',
             outcome: 'BLOCKED',
             nextYearBudget: null,
+            reserveDraw: null,
+            reserveDrawCap: null,
             batchId: null
           }
         ],
@@ -416,6 +405,28 @@ test('shows a request only after finding it in the assigned queue, then opens th
   expect(spendApprovalDecide).not.toHaveBeenCalled()
 })
 
+test('shows the missing tax profile notice using the full summary width', async () => {
+  const detail = makeApprovalDetail()
+  const approval = detail.data!.spendApproval
+  jest.mocked(spendApprovalGet).mockResolvedValueOnce({
+    status: 200,
+    headers: new Headers(),
+    data: { ...detail, data: { spendApproval: { ...approval, cost: { ...approval.cost!, basis: 'NO_PROFILE' } } } }
+  })
+  const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
+  const notice = await screen.findByText('Nhà cung cấp chưa có hồ sơ thuế. Thuế ước tính bằng 0.')
+  expect(StyleSheet.flatten(notice.parent?.props.style)?.flexDirection).not.toBe('row')
+  screen.getByText('6 tháng')
+})
+
+test('clears unanswered spending questions when the bulk selection is undone', async () => {
+  const screen = await renderDecision('01234567-89ab-cdef-0123-456789abcdef')
+  await fireEvent.press(await screen.findByText('Chọn Có cho tất cả'))
+  screen.getByText('Đã trả lời 1/1 câu hỏi')
+  await fireEvent.press(screen.getByRole('button', { name: 'Bỏ chọn Có cho tất cả', selected: true }))
+  expect(screen.getByText('Đã trả lời 0/1 câu hỏi')).toBeVisible()
+})
+
 test('shows the estimated vendor charge until renewal when provided', async () => {
   const detail = makeApprovalDetail()
   if (!detail.data) throw new Error('Missing test approval')
@@ -489,157 +500,113 @@ test('blocks approval after a No answer', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Không' }))
 
   expect(screen.getByRole('button', { name: 'Duyệt' }).props.accessibilityState?.disabled).toBe(true)
-  screen.getByText('Câu trả lời Không chặn phê duyệt. Bạn có thể từ chối hoặc trả về yêu cầu.')
+  screen.getByText('Có câu trả lời “Không” nên không thể duyệt. Bạn có thể từ chối hoặc trả về yêu cầu.')
   expect(spendApprovalGet).toHaveBeenCalledWith('01234567-89ab-cdef-0123-456789abcdef', expect.anything())
   expect(spendApprovalDecide).not.toHaveBeenCalled()
 })
 
-test('returns every waiting group line in one confirmed decision', async () => {
+test.each([1, 2])('keeps an assigned group with %i members read-only', async (lineCount) => {
   const requestId = '01234567-89ab-cdef-0123-456789abcdef'
-  const approvalDetail = makeApprovalDetail(2)
-  const lines = [makeWaitingLine('employee-1', 'Employee One'), makeWaitingLine('employee-2', 'Employee Two')]
   jest.mocked(spendApprovalGet).mockResolvedValue({
     status: 200,
     headers: new Headers(),
-    data: approvalDetail
-  })
-  const lineResponse: AccessRequestLineList200 = {
-    success: true,
-    messageText: null,
-    message: 'ACCESS_REQUEST.LINES',
-    data: { items: lines, pagination: { page: 1, pageSize: 100, totalItems: 2, totalPages: 1 } }
-  }
-  jest.mocked(accessRequestLineList).mockResolvedValue({
-    status: 200,
-    headers: new Headers(),
-    data: lineResponse
-  })
-  jest.mocked(spendApprovalLineDecide).mockResolvedValue({
-    status: 200,
-    headers: new Headers(),
-    data: returnedApproval(approvalDetail) satisfies SpendApprovalLineDecide200
+    data: makeApprovalDetail(lineCount, true)
   })
 
-  const screen = await renderDecision(requestId)
-  await screen.findByText('Employee One')
-  await screen.findByText('Employee Two')
-  await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Trả về trưởng bộ phận' }))
-  await fireEvent.changeText(
-    screen.getByLabelText('Lý do (bắt buộc trừ khi checklist có câu trả lời Không)'),
-    'Budget review required'
-  )
-  await confirmAndSend(screen)
+  const detail = await renderDetail(requestId)
+  await detail.findByText('Yêu cầu nhóm được quyết định trên web.')
+  expect(detail.queryByRole('button', { name: 'Ra quy?t ??nh' })).toBeNull()
+  await detail.unmount()
 
-  await waitFor(() =>
-    expect(spendApprovalLineDecide).toHaveBeenCalledWith(
-      requestId,
-      {
-        lines: [
-          { employeeId: 'employee-1', decision: 'RETURN', reason: 'Budget review required' },
-          { employeeId: 'employee-2', decision: 'RETURN', reason: 'Budget review required' }
-        ],
-        checklist: {
-          policyVersionId: '41234567-89ab-cdef-0123-456789abcdef',
-          answers: [{ itemCode: '1.7-01', answer: 'YES' }]
-        }
-      },
-      expect.anything()
-    )
-  )
+  const decision = await renderDecision(requestId)
+  await decision.findByText('Yêu cầu nhóm được quyết định trên web.')
+  expect(decision.queryByText('Checklist question')).toBeNull()
+  expect(decision.queryByRole('button', { name: 'Duy?t' })).toBeNull()
+  expect(policyStepGet).not.toHaveBeenCalled()
+  expect(accessRequestLineList).not.toHaveBeenCalled()
+  expect(spendApprovalLineDecide).not.toHaveBeenCalled()
   expect(spendApprovalDecide).not.toHaveBeenCalled()
-  await screen.findByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')
 })
 
-test('uses the group endpoint when only one person remains in a group', async () => {
-  const requestId = '01234567-89ab-cdef-0123-456789abcdef'
-  const approvalDetail = makeApprovalDetail(1, true)
-  jest.mocked(spendApprovalGet).mockResolvedValue({ status: 200, headers: new Headers(), data: approvalDetail })
-  jest.mocked(accessRequestLineList).mockResolvedValue({
-    status: 200,
-    headers: new Headers(),
-    data: {
-      success: true,
-      messageText: null,
-      message: 'ACCESS_REQUEST.LINES',
-      data: {
-        items: [makeWaitingLine('employee-1', 'Employee One')],
-        pagination: { page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }
-      }
-    }
-  })
-  jest.mocked(spendApprovalLineDecide).mockResolvedValue({
-    status: 200,
-    headers: new Headers(),
-    data: returnedApproval(approvalDetail)
-  })
-
-  const screen = await renderDecision(requestId)
-  await screen.findByText('Employee One')
-  await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Trả về trưởng bộ phận' }))
-  await fireEvent.changeText(
-    screen.getByLabelText('Lý do (bắt buộc trừ khi checklist có câu trả lời Không)'),
-    'Needs review'
-  )
-  await confirmAndSend(screen)
-  await waitFor(() =>
-    expect(spendApprovalLineDecide).toHaveBeenCalledWith(
-      requestId,
-      expect.objectContaining({ lines: [{ employeeId: 'employee-1', decision: 'RETURN', reason: 'Needs review' }] }),
-      expect.anything()
-    )
-  )
-  expect(spendApprovalDecide).not.toHaveBeenCalled()
-  await screen.findByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')
-})
-
-test('does not report a group approval as successful when its request state is inconsistent', async () => {
-  const detail = makeApprovalDetail(1, true)
+test.each([
+  ['NO_PROFILE', 'Nhà cung cấp chưa có hồ sơ thuế. Thuế ước tính bằng 0.'],
+  ['NO_PRICE', 'Chưa có giá'],
+  ['NOT_APPLICABLE', 'Không áp dụng']
+] as const)('shows %s as a status and hides placeholder tax amounts', async (basis, label) => {
+  const detail = makeApprovalDetail()
   if (!detail.data) throw new Error('Missing test approval')
-  const approval = detail.data.spendApproval
-  jest.mocked(spendApprovalGet).mockResolvedValue({ status: 200, headers: new Headers(), data: detail })
-  jest.mocked(accessRequestLineList).mockResolvedValue({
-    status: 200,
-    headers: new Headers(),
-    data: {
-      success: true,
-      messageText: null,
-      message: 'ACCESS_REQUEST.LINES',
-      data: {
-        items: [makeWaitingLine('employee-1', 'Employee One')],
-        pagination: { page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }
-      }
-    }
-  })
-  jest.mocked(spendApprovalLineDecide).mockResolvedValue({
+  const zero = { amount: '0', currency: 'VND' }
+  jest.mocked(spendApprovalGet).mockResolvedValueOnce({
     status: 200,
     headers: new Headers(),
     data: {
       ...detail,
       data: {
         spendApproval: {
-          ...approval,
-          step: { ...approval.step, state: 'APPROVED' },
-          decision: {
-            decision: 'APPROVED',
-            reason: null,
-            decidedAt: '2026-11-18T00:00:00.000Z',
-            decidedBy: approval.request.requester
+          ...detail.data.spendApproval,
+          cost: {
+            basis,
+            label: basis,
+            taxGroup: null,
+            estimatedCost: zero,
+            preTax: zero,
+            tax: zero,
+            deductibleTax: zero,
+            nonDeductibleTax: zero,
+            totalPayable: zero
           }
         }
       }
     }
   })
-  const screen = await renderDecision('01234567-89ab-cdef-0123-456789abcdef')
-  await screen.findByText('Employee One')
-  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục với các quyết định riêng lẻ' }))
-  await confirmAndSend(screen)
-  await screen.findByText('Máy chủ chưa xác nhận kết quả. Không thử gửi lại; hãy tải hàng đợi và kiểm tra trạng thái.')
-  expect(spendApprovalLineDecide).toHaveBeenCalledTimes(1)
-  expect(screen.queryByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')).toBeNull()
+
+  const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
+  await screen.findByText(label)
+  expect(screen.queryByText(/0\s*₫/)).toBeNull()
+})
+
+test('shows reserve draw and its cap from the first check without exposing the snapshot identifier', async () => {
+  const detail = makeApprovalDetail()
+  if (!detail.data) throw new Error('Missing test approval')
+  const money = (amount: string) => ({ amount, currency: 'VND' })
+  const checkId = '81234567-89ab-cdef-0123-456789abcdef'
+  jest.mocked(spendApprovalGet).mockResolvedValueOnce({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      ...detail,
+      data: {
+        spendApproval: {
+          ...detail.data.spendApproval,
+          budgetSnapshot: {
+            year: 2026,
+            base: null,
+            reserve: money('9000'),
+            spent: null,
+            committed: null,
+            pending: null,
+            remainingBase: null,
+            remainingWithReserve: null,
+            outcome: 'BLOCKED',
+            blockedReasons: ['RESERVE_DRAW_OVER_CAP'],
+            overBy: null,
+            overBaseBy: null,
+            reserveDraw: money('1900'),
+            reserveDrawCap: money('1800'),
+            reserveConfirmation: null,
+            decisionSnapshotCheckId: checkId,
+            computedAt: '2026-11-18T00:00:00.000Z'
+          }
+        }
+      }
+    }
+  })
+
+  const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
+  await screen.findByText('Phần lấy từ dự phòng')
+  expect(screen.getByText(/1\.900\s*₫/)).toBeTruthy()
+  expect(screen.getByText(/1\.800\s*₫/)).toBeTruthy()
+  expect(screen.queryByText(checkId)).toBeNull()
 })
 
 test('confirms a returned individual request without a spend decision record', async () => {
@@ -652,11 +619,8 @@ test('confirms a returned individual request without a spend decision record', a
   const screen = await renderDecision(requestId)
   await screen.findByText('Checklist question')
   await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Trả về trưởng bộ phận' }))
-  await fireEvent.changeText(
-    screen.getByLabelText('Lý do (bắt buộc trừ khi checklist có câu trả lời Không)'),
-    'Needs review'
-  )
+  await fireEvent.press(screen.getByRole('button', { name: 'Trả về trưởng phòng' }))
+  await fireEvent.changeText(screen.getByLabelText('Lý do (có thể để trống nếu đã trả lời “Không”)'), 'Needs review')
   await confirmAndSend(screen)
   await screen.findByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')
   expect(spendApprovalDecide).toHaveBeenCalledTimes(1)
@@ -676,12 +640,73 @@ test('returns a one-step request to its requester', async () => {
   await screen.findByText('Checklist question')
   await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Trả về người yêu cầu' }))
-  await fireEvent.changeText(
-    screen.getByLabelText('Lý do (bắt buộc trừ khi checklist có câu trả lời Không)'),
-    'Needs review'
-  )
+  await fireEvent.changeText(screen.getByLabelText('Lý do (có thể để trống nếu đã trả lời “Không”)'), 'Needs review')
   await confirmAndSend(screen)
   await screen.findByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')
+})
+
+test('requires an explicit acknowledgement before resending the original approval with its cross-check confirmation', async () => {
+  const requestId = '01234567-89ab-cdef-0123-456789abcdef'
+  const policy = await jest.mocked(policyStepGet)('POL-MF1', '1.7')
+  if (!policy.data.data) throw new Error('Missing test policy')
+  jest.mocked(policyStepGet).mockResolvedValue({
+    ...policy,
+    data: {
+      ...policy.data,
+      data: {
+        ...policy.data.data,
+        step: {
+          ...policy.data.data.step,
+          checklist: [{ code: '1.7-08', text: 'Checklist question', check: 'PERSON' }]
+        }
+      }
+    }
+  })
+  jest.mocked(spendApprovalDecide).mockRejectedValueOnce({
+    status: 422,
+    info: {
+      error: {
+        code: 'POLICY.CROSS_CHECK_UNCONFIRMED',
+        details: {
+          mismatches: [
+            {
+              requestId,
+              questionCode: '1.7-08',
+              heldPlans: [{ planName: 'Plan A' }, { planName: 'Plan B' }],
+              groupName: 'Design'
+            }
+          ]
+        }
+      }
+    }
+  })
+
+  const screen = await renderDecision(requestId)
+  await screen.findByText('Checklist question')
+  await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt' }))
+  await confirmAndSend(screen)
+  await screen.findByText(/Beneficiary.*Plan A, Plan B.*Design/)
+  expect(screen.getByRole('button', { name: 'Gửi quyết định duyệt' })).toBeDisabled()
+  expect(spendApprovalDecide).toHaveBeenCalledTimes(1)
+
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Vẫn duyệt' }))
+  await fireEvent.changeText(screen.getByLabelText('Ghi chú (không bắt buộc)'), '  Plan A will be removed.  ')
+  await fireEvent.press(screen.getByRole('button', { name: 'Gửi quyết định duyệt' }))
+  await screen.findByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')
+  expect(spendApprovalDecide).toHaveBeenCalledTimes(2)
+  expect(spendApprovalDecide).toHaveBeenLastCalledWith(
+    requestId,
+    {
+      decision: 'APPROVE',
+      checklist: {
+        policyVersionId: '41234567-89ab-cdef-0123-456789abcdef',
+        answers: [{ itemCode: '1.7-08', answer: 'YES' }]
+      },
+      confirmations: [{ requestId, questionCode: '1.7-08', note: 'Plan A will be removed.' }]
+    },
+    expect.anything()
+  )
 })
 
 test('requires a different verified policy version before a manual retry', async () => {
@@ -696,7 +721,7 @@ test('requires a different verified policy version before a manual retry', async
   await fireEvent.press(screen.getByRole('button', { name: 'Có' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt' }))
   await confirmAndSend(screen)
-  await screen.findByText('Chính sách đã thay đổi trước khi ghi nhận quyết định. Tải checklist hiện tại và xem lại.')
+  await screen.findByText('Chính sách vừa thay đổi. Hãy tải lại câu hỏi kiểm tra trước khi quyết định.')
   await fireEvent.press(screen.getByRole('button', { name: 'Tải lại chính sách và yêu cầu hiện tại' }))
   await screen.findByText('Không thể xác minh chính sách hoặc yêu cầu được giao. Hãy tải lại hoặc về hàng đợi.')
   expect(spendApprovalDecide).toHaveBeenCalledTimes(1)
@@ -719,9 +744,9 @@ test('requires a different verified policy version before a manual retry', async
 test.each([
   [
     409,
-    'Máy chủ đã kiểm tra lại ngân sách và trả yêu cầu về người gửi hoặc trưởng bộ phận. Chưa có quyết định nào được ghi nhận.'
+    'Sau khi kiểm tra lại ngân sách, hệ thống đã trả yêu cầu về cho người gửi hoặc trưởng phòng. Chưa có quyết định nào được lưu.'
   ],
-  [500, 'Máy chủ chưa xác nhận kết quả. Không thử gửi lại; hãy tải hàng đợi và kiểm tra trạng thái.']
+  [500, 'Chưa rõ quyết định đã được lưu hay chưa. Hãy kiểm tra trạng thái trong danh sách trước khi gửi lại.']
 ])('uses HTTP status %i to distinguish a confirmed return from an uncertain failure', async (status, message) => {
   jest.mocked(spendApprovalDecide).mockRejectedValueOnce({
     status,
@@ -757,7 +782,9 @@ test('locks navigation while a decision is in flight and never reports an incons
     expect(mockPreventRemove).toHaveBeenLastCalledWith(true)
   })
   await act(() => resolveDecision({ status: 200, headers: new Headers(), data: makeApprovalDetail() }))
-  await screen.findByText('Máy chủ chưa xác nhận kết quả. Không thử gửi lại; hãy tải hàng đợi và kiểm tra trạng thái.')
+  await screen.findByText(
+    'Chưa rõ quyết định đã được lưu hay chưa. Hãy kiểm tra trạng thái trong danh sách trước khi gửi lại.'
+  )
   expect(screen.queryByText('Đã gửi quyết định. Hàng đợi sẽ được tải lại.')).toBeNull()
   expect(spendApprovalDecide).toHaveBeenCalledTimes(1)
 })
@@ -789,7 +816,7 @@ test('blocks Android system exit on the last route while a decision is in flight
     await waitFor(() => expect(back()).toBe(true))
     await act(() => resolveDecision({ status: 200, headers: new Headers(), data: makeApprovalDetail() }))
     await screen.findByText(
-      'Máy chủ chưa xác nhận kết quả. Không thử gửi lại; hãy tải hàng đợi và kiểm tra trạng thái.'
+      'Chưa rõ quyết định đã được lưu hay chưa. Hãy kiểm tra trạng thái trong danh sách trước khi gửi lại.'
     )
     await waitFor(() => expect(back()).toBe(false))
     screen.unmount()

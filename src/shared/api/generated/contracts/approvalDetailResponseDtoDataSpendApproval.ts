@@ -25,7 +25,6 @@ export type ApprovalDetailResponseDtoDataSpendApproval = {
   request: ApprovalDetailResponseDtoDataSpendApprovalRequest
   /** @nullable */
   need: ApprovalDetailResponseDtoDataSpendApprovalNeed
-  /** @nullable */
   cost: ApprovalDetailResponseDtoDataSpendApprovalCost
   /** @nullable */
   termCost: ApprovalDetailResponseDtoDataSpendApprovalTermCost

@@ -11,5 +11,6 @@ export type SubscriptionPageResponseDtoDataItemsItemTaxEstimateLabel =
 
 export const SubscriptionPageResponseDtoDataItemsItemTaxEstimateLabel = {
   ESTIMATE: 'ESTIMATE',
-  ESTIMATE_NO_PROFILE: 'ESTIMATE_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE',
+  NO_PRICE: 'NO_PRICE'
 } as const

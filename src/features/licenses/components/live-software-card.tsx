@@ -21,7 +21,7 @@ export function LiveSoftwareCard({
   const { t, i18n } = useTranslation()
   const status = Object.values(MySoftwarePageResponseDtoDataItemsItemStatus).includes(item.status)
     ? t(`licenses.live.status.${item.status}`)
-    : t('licenses.live.unknownStatus', { status: item.status })
+    : t('licenses.live.unknownStatus')
   const formatDate = (value: string) => {
     const date = new Date(`${value}T00:00:00Z`)
     return Number.isNaN(date.getTime())

@@ -11,6 +11,7 @@ import type { NeedDecisionBodyDto } from '@/shared/api/generated/contracts/acces
 import { apiErrorMessage, apiSuccessMessage } from '@/shared/api/api-message'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
+import { toggleChecklistYes, type ChecklistSelection } from '@/shared/lib/checklist-answers'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { BackButton } from '@/shared/ui/back-button'
 import { ChecklistQuestion } from '@/shared/ui/checklist-question'
@@ -22,14 +23,20 @@ import { LoadingState } from '@/shared/ui/loading-state'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { KeyboardAwareScrollView } from '@/shared/ui/keyboard-aware-scroll-view'
 
-import { ManagerGroupDecision } from '../components/manager-group-decision'
+import { readPolicyCrossCheck, type PolicyConfirmation } from '@/entities/access-request/policy-cross-check'
+import { PolicyCrossCheckNotice } from '@/entities/access-request/policy-cross-check-notice'
+
+import { useSpendSubmission } from '../hooks/use-spend-submission'
 import { createNeedApprovalStyles } from '../components/need-approval-styles'
 import { useAssignedNeedApproval, useNeedApproval } from '../hooks/use-live-need-approvals'
-import { isDecidableNeedType } from '../model/group-need-decision.model'
-import { decisionRefusal, isOpenNeedStep, policyVersionChanged } from '../model/need-decision.model'
+import {
+  decisionRefusal,
+  isDecidableNeedType,
+  isOpenNeedStep,
+  policyVersionChanged
+} from '../model/need-decision.model'
 
-// The need decision for one assigned request: outcome, policy 1.2 checklist and reason (or, for a group, person
-// by person). Confirmed explicitly, sent once and never retried.
+// The outcome, policy checklist and reason for one assigned individual request.
 export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const { colors: mobileColors } = useMobileTheme()
   const styles = createNeedApprovalStyles(mobileColors)
@@ -37,15 +44,13 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
-  const isManager = !!profile.data?.roles.includes('MANAGER') && !profile.isError
+  const isManager = profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER' && !profile.isError
   const hasScope = isManager && !!profile.data?.managerScope
   const [checklistOpen, setChecklistOpen] = useState(true)
   const [choice, setChoice] = useState<'APPROVE' | 'REJECT' | 'RETURN'>()
-  const [response, setResponse] = useState<{ version: string; answers: Record<string, 'YES' | 'NO'> }>()
+  const [response, setResponse] = useState<ChecklistSelection & { version: string }>()
   const [reason, setReason] = useState('')
   const [validation, setValidation] = useState(false)
-  const [groupBusy, setGroupBusy] = useState(false)
-  const [groupDone, setGroupDone] = useState(false)
   const [recoveryBusy, setRecoveryBusy] = useState(false)
   const [recoveryError, setRecoveryError] = useState(false)
   const [recoveryFailure, setRecoveryFailure] = useState<unknown>()
@@ -56,7 +61,12 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const item = assigned.data
   const decidable = !!item && isDecidableNeedType(item.type) && item.stepKind === 'NEED'
   const { detail, policy, decision } = useNeedApproval(decidable ? requestId : undefined, hasScope)
-  const request = detail.data
+  const spend = useSpendSubmission()
+  const canSubmitSpend = decision.isSuccess && decision.data.state === 'AWAITING_SPEND_SUBMISSION'
+  const spendStarted = useRef(false)
+  const spendResult = spend.data
+  const mismatch = decision.isError ? readPolicyCrossCheck(decision.error, requestId) : undefined
+  const request = decision.data ?? detail.data
   const checklist = policy.data?.step.checklist
   const answers = response && response.version === policy.data?.policyVersionId ? response.answers : {}
   const complete =
@@ -68,8 +78,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   const hasNo = checklist?.some((entry) => entry.check === 'PERSON' && answers[entry.code] === 'NO') ?? false
   const open = !!item && !!request && !detail.isError && isOpenNeedStep(request, item)
   const canDecide = hasScope && open && request?.type !== 'GROUP_GRANT'
-  const canDecideGroup = (hasScope && open && request?.type === 'GROUP_GRANT') || groupDone
-  const inFlight = decision.isPending || groupBusy || (sent.current && !decision.isError && !decision.isSuccess)
+  const inFlight = decision.isPending || spend.isPending || (sent.current && !decision.isError && !decision.isSuccess)
   usePreventRemove(inFlight, () => undefined)
   useFocusEffect(
     useCallback(() => {
@@ -83,6 +92,45 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
   )
   const locked = inFlight || decision.isError || decision.isSuccess
   const refusal = decision.isError ? decisionRefusal(decision.error) : undefined
+
+  function submitSpend() {
+    if (!hasScope || !canSubmitSpend || spendStarted.current) return
+    spendStarted.current = true
+    spend.mutate(
+      { kind: 'batch', body: { requestIds: [requestId] } },
+      {
+        onSuccess: (result) => {
+          if (result.outcome === 'AWAITING_RESERVE_CONFIRMATION')
+            router.push({ pathname: '/spend-submission/review', params: { requestId } })
+        }
+      }
+    )
+  }
+
+  function confirmCrossCheck(confirmation: PolicyConfirmation) {
+    const original = decision.variables
+    if (
+      !mismatch ||
+      !original ||
+      original.body.decision !== 'APPROVE' ||
+      !canDecide ||
+      decision.isPending ||
+      policy.isError ||
+      policy.isFetching ||
+      detail.isFetching ||
+      assigned.isFetching ||
+      original.body.checklist.policyVersionId !== policy.data?.policyVersionId
+    )
+      return
+    sent.current = true
+    decision.mutate({ ...original, body: { ...original.body, confirmations: [confirmation] } })
+  }
+
+  function reviewCrossCheck() {
+    sent.current = false
+    decision.reset()
+    setChoice(undefined)
+  }
   const blocked = locked || !canDecide || !complete || (choice === 'APPROVE' && hasNo)
   const confirmationReady =
     !!pendingDecision &&
@@ -185,9 +233,9 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
             </Text>
           ) : null}
         </View>
-        {!hasScope || assigned.isPending || (decidable && detail.isPending) ? (
+        {!decision.isSuccess && (!hasScope || assigned.isPending || (decidable && detail.isPending)) ? (
           <LoadingState label={t('manager.live.loading')} />
-        ) : assigned.isError ? (
+        ) : !decision.isSuccess && assigned.isError ? (
           <View style={styles.card}>
             <ApiErrorNotice
               error={assigned.error}
@@ -198,11 +246,11 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           </View>
-        ) : !decidable ? (
+        ) : !decidable && !decision.isSuccess ? (
           <Text accessibilityRole='alert' style={styles.error}>
             {t('manager.live.notificationUnavailable')}
           </Text>
-        ) : detail.isError || !request ? (
+        ) : (!decision.isSuccess && detail.isError) || !request ? (
           <View style={styles.card}>
             <ApiErrorNotice error={detail.error} fallback={t('manager.live.detailError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>
@@ -216,7 +264,26 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                 {apiSuccessMessage(decision.data, t('manager.live.saved'))}
               </Text>
             ) : null}
-            {decision.isError ? (
+            {spendResult ? (
+              <View style={styles.card}>
+                <Text style={styles.summaryLabel}>{t(`manager.submission.outcome.${spendResult.outcome}`)}</Text>
+                {spendResult.reasons.map((reason) => (
+                  <Text key={reason} style={styles.error}>
+                    {t(`manager.submission.reason.${reason}`)}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+            {spend.isError ? <ApiErrorNotice error={spend.error} fallback={t('manager.submission.sendError')} /> : null}
+            {mismatch ? (
+              <PolicyCrossCheckNotice
+                key={decision.submittedAt}
+                mismatch={mismatch}
+                beneficiaryName={request.beneficiary?.fullName}
+                onConfirm={confirmCrossCheck}
+                onReview={reviewCrossCheck}
+              />
+            ) : decision.isError ? (
               policyVersionChanged(decision.error) ? (
                 <View>
                   <ApiErrorNotice
@@ -253,24 +320,10 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                 </>
               )
             ) : null}
-            {!canDecide && !canDecideGroup && !locked ? (
+            {!canDecide && !locked ? (
               <Text accessibilityRole='alert' style={styles.error}>
                 {t('manager.live.stale')}
               </Text>
-            ) : null}
-            {canDecideGroup ? (
-              <View style={styles.card}>
-                <ManagerGroupDecision
-                  requestId={request.id}
-                  checklist={policy.data}
-                  checklistLoading={policy.isLoading}
-                  checklistError={policy.isError}
-                  checklistFailure={policy.error}
-                  onReloadChecklist={() => void policy.refetch()}
-                  onBusyChange={setGroupBusy}
-                  onDone={() => setGroupDone(true)}
-                />
-              </View>
             ) : null}
             {canDecide && !locked && !choice ? (
               <View style={styles.card}>
@@ -300,7 +353,7 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                 </View>
               </View>
             ) : null}
-            {choice && !decision.isSuccess ? (
+            {choice && !decision.isSuccess && !mismatch ? (
               <View style={styles.card}>
                 <Text style={styles.name}>
                   {t(
@@ -333,19 +386,18 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                 ) : null}
                 {checklist?.length ? (
                   <ChecklistToolbar
-                    allYes={personItems.every((entry) => answers[entry.code] === 'YES')}
+                    allYes={personItems.length > 0 && personItems.every((entry) => answers[entry.code] === 'YES')}
                     answerAllLabel={t('manager.live.answerAllYes')}
-                    disabled={locked || !policy.data}
+                    undoAnswerAllLabel={t('common.undoAnswerAllYes')}
+                    disabled={locked || !policy.data || personItems.length === 0}
                     expanded={checklistOpen}
                     onAnswerAll={() => {
-                      if (!policy.data) return
-                      setResponse({
-                        version: policy.data.policyVersionId,
-                        answers: {
-                          ...answers,
-                          ...Object.fromEntries(personItems.map((entry) => [entry.code, 'YES' as const]))
-                        }
-                      })
+                      const version = policy.data?.policyVersionId
+                      if (!version) return
+                      setResponse((current) => ({
+                        version,
+                        ...toggleChecklistYes(current?.version === version ? current : { answers: {} }, personItems)
+                      }))
                     }}
                     onToggle={() => setChecklistOpen((value) => !value)}
                     progressLabel={t('manager.live.checklistProgress', {
@@ -364,10 +416,12 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
                       disabled={locked}
                       noLabel={t('manager.live.no')}
                       onAnswer={(answer) => {
-                        if (!policy.data) return
-                        setResponse({
-                          version: policy.data.policyVersionId,
-                          answers: { ...answers, [entry.code]: answer }
+                        const version = policy.data?.policyVersionId
+                        if (!version) return
+                        setResponse((current) => {
+                          const previous = current?.version === version ? current : undefined
+                          if (previous?.answers[entry.code] === answer) return previous
+                          return { version, answers: { ...previous?.answers, [entry.code]: answer } }
                         })
                       }}
                       system={entry.check === 'SYSTEM'}
@@ -445,15 +499,43 @@ export function NeedDecisionScreen({ requestId }: { requestId: string }) {
         disabled={!confirmationReady}
         destructive={pendingDecision?.body.decision === 'REJECT'}
       />
-      {decision.isSuccess || groupDone ? (
+      {decision.isSuccess ? (
         <View style={styles.footer}>
-          <PressableFeedback
-            accessibilityRole='button'
-            onPress={() => router.dismissTo('/live-need-approvals')}
-            style={styles.primary}
-          >
-            <Text style={styles.primaryText}>{t('manager.live.done')}</Text>
-          </PressableFeedback>
+          <View style={styles.actions}>
+            <PressableFeedback
+              accessibilityRole='button'
+              disabled={inFlight}
+              onPress={() => router.dismissTo('/live-need-approvals')}
+              style={canSubmitSpend && !spend.isSuccess && !spend.isError ? styles.outline : styles.primary}
+            >
+              <Text style={canSubmitSpend && !spend.isSuccess && !spend.isError ? styles.link : styles.primaryText}>
+                {t(
+                  canSubmitSpend && !spend.isSuccess && !spend.isError
+                    ? 'manager.submission.later'
+                    : 'manager.live.done'
+                )}
+              </Text>
+            </PressableFeedback>
+            {canSubmitSpend && !spend.isSuccess && !spend.isError ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                onPress={submitSpend}
+                disabled={inFlight}
+                style={styles.primary}
+              >
+                <Text style={styles.primaryText}>{t('manager.submission.submitNow')}</Text>
+              </PressableFeedback>
+            ) : null}
+            {spendResult?.outcome === 'AWAITING_RESERVE_CONFIRMATION' ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                onPress={() => router.push({ pathname: '/spend-submission/review', params: { requestId } })}
+                style={styles.primary}
+              >
+                <Text style={styles.primaryText}>{t('manager.submission.reserveTitle')}</Text>
+              </PressableFeedback>
+            ) : null}
+          </View>
         </View>
       ) : null}
     </SafeAreaView>

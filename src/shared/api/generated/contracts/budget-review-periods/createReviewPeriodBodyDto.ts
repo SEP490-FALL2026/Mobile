@@ -8,13 +8,13 @@
 
 export interface CreateReviewPeriodBodyDto {
   /**
-   * The fiscal year of the month to close, as YYYY.
+   * The fiscal year of the quarter to close, as YYYY.
    * @minimum 2000
    * @maximum 2100
    */
   year: number
   /**
-   * The month to close, 1 to 12. It must have ended: a month is closed from the day after its last day.
+   * The last month of the quarter to close: 3, 6 or 9; any other month is refused (BUDGET_REVIEW.NOT_A_QUARTER_MONTH). It must have ended: a month is closed from the day after its last day.
    * @minimum 1
    * @maximum 12
    */

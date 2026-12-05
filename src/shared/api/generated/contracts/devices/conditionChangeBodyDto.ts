@@ -14,4 +14,9 @@ export interface ConditionChangeBodyDto {
    * @maxLength 1000
    */
   note?: string
+  /**
+   * IDs of uploaded DEVICE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

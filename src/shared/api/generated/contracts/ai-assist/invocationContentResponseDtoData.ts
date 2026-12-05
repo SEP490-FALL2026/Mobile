@@ -17,20 +17,20 @@ export type InvocationContentResponseDtoData = {
   invocationId: string
   /** Where the answer came from: MODEL, the AI service; SIMULATED, the simulation that calls no model (show the label 'Giả lập — không phải AI'). */
   providerMode: InvocationContentResponseDtoDataProviderMode
-  /** The allow-listed context sent to the AI service, with opaque references (R001, C001) in place of ids. A JSON object. */
+  /** The allow-listed AI context with opaque references (R001, C001). New invoice-reading calls store only documentId, sha256, and sizeBytes. */
   context: InvocationContentResponseDtoDataContext
   /**
-   * The prompt that was sent to the model; null while the call has not been answered.
+   * The model prompt. Null for new invoice readings and while a call has not been answered.
    * @nullable
    */
   promptText: string | null
   /**
-   * What the model answered, as it came; null while the call has not been answered.
+   * The raw model answer. Null for new invoice readings and while a call has not been answered.
    * @nullable
    */
   rawResponse: string | null
   /**
-   * The output of the AI service as it parsed it, a JSON object; null when it did not answer or could not parse it.
+   * The parsed model answer. Null for new invoice readings and when no model answer could be parsed.
    * @nullable
    */
   parsed: InvocationContentResponseDtoDataParsed

@@ -16,4 +16,9 @@ export interface DeviceReturnBodyDto {
    */
   conditionNote?: string
   softwareRemoval: DeviceReturnBodyDtoSoftwareRemoval
+  /**
+   * IDs of uploaded DEVICE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

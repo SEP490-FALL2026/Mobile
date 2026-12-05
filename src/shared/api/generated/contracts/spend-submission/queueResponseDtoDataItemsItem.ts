@@ -12,6 +12,8 @@ import type { QueueResponseDtoDataItemsItemBudgetOutcome } from './queueResponse
 import type { QueueResponseDtoDataItemsItemOverBy } from './queueResponseDtoDataItemsItemOverBy'
 import type { QueueResponseDtoDataItemsItemPlan } from './queueResponseDtoDataItemsItemPlan'
 import type { QueueResponseDtoDataItemsItemRequester } from './queueResponseDtoDataItemsItemRequester'
+import type { QueueResponseDtoDataItemsItemReserveDraw } from './queueResponseDtoDataItemsItemReserveDraw'
+import type { QueueResponseDtoDataItemsItemReserveDrawCap } from './queueResponseDtoDataItemsItemReserveDrawCap'
 import type { QueueResponseDtoDataItemsItemStage } from './queueResponseDtoDataItemsItemStage'
 import type { QueueResponseDtoDataItemsItemTicketRef } from './queueResponseDtoDataItemsItemTicketRef'
 
@@ -44,6 +46,16 @@ export type QueueResponseDtoDataItemsItem = {
   blockedReasons: QueueResponseDtoDataItemsItemBlockedReasonsItem[]
   /** @nullable */
   overBy: QueueResponseDtoDataItemsItemOverBy
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did.
+   * @nullable
+   */
+  reserveDraw: QueueResponseDtoDataItemsItemReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: QueueResponseDtoDataItemsItemReserveDrawCap
   readyToSubmit: boolean
   updatedAt: string
   /** @nullable */

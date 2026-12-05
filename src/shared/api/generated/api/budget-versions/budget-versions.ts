@@ -27,6 +27,8 @@ import type {
   BudgetVersionGet200,
   BudgetVersionHistoryList200,
   BudgetVersionHistoryListParams,
+  BudgetVersionIssue200,
+  BudgetVersionIssueChallengeCreate201,
   BudgetVersionList200,
   BudgetVersionListParams,
   BudgetVersionSend200,
@@ -34,6 +36,8 @@ import type {
   DecisionBodyDto,
   ErrorEnvelopeDto,
   VersionBodyDto,
+  VersionIssueBodyDto,
+  VersionIssueChallengeBodyDto,
   VersionPatchDto
 } from '../../contracts'
 
@@ -1119,4 +1123,310 @@ export const useBudgetVersionDecide = <TError = ErrorEnvelopeDto, TContext = unk
   TContext
 > => {
   return useMutation(getBudgetVersionDecideMutationOptions(options), queryClient)
+}
+export type budgetVersionIssueChallengeCreateResponse201 = {
+  data: BudgetVersionIssueChallengeCreate201
+  status: 201
+}
+
+export type budgetVersionIssueChallengeCreateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type budgetVersionIssueChallengeCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type budgetVersionIssueChallengeCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type budgetVersionIssueChallengeCreateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type budgetVersionIssueChallengeCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type budgetVersionIssueChallengeCreateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type budgetVersionIssueChallengeCreateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type budgetVersionIssueChallengeCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type budgetVersionIssueChallengeCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type budgetVersionIssueChallengeCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type budgetVersionIssueChallengeCreateResponseSuccess = budgetVersionIssueChallengeCreateResponse201 & {
+  headers: Headers
+}
+export type budgetVersionIssueChallengeCreateResponseError = (
+  | budgetVersionIssueChallengeCreateResponse400
+  | budgetVersionIssueChallengeCreateResponse401
+  | budgetVersionIssueChallengeCreateResponse403
+  | budgetVersionIssueChallengeCreateResponse404
+  | budgetVersionIssueChallengeCreateResponse409
+  | budgetVersionIssueChallengeCreateResponse413
+  | budgetVersionIssueChallengeCreateResponse415
+  | budgetVersionIssueChallengeCreateResponse422
+  | budgetVersionIssueChallengeCreateResponse429
+  | budgetVersionIssueChallengeCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getBudgetVersionIssueChallengeCreateUrl = () => {
+  return `${env.API_BASE_URL}/api/v1/budget-version-issuances/confirmation-challenges`
+}
+
+/**
+ * @summary Send the code that confirms the issuing of approved versions
+ */
+export const budgetVersionIssueChallengeCreate = async (
+  versionIssueChallengeBodyDto: VersionIssueChallengeBodyDto,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<budgetVersionIssueChallengeCreateResponseSuccess> => {
+  return apiFetch<budgetVersionIssueChallengeCreateResponseSuccess>(getBudgetVersionIssueChallengeCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(versionIssueChallengeBodyDto)
+  })
+}
+
+export const getBudgetVersionIssueChallengeCreateMutationOptions = <
+  TError = ErrorEnvelopeDto,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>,
+    TError,
+    { data: VersionIssueChallengeBodyDto },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>,
+  TError,
+  { data: VersionIssueChallengeBodyDto },
+  TContext
+> => {
+  const mutationKey = ['budgetVersionIssueChallengeCreate']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>,
+    { data: VersionIssueChallengeBodyDto }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return budgetVersionIssueChallengeCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BudgetVersionIssueChallengeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>
+>
+export type BudgetVersionIssueChallengeCreateMutationBody = VersionIssueChallengeBodyDto
+export type BudgetVersionIssueChallengeCreateMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Send the code that confirms the issuing of approved versions
+ */
+export const useBudgetVersionIssueChallengeCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>,
+      TError,
+      { data: VersionIssueChallengeBodyDto },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof budgetVersionIssueChallengeCreate>>,
+  TError,
+  { data: VersionIssueChallengeBodyDto },
+  TContext
+> => {
+  return useMutation(getBudgetVersionIssueChallengeCreateMutationOptions(options), queryClient)
+}
+export type budgetVersionIssueResponse200 = {
+  data: BudgetVersionIssue200
+  status: 200
+}
+
+export type budgetVersionIssueResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type budgetVersionIssueResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type budgetVersionIssueResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type budgetVersionIssueResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type budgetVersionIssueResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type budgetVersionIssueResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type budgetVersionIssueResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type budgetVersionIssueResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type budgetVersionIssueResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type budgetVersionIssueResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type budgetVersionIssueResponseSuccess = budgetVersionIssueResponse200 & {
+  headers: Headers
+}
+export type budgetVersionIssueResponseError = (
+  | budgetVersionIssueResponse400
+  | budgetVersionIssueResponse401
+  | budgetVersionIssueResponse403
+  | budgetVersionIssueResponse404
+  | budgetVersionIssueResponse409
+  | budgetVersionIssueResponse413
+  | budgetVersionIssueResponse415
+  | budgetVersionIssueResponse422
+  | budgetVersionIssueResponse429
+  | budgetVersionIssueResponse503
+) & {
+  headers: Headers
+}
+
+export const getBudgetVersionIssueUrl = () => {
+  return `${env.API_BASE_URL}/api/v1/budget-version-issuances`
+}
+
+/**
+ * @summary Issue approved versions: they become the current budgets
+ */
+export const budgetVersionIssue = async (
+  versionIssueBodyDto: VersionIssueBodyDto,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<budgetVersionIssueResponseSuccess> => {
+  return apiFetch<budgetVersionIssueResponseSuccess>(getBudgetVersionIssueUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(versionIssueBodyDto)
+  })
+}
+
+export const getBudgetVersionIssueMutationOptions = <TError = ErrorEnvelopeDto, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof budgetVersionIssue>>,
+    TError,
+    { data: VersionIssueBodyDto },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof budgetVersionIssue>>,
+  TError,
+  { data: VersionIssueBodyDto },
+  TContext
+> => {
+  const mutationKey = ['budgetVersionIssue']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof budgetVersionIssue>>, { data: VersionIssueBodyDto }> = (
+    props
+  ) => {
+    const { data } = props ?? {}
+
+    return budgetVersionIssue(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BudgetVersionIssueMutationResult = NonNullable<Awaited<ReturnType<typeof budgetVersionIssue>>>
+export type BudgetVersionIssueMutationBody = VersionIssueBodyDto
+export type BudgetVersionIssueMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Issue approved versions: they become the current budgets
+ */
+export const useBudgetVersionIssue = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof budgetVersionIssue>>,
+      TError,
+      { data: VersionIssueBodyDto },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof budgetVersionIssue>>,
+  TError,
+  { data: VersionIssueBodyDto },
+  TContext
+> => {
+  return useMutation(getBudgetVersionIssueMutationOptions(options), queryClient)
 }

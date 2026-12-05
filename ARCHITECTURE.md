@@ -19,21 +19,21 @@ the signed-in account, personal software, inbox and employee requests use the ba
 The live need-approval workspace supports assigned individual grants. The
 `/spending-approvals` workspace is API-backed and restricted to an account whose
 only role is `SPENDING_APPROVER`; its queue is server-assigned and paginated. It
-shows the read-only budget snapshot and policy 1.7 checklist, submits individual
-decisions, and decides only the people currently awaiting a group spending decision.
-Group `RETURN` is sent for every waiting person or none; batch decisions remain web-only.
-The detail's null beneficiary identifies a group even when only one person remains.
+shows the read-only budget snapshot and uses policy step 1.7 for individual
+decisions. A null beneficiary identifies a group even when one person remains.
+Group requests are read-only on Mobile. The company budget, quarterly reviews and
+annual versions use separate read-only screens.
 Return closes the step without requiring a spend decision record and follows the
 server's one-step or head routing. Mutation responses must match the request, step,
 and expected outcome; inconsistent responses are treated as uncertain. Navigation
 and Android system back on the last route are blocked while a decision is in flight.
 Manager and spending decisions open a shared native confirmation dialog after form
 validation. The dialog keeps a snapshot of the selected decision, checklist version
-and step (or group lines); confirmation rechecks that the current context still
+and step; confirmation rechecks that the current context still
 matches before sending once. Cancel and Android back keep the form intact. Cancel
 and send are disabled during the write, and the dialog closes when it settles.
-On an explicit policy-version conflict, the user may reload the policy, request and
-group lines; a different version and the same pending step are required before
+On an explicit policy-version conflict, the user may reload the policy and request;
+a different version and the same pending step are required before
 answering again. Neither this recovery nor uncertain writes automatically retry.
 The former prototype request, Manager-demo, Spending-demo, inbox-demo and password-recovery screens
 and the in-memory `demo-requests` store were removed. Contract availability alone does not resolve
@@ -116,35 +116,17 @@ The request detail queries the
 assignee-only similar seats endpoint separately, with pagination and explicit
 loading/error states. The contract supplies a due date but no exact deadline or
 all-queue urgent count; the UI does not invent an hourly SLA countdown.
-Group and renewal requests are decided on mobile (Owner decision, 2026-11-18): the queue
-lists every type the server assigns, a single GRANT or RENEWAL uses the individual decision
-route, and a GROUP_GRANT is decided person by person through `accessRequestLineNeedDecide`
-with one shared step 1.2 checklist; `RETURN` applies to every waiting person or none, and the
-similar-seats lookup is not shown for groups. Old SERVICE_ACCOUNT records have no mobile
-decision. Decisions
-are confirmed explicitly and include the current policy step 1.2 checklist.
-An answer of No blocks approval; rejection or return requires a reason unless the
-server can derive it from a No answer.
-Backend authorization and stale-state checks remain authoritative. Failed or uncertain
-decisions are never retried automatically and require checking the refreshed queue.
-Navigation and Android system back on the last route are blocked while a Manager
-decision is in flight.
-An explicit `POLICY.VERSION_CHANGED` rejection instead lets the Manager reload the
-request and a different checklist version, then answer again before deciding manually.
-Manager group request creation remains web-only. The Manager workspace uses the
-same segmented control as Requests to switch between the need approval queue and
-the department's paginated spending submission queue. The old `/spend-submission`
-entry redirects to the spending tab.
-Tapping a spending queue item opens the request detail. In that context the
-current department head can withdraw a teammate's request in an eligible
-spending stage after entering a reason and confirming. The backend checks
-authorization and the current stage again, and the app refreshes the spending queue.
-The Manager can select requests from a page and open `/spend-submission/review` to
-verify the selection, add required reply notes or reserve reasons, answer the
-current step 1.6 checklist for reserve use, and explicitly confirm the write.
-The same review route supports an individual confirmation for a request already
-awaiting reserve approval. The backend rechecks the budget and returns outcomes
-per request. The app refreshes the queue and never automatically retries writes.
+A single GRANT or RENEWAL uses the policy 1.2 checklist and the individual
+decision route. GROUP_GRANT remains visible as a read-only request. An explicit
+policy cross-check requires an acknowledgement before the same individual decision
+is sent again with the original checklist and the confirmation. The same rule
+applies to the spending decision at step 1.7.
+
+The Manager workspace can submit one eligible Request for spending approval from
+the decision or the Ch? tr?nh queue, including a reply note or reserve confirmation
+when required. Group decisions, multi-request submission and teammate withdrawal
+are web workflows. Managers can act on one underused seat recommendation at a time
+and consult department overview and read-only budget screens.
 A GH-3 flag
 is not shown because the current detail contract does not expose it. The mobile app
 does not assume the newer proposed one-step manager-self-request routing has been
@@ -153,7 +135,7 @@ Navigation shape (2026-11-25, see the Mobile UX rules in `AGENTS.md`): the botto
 holds only each role's main sections, and work is pushed on the root stack as separate routes, each with a
 single top-left back button that returns to the screen underneath:
 `/spending-approvals` -> `/spending-approvals/[requestId]` (verified in the assigned queue, read-only
-evidence) -> `/spending-approvals/[requestId]/decide` (lines, checklist, outcome); `/live-need-approvals` ->
+evidence) -> `/spending-approvals/[requestId]/decide` (individual checklist and outcome); `/live-need-approvals` ->
 `/live-need-approvals/[requestId]` (verified in the assigned queue; a reminder that is not in it replaces
 itself with the request detail) -> `/live-need-approvals/[requestId]/decide`; `/live-requests` ->
 `/live-requests/[requestId]` -> `/live-requests/[requestId]/history`. Inbox notifications push these detail
@@ -380,6 +362,12 @@ On 2026-11-28 the snapshot was imported from BE `dev` `f50b71b8` (OpenAPI SHA-25
 `1e5cca8688ddff465d46df724cd7b82f577707f051276398e526fcff39d50b8e`). This export
 includes the annual K1 preview refusals, the employee start-date and device-bound
 plan errors, and the optional vendor charge estimate used in spending approval.
+On 2026-12-04 the snapshot was imported from the BE export at
+`86d075778de827e7ed762c52ae251e1c9a415754` (SHA-256
+`880a6942acc26136b4bcdfdcde2e36a5131cf4c2314249c3735fab99de4ee0f6`)
+using the repository importer and Orval generator. The Mobile API map revision
+`3d26bd1e` specifies which of those operations belong on Mobile.
+
 On 2026-11-30 the snapshot was imported from BE `dev` `e925ba74`
 (`e925ba7441c086f8707a97a4ae28797c3dfa3cb4`, OpenAPI SHA-256
 `18272ff85fdb464d939bb217ef3800e2d4500c78d2fa0c40cd2bd217711a167a`).

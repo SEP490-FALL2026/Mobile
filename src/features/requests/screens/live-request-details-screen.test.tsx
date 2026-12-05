@@ -150,28 +150,18 @@ beforeEach(async () => {
   } as never)
 })
 
-test('a manager can withdraw a teammate’s spending request only after confirming with a reason', async () => {
+test('a manager sees a teammate’s spending request as read-only', async () => {
   mockProfile.roles = ['MANAGER']
   mockProfile.managerScope = { departmentId: id }
   mockRequest('AWAITING_SPEND_SUBMISSION', {
     requester: { employeeId: '11234567-89ab-cdef-0123-456789abcdef', fullName: 'An' },
     spend: { stage: 'NOT_SUBMITTED', blockedReasons: [], overBy: null, refusalReason: null }
   })
-  jest.mocked(accessRequestWithdraw).mockResolvedValue({
-    data: { data: { request: { id, state: 'WITHDRAWN' } }, messageText: null },
-    headers: new Headers()
-  } as never)
   const screen = await renderScreen(true)
-  await fireEvent.press(await screen.findByRole('button', { name: 'Rút yêu cầu' }))
-  const confirm = screen.getByRole('button', { name: 'Xác nhận rút' })
-  expect(confirm).toBeDisabled()
-  await fireEvent.changeText(screen.getByLabelText('Lý do rút yêu cầu'), '  Không còn nhu cầu.  ')
+  await screen.findByText('Figma')
+  expect(screen.queryByRole('button', { name: 'Rút yêu cầu' })).toBeNull()
+  expect(meAccessRequestList).not.toHaveBeenCalled()
   expect(accessRequestWithdraw).not.toHaveBeenCalled()
-  await fireEvent.press(confirm)
-  await waitFor(() =>
-    expect(accessRequestWithdraw).toHaveBeenCalledWith(id, { reason: 'Không còn nhu cầu.' }, expect.anything())
-  )
-  await screen.findByText('Đã rút')
 })
 
 test.each([
@@ -277,7 +267,7 @@ test('confirms before withdrawing and reports the returned state', async () => {
   expect(accessRequestWithdraw).not.toHaveBeenCalled()
   await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận rút' }))
   await waitFor(() => expect(accessRequestWithdraw).toHaveBeenCalledWith(id, {}, expect.anything()))
-  await screen.findByText('Trạng thái máy chủ trả về:')
+  await screen.findByText('Trạng thái yêu cầu:')
 })
 
 test('asks in a popup first and sends nothing when the user cancels', async () => {
@@ -297,14 +287,14 @@ test('explains that a returned request is revised on the web', async () => {
   await screen.findByText(/chỉ thực hiện được trên web/)
 })
 
-test('offers to request again after a rejection and opens the same application', async () => {
+test('offers to request the same plan again after a rejection', async () => {
   mockRequest('REJECTED')
   const screen = await renderScreen()
   expect(screen.queryByRole('button', { name: 'Rút yêu cầu' })).toBeNull()
   await fireEvent.press(await screen.findByRole('button', { name: 'Xin lại Figma' }))
   expect(mockRouter.push).toHaveBeenCalledWith({
     pathname: '/live-request-create',
-    params: { applicationId: id, applicationName: 'Figma' }
+    params: { applicationId: id, applicationName: 'Figma', planId: id }
   })
 })
 

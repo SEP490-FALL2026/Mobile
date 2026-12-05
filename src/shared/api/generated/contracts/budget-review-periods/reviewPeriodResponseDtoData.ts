@@ -27,7 +27,7 @@ export type ReviewPeriodResponseDtoData = {
    * @maximum 9007199254740991
    */
   month: number
-  /** QUARTER for March, June and September, the quarterly review; MONTH for the others. */
+  /** QUARTER for March, June and September, the quarterly review: every period closed now. MONTH is a period of another month closed before only quarters were reviewed; it is read and signed, and no new one is made. */
   kind: ReviewPeriodResponseDtoDataKind
   /** SNAPSHOT: closed on its figures. AWAITING_EXPLANATIONS: a quarter waiting for the explanations of the departments. SIGNED: signed by Finance, for good. */
   state: ReviewPeriodResponseDtoDataState

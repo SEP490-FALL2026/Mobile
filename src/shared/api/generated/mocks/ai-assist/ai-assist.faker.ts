@@ -8,35 +8,42 @@
 import { faker } from '@faker-js/faker'
 
 import type {
-  AiAccessRequestSummaryCreate202,
-  AiAccessRequestSummaryGet200,
-  AiAccessRequestSummarySource200,
-  AiInvocationContentGet200
+  AccessRequestDecisionAnalysisFeedback201,
+  AccessRequestDecisionAnalysisGet200,
+  AiInvocationContentGet200,
+  DecisionAnalysisList200,
+  RequestTicketDecisionAnalysisGet200
 } from '../../contracts'
 
 import {
+  getDecisionAnalysisFeedbackResponseDtoResponseMock,
+  getDecisionAnalysisListResponseDtoResponseMock,
+  getDecisionAnalysisResponseDtoResponseMock,
   getInvocationContentResponseDtoResponseMock,
-  getQueueSummaryAcceptedResponseDtoResponseMock,
-  getQueueSummaryResponseDtoResponseMock,
-  getQueueSummarySourceResponseDtoResponseMock
+  getTicketDecisionAnalysisResponseDtoResponseMock
 } from '../../contracts/index.faker'
-
-export const getAiAccessRequestSummarySourceResponseMock = (): AiAccessRequestSummarySource200 => ({
-  ...{ ...getQueueSummarySourceResponseDtoResponseMock() },
-  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
-})
-
-export const getAiAccessRequestSummaryCreateResponseMock = (): AiAccessRequestSummaryCreate202 => ({
-  ...{ ...getQueueSummaryAcceptedResponseDtoResponseMock() },
-  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
-})
-
-export const getAiAccessRequestSummaryGetResponseMock = (): AiAccessRequestSummaryGet200 => ({
-  ...{ ...getQueueSummaryResponseDtoResponseMock() },
-  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
-})
 
 export const getAiInvocationContentGetResponseMock = (): AiInvocationContentGet200 => ({
   ...{ ...getInvocationContentResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getAccessRequestDecisionAnalysisGetResponseMock = (): AccessRequestDecisionAnalysisGet200 => ({
+  ...{ ...getDecisionAnalysisResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getRequestTicketDecisionAnalysisGetResponseMock = (): RequestTicketDecisionAnalysisGet200 => ({
+  ...{ ...getTicketDecisionAnalysisResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getDecisionAnalysisListResponseMock = (): DecisionAnalysisList200 => ({
+  ...{ ...getDecisionAnalysisListResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getAccessRequestDecisionAnalysisFeedbackResponseMock = (): AccessRequestDecisionAnalysisFeedback201 => ({
+  ...{ ...getDecisionAnalysisFeedbackResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })

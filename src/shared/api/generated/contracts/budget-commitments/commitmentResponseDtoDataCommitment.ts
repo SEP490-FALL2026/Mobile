@@ -7,6 +7,7 @@
  */
 import type { CommitmentResponseDtoDataCommitmentAmount } from './commitmentResponseDtoDataCommitmentAmount'
 import type { CommitmentResponseDtoDataCommitmentCostCenter } from './commitmentResponseDtoDataCommitmentCostCenter'
+import type { CommitmentResponseDtoDataCommitmentFlagsItem } from './commitmentResponseDtoDataCommitmentFlagsItem'
 import type { CommitmentResponseDtoDataCommitmentHeld } from './commitmentResponseDtoDataCommitmentHeld'
 import type { CommitmentResponseDtoDataCommitmentInvoiced } from './commitmentResponseDtoDataCommitmentInvoiced'
 import type { CommitmentResponseDtoDataCommitmentReleased } from './commitmentResponseDtoDataCommitmentReleased'
@@ -27,6 +28,8 @@ export type CommitmentResponseDtoDataCommitment = {
   released: CommitmentResponseDtoDataCommitmentReleased
   held: CommitmentResponseDtoDataCommitmentHeld
   state: CommitmentResponseDtoDataCommitmentState
+  /** @maxItems 1 */
+  flags: CommitmentResponseDtoDataCommitmentFlagsItem[]
   /** @nullable */
   request: CommitmentResponseDtoDataCommitmentRequest
   invoiced: CommitmentResponseDtoDataCommitmentInvoiced

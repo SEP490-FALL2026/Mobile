@@ -22,12 +22,16 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
-  AiAccessRequestSummaryCreate202,
-  AiAccessRequestSummaryGet200,
-  AiAccessRequestSummarySource200,
+  AccessRequestDecisionAnalysisFeedback201,
+  AccessRequestDecisionAnalysisFeedbackParams,
+  AccessRequestDecisionAnalysisGet200,
+  AccessRequestDecisionAnalysisGetParams,
   AiInvocationContentGet200,
-  CreateQueueSummaryBodyDto,
-  ErrorEnvelopeDto
+  DecisionAnalysisFeedbackBodyDto,
+  DecisionAnalysisList200,
+  DecisionAnalysisListParams,
+  ErrorEnvelopeDto,
+  RequestTicketDecisionAnalysisGet200
 } from '../../contracts'
 
 import { env } from '@/shared/config/env'
@@ -49,475 +53,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     })
   }
   return result
-}
-
-export type aiAccessRequestSummarySourceResponse200 = {
-  data: AiAccessRequestSummarySource200
-  status: 200
-}
-
-export type aiAccessRequestSummarySourceResponse401 = {
-  data: ErrorEnvelopeDto
-  status: 401
-}
-
-export type aiAccessRequestSummarySourceResponse403 = {
-  data: ErrorEnvelopeDto
-  status: 403
-}
-
-export type aiAccessRequestSummarySourceResponse429 = {
-  data: ErrorEnvelopeDto
-  status: 429
-}
-
-export type aiAccessRequestSummarySourceResponse503 = {
-  data: ErrorEnvelopeDto
-  status: 503
-}
-
-export type aiAccessRequestSummarySourceResponseSuccess = aiAccessRequestSummarySourceResponse200 & {
-  headers: Headers
-}
-export type aiAccessRequestSummarySourceResponseError = (
-  | aiAccessRequestSummarySourceResponse401
-  | aiAccessRequestSummarySourceResponse403
-  | aiAccessRequestSummarySourceResponse429
-  | aiAccessRequestSummarySourceResponse503
-) & {
-  headers: Headers
-}
-
-export const getAiAccessRequestSummarySourceUrl = () => {
-  return `${env.API_BASE_URL}/api/v1/ai/access-request-summaries/source`
-}
-
-/**
- * @summary Read the queue a summary would cover
- */
-export const aiAccessRequestSummarySource = async (
-  options?: Parameters<typeof apiFetch>[1]
-): Promise<aiAccessRequestSummarySourceResponseSuccess> => {
-  return apiFetch<aiAccessRequestSummarySourceResponseSuccess>(getAiAccessRequestSummarySourceUrl(), {
-    ...options,
-    method: 'GET'
-  })
-}
-
-export const getAiAccessRequestSummarySourceQueryKey = () => {
-  return [`${env.API_BASE_URL}/api/v1/ai/access-request-summaries/source`] as const
-}
-
-export const getAiAccessRequestSummarySourceQueryOptions = <
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-  TError = ErrorEnvelopeDto
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>, TError, TData>>
-  request?: SecondParameter<typeof apiFetch>
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getAiAccessRequestSummarySourceQueryKey()
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>> = ({ signal }) =>
-    aiAccessRequestSummarySource({ signal, ...requestOptions })
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AiAccessRequestSummarySourceQueryResult = NonNullable<
-  Awaited<ReturnType<typeof aiAccessRequestSummarySource>>
->
-export type AiAccessRequestSummarySourceQueryError = ErrorEnvelopeDto
-
-export function useAiAccessRequestSummarySource<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-  TError = ErrorEnvelopeDto
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-          TError,
-          Awaited<ReturnType<typeof aiAccessRequestSummarySource>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiAccessRequestSummarySource<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-  TError = ErrorEnvelopeDto
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-          TError,
-          Awaited<ReturnType<typeof aiAccessRequestSummarySource>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiAccessRequestSummarySource<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-  TError = ErrorEnvelopeDto
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>, TError, TData>>
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read the queue a summary would cover
- */
-
-export function useAiAccessRequestSummarySource<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummarySource>>,
-  TError = ErrorEnvelopeDto
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummarySource>>, TError, TData>>
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getAiAccessRequestSummarySourceQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
-  }
-
-  return withQueryKey(query, queryOptions.queryKey)
-}
-
-export type aiAccessRequestSummaryCreateResponse202 = {
-  data: AiAccessRequestSummaryCreate202
-  status: 202
-}
-
-export type aiAccessRequestSummaryCreateResponse400 = {
-  data: ErrorEnvelopeDto
-  status: 400
-}
-
-export type aiAccessRequestSummaryCreateResponse401 = {
-  data: ErrorEnvelopeDto
-  status: 401
-}
-
-export type aiAccessRequestSummaryCreateResponse403 = {
-  data: ErrorEnvelopeDto
-  status: 403
-}
-
-export type aiAccessRequestSummaryCreateResponse409 = {
-  data: ErrorEnvelopeDto
-  status: 409
-}
-
-export type aiAccessRequestSummaryCreateResponse413 = {
-  data: ErrorEnvelopeDto
-  status: 413
-}
-
-export type aiAccessRequestSummaryCreateResponse415 = {
-  data: ErrorEnvelopeDto
-  status: 415
-}
-
-export type aiAccessRequestSummaryCreateResponse422 = {
-  data: ErrorEnvelopeDto
-  status: 422
-}
-
-export type aiAccessRequestSummaryCreateResponse429 = {
-  data: ErrorEnvelopeDto
-  status: 429
-}
-
-export type aiAccessRequestSummaryCreateResponse503 = {
-  data: ErrorEnvelopeDto
-  status: 503
-}
-
-export type aiAccessRequestSummaryCreateResponseSuccess = aiAccessRequestSummaryCreateResponse202 & {
-  headers: Headers
-}
-export type aiAccessRequestSummaryCreateResponseError = (
-  | aiAccessRequestSummaryCreateResponse400
-  | aiAccessRequestSummaryCreateResponse401
-  | aiAccessRequestSummaryCreateResponse403
-  | aiAccessRequestSummaryCreateResponse409
-  | aiAccessRequestSummaryCreateResponse413
-  | aiAccessRequestSummaryCreateResponse415
-  | aiAccessRequestSummaryCreateResponse422
-  | aiAccessRequestSummaryCreateResponse429
-  | aiAccessRequestSummaryCreateResponse503
-) & {
-  headers: Headers
-}
-
-export const getAiAccessRequestSummaryCreateUrl = () => {
-  return `${env.API_BASE_URL}/api/v1/ai/access-request-summaries`
-}
-
-/**
- * @summary Ask for a summary of my approval queue
- */
-export const aiAccessRequestSummaryCreate = async (
-  createQueueSummaryBodyDto: CreateQueueSummaryBodyDto,
-  options?: Parameters<typeof apiFetch>[1]
-): Promise<aiAccessRequestSummaryCreateResponseSuccess> => {
-  return apiFetch<aiAccessRequestSummaryCreateResponseSuccess>(getAiAccessRequestSummaryCreateUrl(), {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(createQueueSummaryBodyDto)
-  })
-}
-
-export const getAiAccessRequestSummaryCreateMutationOptions = <
-  TError = ErrorEnvelopeDto,
-  TContext = unknown
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>,
-    TError,
-    { data: CreateQueueSummaryBodyDto },
-    TContext
-  >
-  request?: SecondParameter<typeof apiFetch>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>,
-  TError,
-  { data: CreateQueueSummaryBodyDto },
-  TContext
-> => {
-  const mutationKey = ['aiAccessRequestSummaryCreate']
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>,
-    { data: CreateQueueSummaryBodyDto }
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return aiAccessRequestSummaryCreate(data, requestOptions)
-  }
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type AiAccessRequestSummaryCreateMutationResult = NonNullable<
-  Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>
->
-export type AiAccessRequestSummaryCreateMutationBody = CreateQueueSummaryBodyDto
-export type AiAccessRequestSummaryCreateMutationError = ErrorEnvelopeDto
-
-/**
- * @summary Ask for a summary of my approval queue
- */
-export const useAiAccessRequestSummaryCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>,
-      TError,
-      { data: CreateQueueSummaryBodyDto },
-      TContext
-    >
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof aiAccessRequestSummaryCreate>>,
-  TError,
-  { data: CreateQueueSummaryBodyDto },
-  TContext
-> => {
-  return useMutation(getAiAccessRequestSummaryCreateMutationOptions(options), queryClient)
-}
-export type aiAccessRequestSummaryGetResponse200 = {
-  data: AiAccessRequestSummaryGet200
-  status: 200
-}
-
-export type aiAccessRequestSummaryGetResponse401 = {
-  data: ErrorEnvelopeDto
-  status: 401
-}
-
-export type aiAccessRequestSummaryGetResponse404 = {
-  data: ErrorEnvelopeDto
-  status: 404
-}
-
-export type aiAccessRequestSummaryGetResponse422 = {
-  data: ErrorEnvelopeDto
-  status: 422
-}
-
-export type aiAccessRequestSummaryGetResponse429 = {
-  data: ErrorEnvelopeDto
-  status: 429
-}
-
-export type aiAccessRequestSummaryGetResponse503 = {
-  data: ErrorEnvelopeDto
-  status: 503
-}
-
-export type aiAccessRequestSummaryGetResponseSuccess = aiAccessRequestSummaryGetResponse200 & {
-  headers: Headers
-}
-export type aiAccessRequestSummaryGetResponseError = (
-  | aiAccessRequestSummaryGetResponse401
-  | aiAccessRequestSummaryGetResponse404
-  | aiAccessRequestSummaryGetResponse422
-  | aiAccessRequestSummaryGetResponse429
-  | aiAccessRequestSummaryGetResponse503
-) & {
-  headers: Headers
-}
-
-export const getAiAccessRequestSummaryGetUrl = (invocationId: string) => {
-  return `${env.API_BASE_URL}/api/v1/ai/access-request-summaries/${invocationId}`
-}
-
-/**
- * @summary Read a summary of my approval queue
- */
-export const aiAccessRequestSummaryGet = async (
-  invocationId: string,
-  options?: Parameters<typeof apiFetch>[1]
-): Promise<aiAccessRequestSummaryGetResponseSuccess> => {
-  return apiFetch<aiAccessRequestSummaryGetResponseSuccess>(getAiAccessRequestSummaryGetUrl(invocationId), {
-    ...options,
-    method: 'GET'
-  })
-}
-
-export const getAiAccessRequestSummaryGetQueryKey = (invocationId: string) => {
-  return [`${env.API_BASE_URL}/api/v1/ai/access-request-summaries/${invocationId}`] as const
-}
-
-export const getAiAccessRequestSummaryGetQueryOptions = <
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-  TError = ErrorEnvelopeDto
->(
-  invocationId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData>>
-    request?: SecondParameter<typeof apiFetch>
-  }
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getAiAccessRequestSummaryGetQueryKey(invocationId)
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>> = ({ signal }) =>
-    aiAccessRequestSummaryGet(invocationId, { signal, ...requestOptions })
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: invocationId !== null && invocationId !== undefined,
-    ...queryOptions
-  } as UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
-  }
-}
-
-export type AiAccessRequestSummaryGetQueryResult = NonNullable<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>>
-export type AiAccessRequestSummaryGetQueryError = ErrorEnvelopeDto
-
-export function useAiAccessRequestSummaryGet<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-  TError = ErrorEnvelopeDto
->(
-  invocationId: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-          TError,
-          Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiAccessRequestSummaryGet<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-  TError = ErrorEnvelopeDto
->(
-  invocationId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-          TError,
-          Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiAccessRequestSummaryGet<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-  TError = ErrorEnvelopeDto
->(
-  invocationId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData>>
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read a summary of my approval queue
- */
-
-export function useAiAccessRequestSummaryGet<
-  TData = Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>,
-  TError = ErrorEnvelopeDto
->(
-  invocationId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof aiAccessRequestSummaryGet>>, TError, TData>>
-    request?: SecondParameter<typeof apiFetch>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getAiAccessRequestSummaryGetQueryOptions(invocationId, options)
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
-  }
-
-  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export type aiInvocationContentGetResponse200 = {
@@ -691,4 +226,710 @@ export function useAiInvocationContentGet<
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type accessRequestDecisionAnalysisGetResponse200 = {
+  data: AccessRequestDecisionAnalysisGet200
+  status: 200
+}
+
+export type accessRequestDecisionAnalysisGetResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type accessRequestDecisionAnalysisGetResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type accessRequestDecisionAnalysisGetResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type accessRequestDecisionAnalysisGetResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type accessRequestDecisionAnalysisGetResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type accessRequestDecisionAnalysisGetResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type accessRequestDecisionAnalysisGetResponseSuccess = accessRequestDecisionAnalysisGetResponse200 & {
+  headers: Headers
+}
+export type accessRequestDecisionAnalysisGetResponseError = (
+  | accessRequestDecisionAnalysisGetResponse401
+  | accessRequestDecisionAnalysisGetResponse403
+  | accessRequestDecisionAnalysisGetResponse404
+  | accessRequestDecisionAnalysisGetResponse422
+  | accessRequestDecisionAnalysisGetResponse429
+  | accessRequestDecisionAnalysisGetResponse503
+) & {
+  headers: Headers
+}
+
+export const getAccessRequestDecisionAnalysisGetUrl = (id: string, params?: AccessRequestDecisionAnalysisGetParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/access-requests/${id}/decision-analysis?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/access-requests/${id}/decision-analysis`
+}
+
+/**
+ * @summary Read the decision analysis of a request
+ */
+export const accessRequestDecisionAnalysisGet = async (
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<accessRequestDecisionAnalysisGetResponseSuccess> => {
+  return apiFetch<accessRequestDecisionAnalysisGetResponseSuccess>(getAccessRequestDecisionAnalysisGetUrl(id, params), {
+    ...options,
+    method: 'GET'
+  })
+}
+
+export const getAccessRequestDecisionAnalysisGetQueryKey = (
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams
+) => {
+  return [`${env.API_BASE_URL}/api/v1/access-requests/${id}/decision-analysis`, ...(params ? [params] : [])] as const
+}
+
+export const getAccessRequestDecisionAnalysisGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getAccessRequestDecisionAnalysisGetQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>> = ({ signal }) =>
+    accessRequestDecisionAnalysisGet(id, params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AccessRequestDecisionAnalysisGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>
+>
+export type AccessRequestDecisionAnalysisGetQueryError = ErrorEnvelopeDto
+
+export function useAccessRequestDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params: undefined | AccessRequestDecisionAnalysisGetParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+          TError,
+          Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAccessRequestDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+          TError,
+          Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAccessRequestDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the decision analysis of a request
+ */
+
+export function useAccessRequestDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: AccessRequestDecisionAnalysisGetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAccessRequestDecisionAnalysisGetQueryOptions(id, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type requestTicketDecisionAnalysisGetResponse200 = {
+  data: RequestTicketDecisionAnalysisGet200
+  status: 200
+}
+
+export type requestTicketDecisionAnalysisGetResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type requestTicketDecisionAnalysisGetResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type requestTicketDecisionAnalysisGetResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type requestTicketDecisionAnalysisGetResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type requestTicketDecisionAnalysisGetResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type requestTicketDecisionAnalysisGetResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type requestTicketDecisionAnalysisGetResponseSuccess = requestTicketDecisionAnalysisGetResponse200 & {
+  headers: Headers
+}
+export type requestTicketDecisionAnalysisGetResponseError = (
+  | requestTicketDecisionAnalysisGetResponse401
+  | requestTicketDecisionAnalysisGetResponse403
+  | requestTicketDecisionAnalysisGetResponse404
+  | requestTicketDecisionAnalysisGetResponse422
+  | requestTicketDecisionAnalysisGetResponse429
+  | requestTicketDecisionAnalysisGetResponse503
+) & {
+  headers: Headers
+}
+
+export const getRequestTicketDecisionAnalysisGetUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/request-tickets/${id}/decision-analysis`
+}
+
+/**
+ * @summary Read the decision analysis of a ticket
+ */
+export const requestTicketDecisionAnalysisGet = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<requestTicketDecisionAnalysisGetResponseSuccess> => {
+  return apiFetch<requestTicketDecisionAnalysisGetResponseSuccess>(getRequestTicketDecisionAnalysisGetUrl(id), {
+    ...options,
+    method: 'GET'
+  })
+}
+
+export const getRequestTicketDecisionAnalysisGetQueryKey = (id: string) => {
+  return [`${env.API_BASE_URL}/api/v1/request-tickets/${id}/decision-analysis`] as const
+}
+
+export const getRequestTicketDecisionAnalysisGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getRequestTicketDecisionAnalysisGetQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>> = ({ signal }) =>
+    requestTicketDecisionAnalysisGet(id, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RequestTicketDecisionAnalysisGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>
+>
+export type RequestTicketDecisionAnalysisGetQueryError = ErrorEnvelopeDto
+
+export function useRequestTicketDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+          TError,
+          Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRequestTicketDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+          TError,
+          Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRequestTicketDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the decision analysis of a ticket
+ */
+
+export function useRequestTicketDecisionAnalysisGet<
+  TData = Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof requestTicketDecisionAnalysisGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getRequestTicketDecisionAnalysisGetQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type decisionAnalysisListResponse200 = {
+  data: DecisionAnalysisList200
+  status: 200
+}
+
+export type decisionAnalysisListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type decisionAnalysisListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type decisionAnalysisListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type decisionAnalysisListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type decisionAnalysisListResponseSuccess = decisionAnalysisListResponse200 & {
+  headers: Headers
+}
+export type decisionAnalysisListResponseError = (
+  | decisionAnalysisListResponse401
+  | decisionAnalysisListResponse422
+  | decisionAnalysisListResponse429
+  | decisionAnalysisListResponse503
+) & {
+  headers: Headers
+}
+
+export const getDecisionAnalysisListUrl = (params?: DecisionAnalysisListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/decision-analyses?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/decision-analyses`
+}
+
+/**
+ * @summary List decision analyses for open steps assigned to me
+ */
+export const decisionAnalysisList = async (
+  params?: DecisionAnalysisListParams,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<decisionAnalysisListResponseSuccess> => {
+  return apiFetch<decisionAnalysisListResponseSuccess>(getDecisionAnalysisListUrl(params), {
+    ...options,
+    method: 'GET'
+  })
+}
+
+export const getDecisionAnalysisListQueryKey = (params?: DecisionAnalysisListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/decision-analyses`, ...(params ? [params] : [])] as const
+}
+
+export const getDecisionAnalysisListQueryOptions = <
+  TData = Awaited<ReturnType<typeof decisionAnalysisList>>,
+  TError = ErrorEnvelopeDto
+>(
+  params?: DecisionAnalysisListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof decisionAnalysisList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDecisionAnalysisListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof decisionAnalysisList>>> = ({ signal }) =>
+    decisionAnalysisList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof decisionAnalysisList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DecisionAnalysisListQueryResult = NonNullable<Awaited<ReturnType<typeof decisionAnalysisList>>>
+export type DecisionAnalysisListQueryError = ErrorEnvelopeDto
+
+export function useDecisionAnalysisList<
+  TData = Awaited<ReturnType<typeof decisionAnalysisList>>,
+  TError = ErrorEnvelopeDto
+>(
+  params: undefined | DecisionAnalysisListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof decisionAnalysisList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof decisionAnalysisList>>,
+          TError,
+          Awaited<ReturnType<typeof decisionAnalysisList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDecisionAnalysisList<
+  TData = Awaited<ReturnType<typeof decisionAnalysisList>>,
+  TError = ErrorEnvelopeDto
+>(
+  params?: DecisionAnalysisListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof decisionAnalysisList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof decisionAnalysisList>>,
+          TError,
+          Awaited<ReturnType<typeof decisionAnalysisList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDecisionAnalysisList<
+  TData = Awaited<ReturnType<typeof decisionAnalysisList>>,
+  TError = ErrorEnvelopeDto
+>(
+  params?: DecisionAnalysisListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof decisionAnalysisList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List decision analyses for open steps assigned to me
+ */
+
+export function useDecisionAnalysisList<
+  TData = Awaited<ReturnType<typeof decisionAnalysisList>>,
+  TError = ErrorEnvelopeDto
+>(
+  params?: DecisionAnalysisListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof decisionAnalysisList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDecisionAnalysisListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse201 = {
+  data: AccessRequestDecisionAnalysisFeedback201
+  status: 201
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type accessRequestDecisionAnalysisFeedbackResponseSuccess = accessRequestDecisionAnalysisFeedbackResponse201 & {
+  headers: Headers
+}
+export type accessRequestDecisionAnalysisFeedbackResponseError = (
+  | accessRequestDecisionAnalysisFeedbackResponse400
+  | accessRequestDecisionAnalysisFeedbackResponse401
+  | accessRequestDecisionAnalysisFeedbackResponse403
+  | accessRequestDecisionAnalysisFeedbackResponse404
+  | accessRequestDecisionAnalysisFeedbackResponse413
+  | accessRequestDecisionAnalysisFeedbackResponse415
+  | accessRequestDecisionAnalysisFeedbackResponse422
+  | accessRequestDecisionAnalysisFeedbackResponse429
+  | accessRequestDecisionAnalysisFeedbackResponse503
+) & {
+  headers: Headers
+}
+
+export const getAccessRequestDecisionAnalysisFeedbackUrl = (
+  id: string,
+  params?: AccessRequestDecisionAnalysisFeedbackParams
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/access-requests/${id}/decision-analysis/feedback?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/access-requests/${id}/decision-analysis/feedback`
+}
+
+/**
+ * @summary Record feedback on a decision analysis
+ */
+export const accessRequestDecisionAnalysisFeedback = async (
+  id: string,
+  decisionAnalysisFeedbackBodyDto: DecisionAnalysisFeedbackBodyDto,
+  params?: AccessRequestDecisionAnalysisFeedbackParams,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<accessRequestDecisionAnalysisFeedbackResponseSuccess> => {
+  return apiFetch<accessRequestDecisionAnalysisFeedbackResponseSuccess>(
+    getAccessRequestDecisionAnalysisFeedbackUrl(id, params),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(decisionAnalysisFeedbackBodyDto)
+    }
+  )
+}
+
+export const getAccessRequestDecisionAnalysisFeedbackMutationOptions = <
+  TError = ErrorEnvelopeDto,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>,
+    TError,
+    { id: string; data: DecisionAnalysisFeedbackBodyDto; params?: AccessRequestDecisionAnalysisFeedbackParams },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>,
+  TError,
+  { id: string; data: DecisionAnalysisFeedbackBodyDto; params?: AccessRequestDecisionAnalysisFeedbackParams },
+  TContext
+> => {
+  const mutationKey = ['accessRequestDecisionAnalysisFeedback']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>,
+    { id: string; data: DecisionAnalysisFeedbackBodyDto; params?: AccessRequestDecisionAnalysisFeedbackParams }
+  > = (props) => {
+    const { id, data, params } = props ?? {}
+
+    return accessRequestDecisionAnalysisFeedback(id, data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AccessRequestDecisionAnalysisFeedbackMutationResult = NonNullable<
+  Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>
+>
+export type AccessRequestDecisionAnalysisFeedbackMutationBody = DecisionAnalysisFeedbackBodyDto
+export type AccessRequestDecisionAnalysisFeedbackMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Record feedback on a decision analysis
+ */
+export const useAccessRequestDecisionAnalysisFeedback = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>,
+      TError,
+      { id: string; data: DecisionAnalysisFeedbackBodyDto; params?: AccessRequestDecisionAnalysisFeedbackParams },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof accessRequestDecisionAnalysisFeedback>>,
+  TError,
+  { id: string; data: DecisionAnalysisFeedbackBodyDto; params?: AccessRequestDecisionAnalysisFeedbackParams },
+  TContext
+> => {
+  return useMutation(getAccessRequestDecisionAnalysisFeedbackMutationOptions(options), queryClient)
 }

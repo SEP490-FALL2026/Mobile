@@ -23,5 +23,6 @@ export const OffboardingRightPageResponseDtoDataItemsItemRevocationSource = {
   NOT_LEGALIZED: 'NOT_LEGALIZED',
   RE_EXECUTION: 'RE_EXECUTION',
   POST_SETUP_REVIEW: 'POST_SETUP_REVIEW',
-  TRANSFER: 'TRANSFER'
+  TRANSFER: 'TRANSFER',
+  PLAN_SWITCH: 'PLAN_SWITCH'
 } as const

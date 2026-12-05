@@ -6,8 +6,14 @@ export type NotificationDestination =
   | { type: 'manager'; requestId: string; source: 'assigned' | 'reminder' }
   | { type: 'spending'; requestId: string }
   | { type: 'spending-queue' }
-  | { type: 'software' }
+  | { type: 'software'; planId?: string; newPlanId?: string }
   | { type: 'software-detail'; assignmentId: string }
+  | { type: 'return-status'; returnRequestId: string }
+  | { type: 'ghost-queue' }
+  | { type: 'ghost-detail'; recommendationId: string }
+  | { type: 'submit-spending'; requestId: string }
+  | { type: 'published-policy'; code: string }
+  | { type: 'budget'; view: 'budget' | 'versions' | 'version'; id?: string; year?: string; costCenterId?: string }
   | { type: 'web' }
 
 const isUuid = (value: unknown): value is string =>
@@ -51,6 +57,66 @@ export function notificationDestination(
       : notification.subject === null
         ? notification.params.requestId
         : undefined
+  const role = account?.roles.length === 1 ? account.roles[0] : undefined
+  const manager = role === 'MANAGER' && !!account?.managerScope
+  const yearValue = notification.params.year
+  const year =
+    (typeof yearValue === 'string' || typeof yearValue === 'number') && /^20\d{2}$/.test(String(yearValue))
+      ? String(yearValue)
+      : undefined
+  const subjectId = notification.subject?.id
+  switch (notification.code) {
+    case 'SPEND_QUEUE_REMINDER':
+    case 'REQUEST_RESERVE_CONFIRMATION_NEEDED':
+      return manager && isUuid(requestId) ? { type: 'submit-spending', requestId } : { type: 'web' }
+    case 'GHOST_SEAT_NEW':
+      return manager ? { type: 'ghost-queue' } : { type: 'web' }
+    case 'GHOST_SEAT_DECISION_OVERDUE':
+    case 'GHOST_SEAT_RETURNED': {
+      const recommendationId =
+        notification.subject?.type === 'GHOST_SEAT_RECOMMENDATION' ? subjectId : notification.params.recommendationId
+      return manager && isUuid(recommendationId) ? { type: 'ghost-detail', recommendationId } : { type: 'web' }
+    }
+    case 'RETURN_REQUESTED':
+    case 'RETURN_COMPLETED':
+    case 'RETURN_FAILED':
+      return notification.subject?.type === 'RETURN_REQUEST' &&
+        isUuid(subjectId) &&
+        role &&
+        role !== 'SPENDING_APPROVER' &&
+        role !== 'SUPER_ADMIN'
+        ? { type: 'return-status', returnRequestId: subjectId }
+        : { type: 'web' }
+    case 'BUDGET_QUARTER_REVIEW_HEAD':
+      return manager
+        ? {
+            type: 'budget',
+            view: 'budget',
+            year,
+            costCenterId: isUuid(notification.params.costCenterId) ? notification.params.costCenterId : undefined
+          }
+        : { type: 'web' }
+    case 'BUDGET_VERSION_ISSUED':
+    case 'BUDGET_VERSION_DECIDED':
+      return manager ? { type: 'budget', view: 'versions', year } : { type: 'web' }
+    case 'BUDGET_VERSION_AWAITING_DECISION':
+      return role === 'SPENDING_APPROVER' && notification.subject?.type === 'BUDGET_VERSION' && isUuid(subjectId)
+        ? { type: 'budget', view: 'version', id: subjectId, year }
+        : { type: 'web' }
+    case 'PLAN_SWITCH_OLD_PLAN_REVOKING':
+      return {
+        type: 'software',
+        planId: isUuid(notification.params.planId) ? notification.params.planId : undefined,
+        newPlanId: isUuid(notification.params.newPlanId) ? notification.params.newPlanId : undefined
+      }
+    case 'STEP_SLA_ESCALATION':
+      return isUuid(requestId) ? { type: 'request', requestId } : { type: 'web' }
+    case 'POLICY_PUBLISHED':
+      return typeof notification.params.policyCode === 'string' &&
+        /^[A-Z0-9-]{3,30}$/.test(notification.params.policyCode)
+        ? { type: 'published-policy', code: notification.params.policyCode }
+        : { type: 'web' }
+  }
   if (notification.code === 'STEP_ASSIGNED' || notification.code === 'STEP_SLA_REMINDER') {
     if (
       notification.params.stepKind === 'NEED' &&

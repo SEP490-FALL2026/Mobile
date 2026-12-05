@@ -7,6 +7,9 @@ import { RequestTicketLabel } from '@/entities/access-request'
 import type { NeedQueueResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/need-decisions'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
+import { Avatar } from '@/shared/ui/avatar'
+
+import { formatCost } from '../model/need-decision.model'
 
 function formatDate(value: string, locale: string, fallback: string) {
   const date = new Date(`${value}T00:00:00Z`)
@@ -17,9 +20,11 @@ function formatDate(value: string, locale: string, fallback: string) {
 
 export function NeedQueueCard({
   item,
+  avatarUrl,
   onPress
 }: {
   item: NeedQueueResponseDtoDataItemsItem
+  avatarUrl?: string
   onPress: (item: NeedQueueResponseDtoDataItemsItem) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -27,6 +32,7 @@ export function NeedQueueCard({
   const styles = createStyles(colors)
   const name = item.plan?.applicationName ?? item.softwareName ?? t('requests.live.unnamed')
   const number = new Intl.NumberFormat(i18n.language)
+  const cost = formatCost(item.pricing.amount, i18n.language)
 
   return (
     <PressableFeedback
@@ -36,9 +42,7 @@ export function NeedQueueCard({
       style={styles.card}
     >
       <View style={styles.row}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{item.requester.fullName.trim().slice(0, 1).toLocaleUpperCase()}</Text>
-        </View>
+        <Avatar name={item.requester.fullName} url={avatarUrl} size={38} />
         <View style={styles.headingCopy}>
           <Text style={styles.name}>{item.requester.fullName}</Text>
           <Text style={styles.muted}>{item.department.name}</Text>
@@ -61,6 +65,18 @@ export function NeedQueueCard({
         </Text>
       ) : null}
       {item.plan ? <Text style={styles.muted}>{t('licenses.live.plan', { plan: item.plan.planName })}</Text> : null}
+      {item.beneficiary && item.beneficiary.employeeId !== item.requester.employeeId ? (
+        <Text style={styles.muted}>{t('manager.live.requestedBy', { name: item.beneficiary.fullName })}</Text>
+      ) : null}
+      {item.businessReasonExcerpt ? (
+        <Text numberOfLines={2} style={styles.muted}>
+          {item.businessReasonExcerpt}
+        </Text>
+      ) : null}
+      {item.termMonths ? (
+        <Text style={styles.muted}>{t('requests.live.months', { months: number.format(item.termMonths) })}</Text>
+      ) : null}
+      {cost ? <Text style={styles.name}>{cost}</Text> : null}
       <Text style={styles.muted}>
         {t('manager.live.due', {
           date: formatDate(item.dueOn, i18n.language, t('licenses.live.dateUnavailable'))
@@ -93,16 +109,6 @@ const createStyles = (colors: MobileColors) =>
       gap: 9
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    avatar: {
-      width: 38,
-      height: 38,
-      borderCurve: 'continuous',
-      borderRadius: 19,
-      backgroundColor: colors.primarySoft,
-      alignItems: 'center',
-      justifyContent: 'center'
-    },
-    avatarText: { color: colors.primaryInk, fontWeight: '700' },
     headingCopy: { flex: 1, gap: 5 },
     divider: { height: 1, backgroundColor: colors.border },
     name: { color: colors.foreground, fontSize: 16, fontWeight: '700', flexShrink: 1 },

@@ -6,6 +6,9 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * The estimated tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE.
+ */
 export type ApprovalDetailResponseDtoDataSpendApprovalCostTax = {
   amount: string
   currency: string

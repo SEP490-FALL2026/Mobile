@@ -20,8 +20,7 @@ export interface OutOfProcessClosureBodyDto {
   /** Only for REVOKED, and then true: the renewal or payment with the vendor was cancelled; a proof of it is needed among documentIds. */
   renewalCancelled?: boolean
   /**
-   * The proofs of payment of the company (RECORD_SPENT) or of the cancellation of the renewal or payment (REVOKED): finished uploads of purpose PURCHASE_DOCUMENT of the person who closes. Only for those two, and then at least one.
-   * @minItems 1
+   * Proofs of payment (RECORD_SPENT) or of cancellation of the renewal or payment (REVOKED). Supply at least one finished PURCHASE_DOCUMENT upload owned by the caller for either outcome. The case can hold 20 files total, including files Finance already attached.
    * @maxItems 20
    */
   documentIds?: string[]

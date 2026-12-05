@@ -76,13 +76,44 @@ export function LiveInboxScreen() {
         router.push('/spending-approvals')
         break
       case 'software':
-        router.push('/my-software')
+        router.push(
+          target.planId || target.newPlanId
+            ? { pathname: '/my-software', params: { planId: target.planId, newPlanId: target.newPlanId } }
+            : '/my-software'
+        )
         break
       case 'software-detail':
         router.push({ pathname: '/my-software/[softwareId]', params: { softwareId: target.assignmentId } })
         break
+      case 'return-status':
+        router.push({
+          pathname: '/return-requests/[returnRequestId]',
+          params: { returnRequestId: target.returnRequestId }
+        })
+        break
+      case 'ghost-queue':
+        router.push('/ghost-seats')
+        break
+      case 'ghost-detail':
+        router.push({
+          pathname: '/ghost-seats/[recommendationId]',
+          params: { recommendationId: target.recommendationId }
+        })
+        break
+      case 'submit-spending':
+        router.push({ pathname: '/spend-submission/review', params: { requestId: target.requestId } })
+        break
+      case 'budget':
+        router.push({
+          pathname: '/mobile-budget',
+          params: { view: target.view, id: target.id, year: target.year, costCenterId: target.costCenterId }
+        })
+        break
       case 'web':
         showNotice(t('inbox.live.webOnly'))
+        break
+      case 'published-policy':
+        router.push({ pathname: '/published-policy/[code]', params: { code: target.code } })
         break
     }
   }

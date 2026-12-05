@@ -14,6 +14,11 @@ export interface SaasIssueTransitionBodyDto {
   message?: string
   /** @maxLength 2000 */
   resolution?: string
+  /**
+   * IDs of uploaded SAAS_ISSUE_EVIDENCE documents. Attach 1 to 3 files when to is RESOLVED. Omit this field for other transitions.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   /** @maxLength 100 */
   vendorTicketRef?: string
   linkedWork?: SaasIssueTransitionBodyDtoLinkedWork

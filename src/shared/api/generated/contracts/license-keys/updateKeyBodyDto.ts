@@ -16,7 +16,12 @@ export interface UpdateKeyBodyDto {
    * @minLength 1
    * @maxLength 500
    */
-  note: string
+  note?: string
+  /**
+   * IDs of uploaded LICENSE_KEY_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   /** The updatedAt of the key as the caller read it. */
   expectedUpdatedAt: string
 }

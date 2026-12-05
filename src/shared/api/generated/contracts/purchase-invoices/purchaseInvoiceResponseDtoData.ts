@@ -5,9 +5,11 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { PurchaseInvoiceResponseDtoDataConfirmation } from './purchaseInvoiceResponseDtoDataConfirmation'
 import type { PurchaseInvoiceResponseDtoDataDecidedBy } from './purchaseInvoiceResponseDtoDataDecidedBy'
 import type { PurchaseInvoiceResponseDtoDataDeductibleTax } from './purchaseInvoiceResponseDtoDataDeductibleTax'
 import type { PurchaseInvoiceResponseDtoDataDocumentsItem } from './purchaseInvoiceResponseDtoDataDocumentsItem'
+import type { PurchaseInvoiceResponseDtoDataExchange } from './purchaseInvoiceResponseDtoDataExchange'
 import type { PurchaseInvoiceResponseDtoDataFlagsItem } from './purchaseInvoiceResponseDtoDataFlagsItem'
 import type { PurchaseInvoiceResponseDtoDataLabel } from './purchaseInvoiceResponseDtoDataLabel'
 import type { PurchaseInvoiceResponseDtoDataLinkKind } from './purchaseInvoiceResponseDtoDataLinkKind'
@@ -17,6 +19,7 @@ import type { PurchaseInvoiceResponseDtoDataNonDeductibleTax } from './purchaseI
 import type { PurchaseInvoiceResponseDtoDataPaymentSource } from './purchaseInvoiceResponseDtoDataPaymentSource'
 import type { PurchaseInvoiceResponseDtoDataPoolExpected } from './purchaseInvoiceResponseDtoDataPoolExpected'
 import type { PurchaseInvoiceResponseDtoDataPoolVariance } from './purchaseInvoiceResponseDtoDataPoolVariance'
+import type { PurchaseInvoiceResponseDtoDataReturned } from './purchaseInvoiceResponseDtoDataReturned'
 import type { PurchaseInvoiceResponseDtoDataState } from './purchaseInvoiceResponseDtoDataState'
 import type { PurchaseInvoiceResponseDtoDataSubmittedBy } from './purchaseInvoiceResponseDtoDataSubmittedBy'
 import type { PurchaseInvoiceResponseDtoDataUnitPriceOriginal } from './purchaseInvoiceResponseDtoDataUnitPriceOriginal'
@@ -65,6 +68,12 @@ export type PurchaseInvoiceResponseDtoData = {
   submittedAt: string
   /** @nullable */
   decidedAt: string | null
+  /**
+   * A calendar date as YYYY-MM-DD.
+   * @nullable
+   */
+  confirmDueOn: string | null
+  confirmOverdue: boolean
   /** @nullable */
   provisioningTaskId: string | null
   /** @nullable */
@@ -104,4 +113,10 @@ export type PurchaseInvoiceResponseDtoData = {
   poolVariance: PurchaseInvoiceResponseDtoDataPoolVariance
   /** @maxItems 20 */
   documents: PurchaseInvoiceResponseDtoDataDocumentsItem[]
+  /** @nullable */
+  confirmation: PurchaseInvoiceResponseDtoDataConfirmation
+  /** @nullable */
+  returned: PurchaseInvoiceResponseDtoDataReturned
+  /** @nullable */
+  exchange: PurchaseInvoiceResponseDtoDataExchange
 } | null

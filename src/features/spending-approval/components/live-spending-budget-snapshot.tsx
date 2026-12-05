@@ -5,7 +5,7 @@ import type { ApprovalDetailResponseDtoDataSpendApproval } from '@/shared/api/ge
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 
-import { formatSpendMoney } from '../model/live-spending-approvals'
+import { formatSpendMoney, formatSpendTimestamp } from '../model/live-spending-approvals'
 
 export function LiveSpendingBudgetSnapshot({ approval }: { approval: ApprovalDetailResponseDtoDataSpendApproval }) {
   const { colors } = useMobileTheme()
@@ -33,6 +33,8 @@ export function LiveSpendingBudgetSnapshot({ approval }: { approval: ApprovalDet
   ] as const
   const outcomeKey =
     snapshot.outcome === 'WITHIN_BASE' ? 'withinBase' : snapshot.outcome === 'USES_RESERVE' ? 'usesReserve' : 'blocked'
+  const checkedTime = formatSpendTimestamp(snapshot.computedAt, i18n.language)
+  const confirmedTime = formatSpendTimestamp(snapshot.reserveConfirmation?.confirmedAt, i18n.language)
 
   return (
     <View style={styles.card}>
@@ -44,6 +46,9 @@ export function LiveSpendingBudgetSnapshot({ approval }: { approval: ApprovalDet
         <Text style={styles.readOnly}>{t('spending.live.readOnly')}</Text>
       </View>
       {snapshot.base === null ? <Text style={styles.notice}>{t('spending.live.noApprovedBudget')}</Text> : null}
+      {checkedTime ? (
+        <Text style={styles.muted}>{t('spending.live.budgetComputedAt', { time: checkedTime })}</Text>
+      ) : null}
       <View style={styles.values}>
         {values.map(([key, value]) => (
           <View key={key} style={styles.valueRow}>
@@ -70,6 +75,26 @@ export function LiveSpendingBudgetSnapshot({ approval }: { approval: ApprovalDet
               {formatSpendMoney(snapshot.overBaseBy, i18n.language) ?? t('spending.live.amountUnavailable')}
             </Text>
           </View>
+        ) : null}
+        {snapshot.reserveDraw ? (
+          <ValueRow
+            colors={colors}
+            label={t('spending.live.budgetFields.reserveDraw')}
+            value={snapshot.reserveDraw}
+            locale={i18n.language}
+            unavailable={t('spending.live.notAvailable')}
+            formatError={t('spending.live.amountUnavailable')}
+          />
+        ) : null}
+        {snapshot.reserveDraw && snapshot.reserveDrawCap ? (
+          <ValueRow
+            colors={colors}
+            label={t('spending.live.budgetFields.reserveDrawCap')}
+            value={snapshot.reserveDrawCap}
+            locale={i18n.language}
+            unavailable={t('spending.live.notAvailable')}
+            formatError={t('spending.live.amountUnavailable')}
+          />
         ) : null}
       </View>
       <Text style={styles.outcome}>{t(`spending.live.budgetOutcomes.${outcomeKey}`)}</Text>
@@ -122,6 +147,9 @@ export function LiveSpendingBudgetSnapshot({ approval }: { approval: ApprovalDet
           <Text style={styles.muted}>
             {t('spending.live.reserveConfirmedBy', { name: snapshot.reserveConfirmation.confirmedBy.fullName })}
           </Text>
+          {confirmedTime ? (
+            <Text style={styles.muted}>{t('spending.live.reserveConfirmedAt', { time: confirmedTime })}</Text>
+          ) : null}
           <Text style={styles.muted}>{snapshot.reserveConfirmation.reason}</Text>
         </View>
       ) : null}
@@ -163,6 +191,7 @@ const createValueStyles = (colors: MobileColors) =>
       fontSize: 12,
       fontWeight: '600',
       lineHeight: 18,
+      maxWidth: '55%',
       textAlign: 'right'
     }
   })
@@ -214,6 +243,7 @@ const createStyles = (colors: MobileColors) =>
       fontSize: 12,
       fontWeight: '600',
       lineHeight: 18,
+      maxWidth: '55%',
       textAlign: 'right'
     },
     outcome: { color: colors.primaryInk, fontSize: 12, fontWeight: '700' },

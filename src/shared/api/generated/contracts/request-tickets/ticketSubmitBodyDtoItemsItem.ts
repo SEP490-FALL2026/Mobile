@@ -20,4 +20,5 @@ export type TicketSubmitBodyDtoItemsItem = {
    * @nullable
    */
   termMonths?: number | null
+  switchFromAssignmentId?: string
 }

@@ -26,9 +26,11 @@ import type {
   BudgetAdjustmentDecide200,
   BudgetAdjustmentList200,
   BudgetAdjustmentListParams,
+  BudgetAdjustmentTransferChallengeCreate201,
   CreateAdjustmentBodyDto,
   DecideAdjustmentBodyDto,
-  ErrorEnvelopeDto
+  ErrorEnvelopeDto,
+  TransferChallengeBodyDto
 } from '../../contracts'
 
 import { env } from '@/shared/config/env'
@@ -130,7 +132,7 @@ export const getBudgetAdjustmentCreateUrl = () => {
 }
 
 /**
- * @summary Ask for an adjustment of the budget of the year
+ * @summary Transfer budget between two Cost Centers
  */
 export const budgetAdjustmentCreate = async (
   createAdjustmentBodyDto: CreateAdjustmentBodyDto,
@@ -182,7 +184,7 @@ export type BudgetAdjustmentCreateMutationBody = CreateAdjustmentBodyDto
 export type BudgetAdjustmentCreateMutationError = ErrorEnvelopeDto
 
 /**
- * @summary Ask for an adjustment of the budget of the year
+ * @summary Transfer budget between two Cost Centers
  */
 export const useBudgetAdjustmentCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
   options?: {
@@ -379,6 +381,166 @@ export function useBudgetAdjustmentList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export type budgetAdjustmentTransferChallengeCreateResponse201 = {
+  data: BudgetAdjustmentTransferChallengeCreate201
+  status: 201
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type budgetAdjustmentTransferChallengeCreateResponseSuccess =
+  budgetAdjustmentTransferChallengeCreateResponse201 & {
+    headers: Headers
+  }
+export type budgetAdjustmentTransferChallengeCreateResponseError = (
+  | budgetAdjustmentTransferChallengeCreateResponse400
+  | budgetAdjustmentTransferChallengeCreateResponse401
+  | budgetAdjustmentTransferChallengeCreateResponse403
+  | budgetAdjustmentTransferChallengeCreateResponse404
+  | budgetAdjustmentTransferChallengeCreateResponse409
+  | budgetAdjustmentTransferChallengeCreateResponse413
+  | budgetAdjustmentTransferChallengeCreateResponse415
+  | budgetAdjustmentTransferChallengeCreateResponse422
+  | budgetAdjustmentTransferChallengeCreateResponse429
+  | budgetAdjustmentTransferChallengeCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getBudgetAdjustmentTransferChallengeCreateUrl = () => {
+  return `${env.API_BASE_URL}/api/v1/budget-adjustments/confirmation-challenges`
+}
+
+/**
+ * @summary Send the email code of a transfer
+ */
+export const budgetAdjustmentTransferChallengeCreate = async (
+  transferChallengeBodyDto: TransferChallengeBodyDto,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<budgetAdjustmentTransferChallengeCreateResponseSuccess> => {
+  return apiFetch<budgetAdjustmentTransferChallengeCreateResponseSuccess>(
+    getBudgetAdjustmentTransferChallengeCreateUrl(),
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(transferChallengeBodyDto)
+    }
+  )
+}
+
+export const getBudgetAdjustmentTransferChallengeCreateMutationOptions = <
+  TError = ErrorEnvelopeDto,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>,
+    TError,
+    { data: TransferChallengeBodyDto },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>,
+  TError,
+  { data: TransferChallengeBodyDto },
+  TContext
+> => {
+  const mutationKey = ['budgetAdjustmentTransferChallengeCreate']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>,
+    { data: TransferChallengeBodyDto }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return budgetAdjustmentTransferChallengeCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BudgetAdjustmentTransferChallengeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>
+>
+export type BudgetAdjustmentTransferChallengeCreateMutationBody = TransferChallengeBodyDto
+export type BudgetAdjustmentTransferChallengeCreateMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Send the email code of a transfer
+ */
+export const useBudgetAdjustmentTransferChallengeCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>,
+      TError,
+      { data: TransferChallengeBodyDto },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof budgetAdjustmentTransferChallengeCreate>>,
+  TError,
+  { data: TransferChallengeBodyDto },
+  TContext
+> => {
+  return useMutation(getBudgetAdjustmentTransferChallengeCreateMutationOptions(options), queryClient)
+}
 export type budgetAdjustmentDecideResponse200 = {
   data: BudgetAdjustmentDecide200
   status: 200
@@ -397,11 +559,6 @@ export type budgetAdjustmentDecideResponse401 = {
 export type budgetAdjustmentDecideResponse403 = {
   data: ErrorEnvelopeDto
   status: 403
-}
-
-export type budgetAdjustmentDecideResponse404 = {
-  data: ErrorEnvelopeDto
-  status: 404
 }
 
 export type budgetAdjustmentDecideResponse409 = {
@@ -441,7 +598,6 @@ export type budgetAdjustmentDecideResponseError = (
   | budgetAdjustmentDecideResponse400
   | budgetAdjustmentDecideResponse401
   | budgetAdjustmentDecideResponse403
-  | budgetAdjustmentDecideResponse404
   | budgetAdjustmentDecideResponse409
   | budgetAdjustmentDecideResponse413
   | budgetAdjustmentDecideResponse415
@@ -457,7 +613,8 @@ export const getBudgetAdjustmentDecideUrl = (id: string) => {
 }
 
 /**
- * @summary Approve or refuse an adjustment of the budget
+ * @deprecated
+ * @summary Retired: adjustments are no longer decided
  */
 export const budgetAdjustmentDecide = async (
   id: string,
@@ -510,7 +667,8 @@ export type BudgetAdjustmentDecideMutationBody = DecideAdjustmentBodyDto
 export type BudgetAdjustmentDecideMutationError = ErrorEnvelopeDto
 
 /**
- * @summary Approve or refuse an adjustment of the budget
+ * @deprecated
+ * @summary Retired: adjustments are no longer decided
  */
 export const useBudgetAdjustmentDecide = <TError = ErrorEnvelopeDto, TContext = unknown>(
   options?: {

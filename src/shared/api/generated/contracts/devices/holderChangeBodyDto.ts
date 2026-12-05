@@ -11,4 +11,9 @@ export interface HolderChangeBodyDto {
   holderEmployeeId: string
   collectorInstalled: boolean
   softwareRemoval?: HolderChangeBodyDtoSoftwareRemoval
+  /**
+   * IDs of uploaded DEVICE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

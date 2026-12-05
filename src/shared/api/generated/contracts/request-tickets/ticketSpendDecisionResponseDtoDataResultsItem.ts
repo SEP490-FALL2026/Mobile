@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { TicketSpendDecisionResponseDtoDataResultsItemMismatchesItem } from './ticketSpendDecisionResponseDtoDataResultsItemMismatchesItem'
 import type { TicketSpendDecisionResponseDtoDataResultsItemOutcome } from './ticketSpendDecisionResponseDtoDataResultsItemOutcome'
 import type { TicketSpendDecisionResponseDtoDataResultsItemReason } from './ticketSpendDecisionResponseDtoDataResultsItemReason'
 
@@ -13,4 +14,6 @@ export type TicketSpendDecisionResponseDtoDataResultsItem = {
   outcome: TicketSpendDecisionResponseDtoDataResultsItemOutcome
   /** @nullable */
   reason: TicketSpendDecisionResponseDtoDataResultsItemReason
+  /** @maxItems 1 */
+  mismatches?: TicketSpendDecisionResponseDtoDataResultsItemMismatchesItem[]
 }

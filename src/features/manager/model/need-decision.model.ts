@@ -33,6 +33,10 @@ export function formatCost(value: { amount: string; currency: string } | null, l
   }).format(Number(value.amount))
 }
 
+export function isDecidableNeedType(type: string | undefined) {
+  return type === 'GRANT' || type === 'RENEWAL'
+}
+
 interface NeedRequestState {
   id: string
   type: string

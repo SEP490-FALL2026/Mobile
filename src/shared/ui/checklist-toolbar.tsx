@@ -16,6 +16,7 @@ interface ChecklistToolbarProps {
   onToggle: () => void
   progressLabel: string
   toggleLabel: string
+  undoAnswerAllLabel: string
 }
 
 // Collapse control, answered/total progress and a "Yes to all" shortcut shared by every policy checklist.
@@ -27,10 +28,12 @@ export function ChecklistToolbar({
   onAnswerAll,
   onToggle,
   progressLabel,
-  toggleLabel
+  toggleLabel,
+  undoAnswerAllLabel
 }: ChecklistToolbarProps) {
   const { colors } = useMobileTheme()
   const styles = createStyles(colors)
+  const bulkLabel = allYes ? undoAnswerAllLabel : answerAllLabel
   return (
     <View style={styles.row}>
       <PressableFeedback
@@ -44,8 +47,9 @@ export function ChecklistToolbar({
         <Text style={styles.progress}>{progressLabel}</Text>
       </PressableFeedback>
       <PressableFeedback
+        accessibilityLabel={bulkLabel}
         accessibilityRole='button'
-        accessibilityState={{ checked: allYes, disabled }}
+        accessibilityState={{ selected: allYes, disabled }}
         disabled={disabled}
         onPress={() => {
           selectionHaptic()
@@ -53,8 +57,14 @@ export function ChecklistToolbar({
         }}
         style={[styles.answerAll, allYes && styles.answerAllSelected, disabled && styles.disabled]}
       >
-        <Feather color={allYes ? colors.onPrimary : colors.primaryInk} name='check-circle' size={16} />
-        <Text style={[styles.answerAllText, allYes && styles.answerAllTextSelected]}>{answerAllLabel}</Text>
+        <Feather
+          accessibilityElementsHidden
+          importantForAccessibility='no'
+          color={allYes ? colors.onPrimary : colors.primaryInk}
+          name='check-circle'
+          size={16}
+        />
+        <Text style={[styles.answerAllText, allYes && styles.answerAllTextSelected]}>{bulkLabel}</Text>
       </PressableFeedback>
     </View>
   )
@@ -63,8 +73,8 @@ export function ChecklistToolbar({
 const createStyles = (colors: MobileColors) =>
   StyleSheet.create({
     row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
-    toggle: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: 44 },
-    progress: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+    toggle: { alignItems: 'center', flexDirection: 'row', gap: 6, maxWidth: '100%', minHeight: 44 },
+    progress: { color: colors.muted, flexShrink: 1, fontSize: 13, fontWeight: '600' },
     answerAll: {
       alignItems: 'center',
       backgroundColor: colors.primarySoft,
@@ -74,11 +84,12 @@ const createStyles = (colors: MobileColors) =>
       borderWidth: 1,
       flexDirection: 'row',
       gap: 6,
+      maxWidth: '100%',
       minHeight: 44,
       paddingHorizontal: 12
     },
     answerAllSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-    answerAllText: { color: colors.primaryInk, fontSize: 13, fontWeight: '700' },
+    answerAllText: { color: colors.primaryInk, flexShrink: 1, fontSize: 13, fontWeight: '700' },
     answerAllTextSelected: { color: colors.onPrimary },
     disabled: { opacity: 0.5 }
   })

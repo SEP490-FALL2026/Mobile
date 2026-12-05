@@ -1,10 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accessRequestGet } from '@/shared/api/generated/api/access-requests/access-requests'
 
-import {
-  accessRequestLineList,
-  spendApprovalLineDecide
-} from '@/shared/api/generated/api/group-requests/group-requests'
 import { policyStepGet } from '@/shared/api/generated/api/policies/policies'
 import {
   spendApprovalDecide,
@@ -13,7 +9,6 @@ import {
 } from '@/shared/api/generated/api/spend-approvals/spend-approvals'
 import type {
   ApprovalListResponseDtoDataItemsItem,
-  LineSpendDecisionBodyDto,
   SpendApprovalListParams,
   SpendDecisionBodyDto
 } from '@/shared/api/generated/contracts'
@@ -126,13 +121,10 @@ export function useAssignedSpendApproval(requestId: string | undefined, permitte
   })
 }
 
-// Detail, group lines, policy checklist and the decision writes for one request.
-export function useSpendApproval(requestId: string | undefined, permitted = true) {
+export function useSpendApprovalDetail(requestId: string | undefined, permitted = true) {
   const session = useSession()
   const enabled = session.state === 'authenticated' && permitted
-  const client = useQueryClient()
-
-  const detail = useQuery({
+  return useQuery({
     queryKey: ['session', 'spend-approval-detail', requestId],
     enabled: enabled && !!requestId,
     queryFn: ({ signal }) =>
@@ -162,38 +154,18 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
         }
       })
   })
+}
 
-  const lines = useQuery({
-    queryKey: ['session', 'spend-approval-lines', requestId],
-    enabled: enabled && !!requestId && detail.data?.request.beneficiary === null,
-    queryFn: ({ signal }) =>
-      session.read(async (token) => {
-        if (!requestId) throw new Error('Missing grouped spend approval request ID')
-        const result = await accessRequestLineList(
-          requestId,
-          { page: 1, pageSize: 100 },
-          {
-            signal,
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        )
-        const data = result.data.data
-        if (
-          !data ||
-          !Array.isArray(data.items) ||
-          data.pagination.page !== 1 ||
-          data.pagination.totalPages > 1 ||
-          data.items.length !== data.pagination.totalItems
-        ) {
-          throw new Error('Missing or inconsistent grouped spend approval lines')
-        }
-        return data.items
-      })
-  })
+export function useSpendApproval(requestId: string, permitted: boolean) {
+  const session = useSession()
+  const client = useQueryClient()
+  const detail = useSpendApprovalDetail(requestId, permitted)
+  const approval = detail.data
+  const individualPending = !!approval?.request.beneficiary && approval.step.state === 'PENDING'
 
   const policy = useQuery({
     queryKey: ['session', 'policy-step', 'POL-MF1', '1.7'],
-    enabled: enabled && !!requestId,
+    enabled: session.state === 'authenticated' && permitted && individualPending && !detail.isError,
     queryFn: ({ signal }) =>
       session.read(async (token) => {
         const result = await policyStepGet('POL-MF1', '1.7', {
@@ -212,6 +184,9 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
     retry: false,
     mutationFn: ({ id, stepId, body }: { id: string; stepId: string; body: SpendDecisionBodyDto }) =>
       session.write(async (token) => {
+        if (!individualPending || requestId !== id || approval.step.id !== stepId) {
+          throw new Error('Missing or inconsistent individual spend approval step')
+        }
         const result = await spendApprovalDecide(id, body, {
           headers: { Authorization: `Bearer ${token}` }
         })
@@ -246,61 +221,11 @@ export function useSpendApproval(requestId: string | undefined, permitted = true
       await Promise.all([
         client.invalidateQueries({ queryKey: ['session', 'spend-approvals'] }),
         client.invalidateQueries({ queryKey: ['session', 'spend-approval-detail', id] }),
-        client.invalidateQueries({ queryKey: ['session', 'spend-approval-lines', id] }),
         client.invalidateQueries({ queryKey: ['session', 'spend-approval-notification'] }),
         client.invalidateQueries({ queryKey: ['session', 'notifications'] })
       ])
     }
   })
 
-  const decideLines = useMutation({
-    retry: false,
-    mutationFn: ({ id, stepId, body }: { id: string; stepId: string; body: LineSpendDecisionBodyDto }) =>
-      session.write(async (token) => {
-        const result = await spendApprovalLineDecide(id, body, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        const spendApproval = result.data.data?.spendApproval
-        const isReturn = body.lines.every((line) => line.decision === 'RETURN')
-        const expectedStep = isReturn
-          ? 'CLOSED'
-          : body.lines.some((line) => line.decision === 'APPROVE')
-            ? 'APPROVED'
-            : 'REJECTED'
-        if (
-          !spendApproval ||
-          spendApproval.requestId !== id ||
-          spendApproval.request.beneficiary !== null ||
-          spendApproval.step.id !== stepId ||
-          spendApproval.step.state !== expectedStep ||
-          spendApproval.request.state !==
-            (isReturn
-              ? spendApproval.routing.mode === 'ONE_STEP'
-                ? 'AWAITING_REQUESTER_REVISION'
-                : 'AWAITING_SPEND_SUBMISSION'
-              : expectedStep === 'APPROVED'
-                ? 'AWAITING_EXECUTION'
-                : 'REJECTED') ||
-          (!isReturn && spendApproval.decision?.decision !== expectedStep)
-        ) {
-          throw new Error('Missing or inconsistent grouped spend decision response')
-        }
-        return {
-          ...spendApproval,
-          messageText: result.data.messageText,
-          contentLanguage: result.headers.get('Content-Language')
-        }
-      }),
-    onSettled: async (_, __, { id }) => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['session', 'spend-approvals'] }),
-        client.invalidateQueries({ queryKey: ['session', 'spend-approval-detail', id] }),
-        client.invalidateQueries({ queryKey: ['session', 'spend-approval-lines', id] }),
-        client.invalidateQueries({ queryKey: ['session', 'spend-approval-notification'] }),
-        client.invalidateQueries({ queryKey: ['session', 'notifications'] })
-      ])
-    }
-  })
-
-  return { detail, lines, policy, decide, decideLines }
+  return { detail, policy, decide }
 }

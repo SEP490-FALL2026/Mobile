@@ -20,4 +20,5 @@ export interface SubmitBodyDto {
    * @nullable
    */
   termMonths?: number | null
+  switchFromAssignmentId?: string
 }

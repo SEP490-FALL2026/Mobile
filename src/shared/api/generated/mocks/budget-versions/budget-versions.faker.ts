@@ -12,6 +12,8 @@ import type {
   BudgetVersionDecide200,
   BudgetVersionGet200,
   BudgetVersionHistoryList200,
+  BudgetVersionIssue200,
+  BudgetVersionIssueChallengeCreate201,
   BudgetVersionList200,
   BudgetVersionSend200,
   BudgetVersionUpdate200
@@ -19,6 +21,8 @@ import type {
 
 import {
   getBudgetVersionHistoryPageResponseDtoResponseMock,
+  getVersionIssueChallengeResponseDtoResponseMock,
+  getVersionIssueResponseDtoResponseMock,
   getVersionPageResponseDtoResponseMock,
   getVersionResponseDtoResponseMock
 } from '../../contracts/index.faker'
@@ -55,5 +59,15 @@ export const getBudgetVersionSendResponseMock = (): BudgetVersionSend200 => ({
 
 export const getBudgetVersionDecideResponseMock = (): BudgetVersionDecide200 => ({
   ...{ ...getVersionResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getBudgetVersionIssueChallengeCreateResponseMock = (): BudgetVersionIssueChallengeCreate201 => ({
+  ...{ ...getVersionIssueChallengeResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getBudgetVersionIssueResponseMock = (): BudgetVersionIssue200 => ({
+  ...{ ...getVersionIssueResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })

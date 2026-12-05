@@ -6,6 +6,9 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * The price before tax plus the estimated tax; equal to preTax when basis is NO_PROFILE, and "0" VND when basis is NO_PRICE or NOT_APPLICABLE.
+ */
 export type ApprovalDetailResponseDtoDataSpendApprovalCostTotalPayable = {
   amount: string
   currency: string

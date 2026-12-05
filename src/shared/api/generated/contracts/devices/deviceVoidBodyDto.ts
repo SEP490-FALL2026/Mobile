@@ -11,5 +11,10 @@ export interface DeviceVoidBodyDto {
    * @minLength 1
    * @maxLength 1000
    */
-  reason: string
+  reason?: string
+  /**
+   * IDs of uploaded DEVICE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

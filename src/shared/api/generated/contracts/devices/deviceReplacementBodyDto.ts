@@ -18,6 +18,11 @@ export interface DeviceReplacementBodyDto {
    */
   conditionNote?: string
   softwareRemoval: DeviceReplacementBodyDtoSoftwareRemoval
+  /**
+   * IDs of uploaded DEVICE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   collectorInstalled: boolean
   /** @maxItems 50 */
   activations?: DeviceReplacementBodyDtoActivationsItem[]

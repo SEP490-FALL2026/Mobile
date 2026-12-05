@@ -12,5 +12,6 @@ export type PackageResponseDtoDataDepartmentsItemVersionState =
 export const PackageResponseDtoDataDepartmentsItemVersionState = {
   SENT: 'SENT',
   CHANGES_REQUESTED: 'CHANGES_REQUESTED',
+  APPROVED_AWAITING_ISSUE: 'APPROVED_AWAITING_ISSUE',
   APPROVED: 'APPROVED'
 } as const

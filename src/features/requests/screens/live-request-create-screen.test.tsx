@@ -11,6 +11,7 @@ import {
   requestablePlanList
 } from '@/shared/api/generated/api/requestable-software/requestable-software'
 import { i18n, setAppLanguage } from '@/shared/i18n/i18n'
+import { LIST_PAGE_SIZE } from '@/shared/lib/list-page-size'
 
 const mockRouter = { replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) }
 const mockNavigation = { dispatch: jest.fn() }
@@ -54,13 +55,18 @@ jest.mock('@/shared/api/generated/api/access-requests/access-requests', () => ({
 }))
 
 const id = '01234567-89ab-cdef-0123-456789abcdef'
-function renderScreen() {
+const oldAssignmentId = '01234567-89ab-cdef-0123-456789abcdee'
+let previewFixture: Awaited<ReturnType<typeof accessRequestPreview>>
+function renderScreen(initialPlanId?: string) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } }
   })
   return render(
     <QueryClientProvider client={client}>
-      <LiveRequestCreateScreen />
+      <LiveRequestCreateScreen
+        initialApplication={initialPlanId ? { id, name: 'Figma' } : undefined}
+        initialPlanId={initialPlanId}
+      />
     </QueryClientProvider>
   )
 }
@@ -158,7 +164,7 @@ beforeEach(async () => {
     }
   })
 
-  jest.mocked(accessRequestPreview).mockResolvedValue({
+  previewFixture = {
     status: 200,
     headers: new Headers(),
     data: {
@@ -176,6 +182,7 @@ beforeEach(async () => {
           costCenter: null,
           annualVendorAmount: null,
           existingAccess: null,
+          otherPlansHeld: [],
           blockedBy: null,
           limits: {
             openNewCount: 0,
@@ -199,14 +206,106 @@ beforeEach(async () => {
             nextYearAmount: null
           },
           cost: null,
-          costEstimate: null,
+          costEstimate: {
+            label: 'NOT_APPLICABLE',
+            basis: 'NOT_APPLICABLE',
+            taxGroup: null,
+            preTax: { amount: '0', currency: 'VND' },
+            tax: { amount: '0', currency: 'VND' },
+            deductibleTax: { amount: '0', currency: 'VND' },
+            nonDeductibleTax: { amount: '0', currency: 'VND' },
+            estimatedCost: { amount: '0', currency: 'VND' },
+            totalPayable: { amount: '0', currency: 'VND' }
+          },
           spendSubmission: 'NOT_NEEDED',
           chain: [],
           totalExpectedWorkingDays: 2
         }
       }
     }
+  }
+  jest.mocked(accessRequestPreview).mockResolvedValue(previewFixture)
+})
+
+test('re-request opens details for the same plan after verifying catalog availability', async () => {
+  const screen = await renderScreen(id)
+  await screen.findByLabelText(i18n.t('requests.createLive.reason'))
+  expect(requestablePlanList).toHaveBeenCalledWith(
+    { applicationId: id, page: 1, pageSize: LIST_PAGE_SIZE },
+    expect.anything()
+  )
+  expect(
+    screen.queryByRole('button', { name: i18n.t('requests.createLive.choosePlan', { app: 'Figma', plan: 'Pro' }) })
+  ).toBeNull()
+  expect(accessRequestPreview).not.toHaveBeenCalled()
+})
+
+test('re-request opens the application catalog if the old plan is absent', async () => {
+  const screen = await renderScreen(oldAssignmentId)
+  await screen.findByRole('button', { name: i18n.t('requests.createLive.choosePlan', { app: 'Figma', plan: 'Pro' }) })
+  expect(screen.queryByLabelText(i18n.t('requests.createLive.reason'))).toBeNull()
+  expect(accessRequestPreview).not.toHaveBeenCalled()
+})
+
+test('checks the selected old plan again before submitting a plan change', async () => {
+  const preview = previewFixture.data.data!.preview
+  preview.otherPlansHeld = [
+    {
+      assignmentId: oldAssignmentId,
+      planId: id,
+      planName: 'Basic',
+      provisioningType: 'K2',
+      monthlyPrice: null,
+      paidThroughOn: null,
+      revocationUnderWay: false
+    }
+  ]
+  jest.mocked(accessRequestPreview).mockResolvedValueOnce({
+    ...previewFixture,
+    data: {
+      ...previewFixture.data,
+      data: { preview: { ...preview, limits: { ...preview.limits, refusal: 'HOLDS_OTHER_PLAN' }, canSubmit: false } }
+    }
   })
+  jest.mocked(accessRequestSubmit).mockRejectedValueOnce(new Error('offline'))
+  const screen = await renderScreen()
+  await openFigma(screen)
+  await fireEvent.press(
+    screen.getByRole('button', { name: i18n.t('requests.createLive.choosePlan', { app: 'Figma', plan: 'Pro' }) })
+  )
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.reason')), 'New project')
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+  const confirm = await screen.findByRole('button', { name: i18n.t('requests.planSwitch.confirm') })
+  expect(screen.getByRole('button', { name: i18n.t('requests.createLive.submit') })).toBeDisabled()
+  await fireEvent.press(confirm)
+  await screen.findByText(i18n.t('requests.createLive.canSubmit'))
+  expect(accessRequestPreview).toHaveBeenLastCalledWith(
+    { planId: id, switchFromAssignmentId: oldAssignmentId },
+    expect.anything()
+  )
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.submit') }))
+  await waitFor(() =>
+    expect(accessRequestSubmit).toHaveBeenCalledWith(
+      { planId: id, businessReason: 'New project', switchFromAssignmentId: oldAssignmentId },
+      expect.anything()
+    )
+  )
+})
+
+test('shows missing pricing without showing a zero-valued tax estimate', async () => {
+  const preview = previewFixture.data.data!.preview
+  preview.pricing.status = 'MISSING'
+  preview.costEstimate.basis = 'NO_PRICE'
+  preview.costEstimate.label = 'NO_PRICE'
+  const screen = await renderScreen()
+  await openFigma(screen)
+  await fireEvent.press(
+    screen.getByRole('button', { name: i18n.t('requests.createLive.choosePlan', { app: 'Figma', plan: 'Pro' }) })
+  )
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.reason')), 'New project')
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
+  await screen.findByText(i18n.t('requests.createLive.reviewDetails.priceMissing'))
+  expect(screen.queryByText(i18n.t('requests.createLive.reviewDetails.totalEstimate', { amount: '0 ₫' }))).toBeNull()
 })
 
 test('does not load the catalog for an ineligible account entering the route directly', async () => {
@@ -228,7 +327,7 @@ test('requires a valid reason, previews the actual plan, and locks after an unce
   expect(accessRequestPreview).not.toHaveBeenCalled()
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), '  Thiết kế  ')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   expect(accessRequestPreview).toHaveBeenCalledWith(
     { planId: id },
     expect.objectContaining({ headers: { Authorization: 'Bearer test-token' } })
@@ -253,9 +352,9 @@ test('explains a confirmed rejection and requires a fresh preview before another
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
-  await screen.findByText('Máy chủ từ chối vì bạn đã có yêu cầu đang xử lý cho gói này.')
+  await screen.findByText('Bạn đã có một yêu cầu đang xử lý cho gói này.')
   expect(accessRequestSubmit).toHaveBeenCalledTimes(1)
   await fireEvent.press(screen.getByRole('button', { name: 'Xem yêu cầu đang xử lý' }))
   screen.getByText('Gói đã chọn và thông tin bạn nhập sẽ không được lưu.')
@@ -264,7 +363,7 @@ test('explains a confirmed rejection and requires a fresh preview before another
   expect((await screen.findByLabelText('Lý do nghiệp vụ (bắt buộc)')).props.value).toBe('Thiết kế')
   expect(screen.queryByRole('button', { name: 'Gửi yêu cầu' })).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   expect(accessRequestPreview).toHaveBeenCalledTimes(2)
   expect(accessRequestSubmit).toHaveBeenCalledTimes(1)
 })
@@ -282,9 +381,9 @@ test('links a confirmed existing-access conflict to its server-provided assignme
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
-  await screen.findByText('Máy chủ từ chối vì bạn đã có quyền sử dụng gói này.')
+  await screen.findByText('Bạn đã có quyền sử dụng gói này.')
   await fireEvent.press(screen.getByRole('button', { name: 'Xem quyền đã có' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Rời yêu cầu' }))
   expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/my-software/[softwareId]', params: { softwareId: id } })
@@ -300,7 +399,7 @@ test('keeps the result uncertain for an unexpected status even when it contains 
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
   await screen.findByText('Chưa thể xác nhận kết quả. Hãy kiểm tra danh sách yêu cầu trước khi gửi lại để tránh trùng.')
   expect(screen.queryByRole('button', { name: 'Chỉnh sửa và kiểm tra lại' })).toBeNull()
@@ -313,7 +412,7 @@ test('removes preview on form changes and blocks submission if server rejects pr
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }))
   await fireEvent.changeText(await screen.findByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế mới')
   expect(screen.queryByRole('button', { name: 'Gửi yêu cầu' })).toBeNull()
@@ -346,7 +445,7 @@ test('requires a duration for K1 and submits the reviewed number of months', asy
   expect(accessRequestPreview).not.toHaveBeenCalled()
   await fireEvent.changeText(screen.getByLabelText('Thời gian dùng theo tháng (bắt buộc, 1–9)'), '3')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   expect(accessRequestPreview).toHaveBeenCalledWith({ planId: id, termMonths: 3 }, expect.anything())
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
   await waitFor(() =>
@@ -515,7 +614,7 @@ test('sends deployed-contract JSON through the generated preview and submit clie
     await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
     await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
     await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-    await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+    await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
     await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalled())
     expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ planId: id }))
@@ -559,7 +658,7 @@ test('shows the form immediately and allows changing plans without losing entere
   expect(screen.queryByText('Slack')).toBeNull()
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }))
   await screen.findByRole('button', { name: 'Kiểm tra yêu cầu' })
   await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }))
@@ -702,7 +801,7 @@ test('blocks leaving while submitting', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
   await waitFor(() => expect(mockPreventRemove).toHaveBeenLastCalledWith(true, expect.any(Function)))
   const [prevent, callback] = mockPreventRemove.mock.calls[mockPreventRemove.mock.calls.length - 1]
@@ -737,7 +836,7 @@ test('blocks removal and Android back immediately when submission starts', async
     await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
     await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
     await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-    await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+    await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
     const [, beforeSubmit] = mockPreventRemove.mock.calls[mockPreventRemove.mock.calls.length - 1]
     await act(() => {
       fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
@@ -786,6 +885,7 @@ test('navigates to the created request after successful submission', async () =>
           serviceAccount: null,
           limitExemption: null,
           renewal: null,
+          planSwitch: null,
           spend: null,
           budgetYear: null,
           pricing: {
@@ -827,7 +927,7 @@ test('navigates to the created request after successful submission', async () =>
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Có thể gửi yêu cầu. Máy chủ sẽ kiểm tra lại khi gửi.')
+  await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
   await waitFor(() =>
     expect(mockRouter.replace).toHaveBeenCalledWith({
@@ -855,6 +955,7 @@ test('shows actual price, future estimate, limit and approval route in the revie
         preview: {
           ...preview,
           pricing: { ...preview.pricing, status: 'PRICED', monthlyPrice: amount, months: 2, amount },
+          costEstimate: { ...preview.costEstimate, basis: 'PROFILE', label: 'ESTIMATE', totalPayable: amount },
           cost: {
             currentYear: { year: 2026, months: 1, amount },
             nextYear: { from: '2027-01-01', months: 1, amount, estimate: true },
@@ -881,7 +982,7 @@ test('shows actual price, future estimate, limit and approval route in the revie
   await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
   await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
-  await screen.findByText('Kết quả kiểm tra từ máy chủ')
+  await screen.findByText('Kiểm tra trước khi gửi')
   screen.getByText('Lý do nghiệp vụ: Thiết kế')
   screen.getByText(/Yêu cầu cấp mới đang xử lý trong tuần: 0\/3/)
   screen.getByText(/mỗi tháng × 2 tháng/)

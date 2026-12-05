@@ -117,6 +117,27 @@ export type AccessRequestOrDraftResponseDtoData =
         /** @nullable */
         limitExemption: 'TRANSFER_GRACE' | 'ROLE_ENDED' | null
         /** @nullable */
+        planSwitch: {
+          fromAssignmentId: string
+          fromPlan: {
+            id: string
+            name: string
+          }
+          /** Provisioning type of the replaced plan; K3 only appears on legacy records created before it was retired. */
+          fromProvisioningType: 'K1' | 'K2' | 'K3' | 'K4' | 'K5'
+          /** @nullable */
+          fromMonthlyPrice: {
+            amount: string
+            currency: string
+          } | null
+          /** @nullable */
+          fromPaidThroughOn: string | null
+          /** @nullable */
+          outcome: 'REVOKE_AFTER_GRANT' | 'NOTHING_TO_REVOKE' | 'NOT_REVOKED' | null
+          /** @nullable */
+          revocationTaskId: string | null
+        } | null
+        /** @nullable */
         renewal: {
           assignmentId: string
           previousExpectedEndDate: string
@@ -143,7 +164,9 @@ export type AccessRequestOrDraftResponseDtoData =
             | 'WAITING_SPEND_DECISION'
             | 'REFUSED'
           /** @maxItems 3 */
-          blockedReasons: ('PRICE_EXPIRED' | 'NO_APPROVED_BUDGET' | 'OVER_RESERVE' | 'PRICE_MISSING')[]
+          blockedReasons: (
+            'PRICE_EXPIRED' | 'NO_APPROVED_BUDGET' | 'OVER_RESERVE' | 'RESERVE_DRAW_OVER_CAP' | 'PRICE_MISSING'
+          )[]
           /** @nullable */
           overBy: {
             amount: string
@@ -151,6 +174,22 @@ export type AccessRequestOrDraftResponseDtoData =
           } | null
           /** @nullable */
           refusalReason: string | null
+          /**
+           * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did. Given on the read of one request to the one who asked, the head, the spending approver and Finance; null to anyone else (an IT Admin never reads a figure of a budget) and in the answer of an action.
+           * @nullable
+           */
+          reserveDraw: {
+            amount: string
+            currency: string
+          } | null
+          /**
+           * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+           * @nullable
+           */
+          reserveDrawCap: {
+            amount: string
+            currency: string
+          } | null
         } | null
         /**
          * @minimum -9007199254740991

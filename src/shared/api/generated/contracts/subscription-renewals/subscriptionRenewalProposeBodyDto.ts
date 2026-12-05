@@ -35,6 +35,11 @@ export interface SubscriptionRenewalProposeBodyDto {
    * @maxLength 2000
    */
   note?: string
+  /**
+   * IDs of uploaded RENEWAL_EVIDENCE documents. Attach 1 to 3 files when a vendor minimum requires more seats than needed or outcome is VENDOR_REFUSED or DIFFERENT.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   outcome: SubscriptionRenewalProposeBodyDtoOutcome
   /**
    * @minLength 1

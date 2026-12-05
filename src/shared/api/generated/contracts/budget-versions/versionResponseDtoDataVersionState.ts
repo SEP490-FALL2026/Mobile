@@ -12,6 +12,7 @@ export type VersionResponseDtoDataVersionState =
 export const VersionResponseDtoDataVersionState = {
   DRAFT: 'DRAFT',
   SENT: 'SENT',
+  APPROVED_AWAITING_ISSUE: 'APPROVED_AWAITING_ISSUE',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   CHANGES_REQUESTED: 'CHANGES_REQUESTED',

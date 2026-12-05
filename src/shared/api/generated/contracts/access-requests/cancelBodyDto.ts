@@ -22,4 +22,9 @@ export interface CancelBodyDto {
    * @maxLength 1000
    */
   evidence?: string
+  /**
+   * IDs of uploaded CANCELLATION_EVIDENCE documents. Attach 1 to 3 files when a grant task must be cancelled. Omit this field when no grant task needs cancellation.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

@@ -12,21 +12,30 @@ import type { RevocationCompletionBodyDtoKeyDisposition } from './revocationComp
 
 export interface RevocationCompletionBodyDto {
   /**
-   * At most 3 uploaded evidence files with purpose PROVISIONING_EVIDENCE. Optional; text evidence rules are unchanged.
+   * IDs of uploaded PROVISIONING_EVIDENCE documents. Attach 1 to 3 files.
    * @maxItems 20
    */
   evidenceDocumentIds?: string[]
   completion: RevocationCompletionBodyDtoCompletion
-  /** @maxLength 2000 */
+  /**
+   * Optional note.
+   * @maxLength 2000
+   */
   evidence?: string
-  /** @maxLength 1000 */
+  /**
+   * Optional confirmation note.
+   * @maxLength 1000
+   */
   note?: string
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   paidThroughOn?: string
   accessState?: RevocationCompletionBodyDtoAccessState
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   accessCutOn?: string
-  /** @maxLength 2000 */
+  /**
+   * Optional access cut note.
+   * @maxLength 2000
+   */
   accessEvidence?: string
   keyDisposition?: RevocationCompletionBodyDtoKeyDisposition
   /** @maxLength 500 */

@@ -37,6 +37,6 @@ test('does not render an invalid ticket position or interpret a reply as markup'
   )
   expect(screen.queryByText(/Mục /)).toBeNull()
   screen.getByText('<b>Giữ nguyên nội dung ghi chú</b>')
-  screen.getByText(/Bình · Ngày không hợp lệ từ máy chủ/)
+  screen.getByText(/Bình · Chưa có thông tin ngày/)
   expect(screen.queryByText('hidden-author')).toBeNull()
 })

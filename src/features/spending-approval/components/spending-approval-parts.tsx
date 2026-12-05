@@ -4,8 +4,8 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import type { ApprovalDetailResponseDtoDataSpendApproval } from '@/shared/api/generated/contracts'
-import type { LinesResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/group-requests'
 import type { PolicyStepResponseDtoDataStepChecklistItem } from '@/shared/api/generated/contracts/policies'
+import type { ChecklistAnswers } from '@/shared/lib/checklist-answers'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ChecklistQuestion } from '@/shared/ui/checklist-question'
@@ -16,11 +16,10 @@ import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import {
   formatSpendDate,
   formatSpendMoney,
+  formatSpendTimestamp,
   spendDecisionErrorCode,
   type SpendDecision
 } from '../model/live-spending-approvals'
-
-type ChecklistAnswers = Record<string, 'YES' | 'NO'>
 
 // Presentation pieces shared by the spending queue, request detail and decision screens.
 export function ApprovalSummary({
@@ -39,9 +38,9 @@ export function ApprovalSummary({
   const styles = createSpendingStyles(colors)
   const request = approval.request
   const endDate = formatSpendDate(request.expectedEndDate, locale)
-  const amount = approval.cost?.estimatedCost
-    ? (formatSpendMoney(approval.cost.estimatedCost, locale) ?? onFormatUnavailable)
-    : onFormatUnavailable
+  const cost = approval.cost
+  const needTime = formatSpendTimestamp(approval.need?.decidedAt, locale)
+  const decisionTime = formatSpendTimestamp(approval.decision?.decidedAt, locale)
   return (
     <InfoCard title={t('spending.live.requestSummary')}>
       <InfoRow
@@ -55,23 +54,30 @@ export function ApprovalSummary({
         />
       ) : null}
       <InfoRow label={t('spending.live.costCenterLabel')} value={request.costCenter.code} />
-      <InfoRow label={t('spending.live.estimatedCost')} value={amount} />
-      {approval.cost ? (
+      {cost?.basis === 'PROFILE' ? (
         <>
           <InfoRow
-            label={t('spending.live.preTax')}
-            value={formatSpendMoney(approval.cost.preTax, locale) ?? onFormatUnavailable}
+            label={t('spending.live.estimatedCost')}
+            value={formatSpendMoney(cost.estimatedCost, locale) ?? onFormatUnavailable}
           />
           <InfoRow
-            label={t('spending.live.tax')}
-            value={formatSpendMoney(approval.cost.tax, locale) ?? onFormatUnavailable}
+            label={t('spending.live.preTax')}
+            value={formatSpendMoney(cost.preTax, locale) ?? onFormatUnavailable}
           />
+          <InfoRow label={t('spending.live.tax')} value={formatSpendMoney(cost.tax, locale) ?? onFormatUnavailable} />
           <InfoRow
             label={t('spending.live.totalPayable')}
-            value={formatSpendMoney(approval.cost.totalPayable, locale) ?? onFormatUnavailable}
+            value={formatSpendMoney(cost.totalPayable, locale) ?? onFormatUnavailable}
           />
         </>
-      ) : null}
+      ) : cost?.basis === 'NO_PROFILE' ? (
+        <Text style={styles.noticeText}>{t('spending.live.costBasis.NO_PROFILE')}</Text>
+      ) : (
+        <InfoRow
+          label={t('spending.live.estimatedCost')}
+          value={cost?.basis ? t(`spending.live.costBasis.${cost.basis}`) : onFormatUnavailable}
+        />
+      )}
       {approval.annualVendorAmount ? (
         <InfoRow
           label={t('spending.live.annualVendorAmount')}
@@ -93,7 +99,7 @@ export function ApprovalSummary({
           label={t('spending.live.groupCount', {
             formattedCount: new Intl.NumberFormat(locale).format(request.lineCount)
           })}
-          value={t('spending.live.individualDecisionOnly')}
+          value={t('spending.live.groupWebOnly')}
         />
       ) : null}
       {request.budgetYear ? <InfoRow label={t('spending.live.budgetYear')} value={String(request.budgetYear)} /> : null}
@@ -101,7 +107,21 @@ export function ApprovalSummary({
       {approval.need ? (
         <View style={styles.separator}>
           <InfoRow label={t('spending.live.needDecision')} value={approval.need.decidedBy.fullName} />
+          {needTime ? <InfoRow label={t('spending.live.needDecidedAt')} value={needTime} /> : null}
           {approval.need.reason ? <InfoRow label={t('spending.live.needReason')} value={approval.need.reason} /> : null}
+        </View>
+      ) : null}
+      {approval.decision ? (
+        <View style={styles.separator}>
+          <InfoRow
+            label={t('spending.live.recordedDecision')}
+            value={t(approval.decision.decision === 'APPROVED' ? 'spending.live.approved' : 'spending.live.rejected')}
+          />
+          <InfoRow label={t('spending.live.decidedBy')} value={approval.decision.decidedBy.fullName} />
+          {decisionTime ? <InfoRow label={t('spending.live.decidedAt')} value={decisionTime} /> : null}
+          {approval.decision.reason ? (
+            <InfoRow label={t('spending.live.recordedDecisionReason')} value={approval.decision.reason} />
+          ) : null}
         </View>
       ) : null}
       {approval.routing.mode === 'ONE_STEP' && approval.routing.oneStepReason ? (
@@ -119,81 +139,13 @@ export function ApprovalSummary({
   )
 }
 
-export function GroupLines({
-  items,
-  decisions,
-  hasNoAnswer,
-  onChoose,
-  loading,
-  decisionError,
-  error,
-  onRetry
-}: {
-  items: LinesResponseDtoDataItemsItem[]
-  decisions: Record<string, 'APPROVE' | 'REJECT'>
-  hasNoAnswer: boolean
-  onChoose: (employeeId: string, decision: 'APPROVE' | 'REJECT') => void
-  loading: boolean
-  decisionError: boolean
-  error?: unknown
-  onRetry: () => void
-}) {
-  const { colors } = useMobileTheme()
-  const { t } = useTranslation()
-  const styles = createSpendingStyles(colors)
-  return (
-    <InfoCard title={t('spending.live.groupTitle')}>
-      {loading ? (
-        <Text accessibilityRole='progressbar' style={styles.muted}>
-          {t('spending.live.groupLoading')}
-        </Text>
-      ) : null}
-      {decisionError ? (
-        <View>
-          <ApiErrorNotice error={error} fallback={t('spending.live.groupError')} style={styles.errorText} />
-          <ActionButton label={t('account.retry')} onPress={onRetry} />
-        </View>
-      ) : null}
-      {!loading && !decisionError && items.length === 0 ? (
-        <Text accessibilityRole='alert' style={styles.noticeText}>
-          {t('spending.live.groupNoPendingLines')}
-        </Text>
-      ) : null}
-      {items.map((item) => {
-        const selected = decisions[item.employee.employeeId]
-        return (
-          <View key={item.employee.employeeId} style={styles.lineCard}>
-            <View style={styles.flex}>
-              <Text style={styles.bodyText}>{item.employee.fullName}</Text>
-              <Text style={styles.muted}>{item.employee.employeeCode}</Text>
-            </View>
-            <ChoiceButton
-              disabled={hasNoAnswer}
-              label={t('spending.live.approve')}
-              selected={selected === 'APPROVE'}
-              onPress={() => onChoose(item.employee.employeeId, 'APPROVE')}
-            />
-            <ChoiceButton
-              label={t('spending.live.reject')}
-              selected={selected === 'REJECT'}
-              onPress={() => onChoose(item.employee.employeeId, 'REJECT')}
-            />
-          </View>
-        )
-      })}
-    </InfoCard>
-  )
-}
-
 export function DecisionForm({
   checklist,
   answers,
   onAnswer,
   onAnswerAll,
   decision,
-  hasRejectedLine,
   onChooseDecision,
-  isGroup,
   oneStep,
   hasNoAnswer,
   checklistComplete,
@@ -213,9 +165,7 @@ export function DecisionForm({
   onAnswer: (code: string, answer: 'YES' | 'NO') => void
   onAnswerAll: () => void
   decision?: SpendDecision
-  hasRejectedLine: boolean
   onChooseDecision: (decision: SpendDecision | undefined) => void
-  isGroup: boolean
   oneStep: boolean
   hasNoAnswer: boolean
   checklistComplete: boolean
@@ -243,6 +193,7 @@ export function DecisionForm({
         <ChecklistToolbar
           allYes={allYes}
           answerAllLabel={t('spending.live.answerAllYes')}
+          undoAnswerAllLabel={t('common.undoAnswerAllYes')}
           disabled={personItems.length === 0}
           expanded={expanded}
           onAnswerAll={onAnswerAll}
@@ -292,25 +243,23 @@ export function DecisionForm({
       ) : null}
       <View style={styles.decisionChoices}>
         <ChoiceButton
-          disabled={hasNoAnswer && !isGroup}
-          label={t(isGroup ? 'spending.live.groupContinue' : 'spending.live.approve')}
+          disabled={hasNoAnswer}
+          label={t('spending.live.approve')}
           selected={decision === 'APPROVE'}
           onPress={() => onChooseDecision(decision === 'APPROVE' ? undefined : 'APPROVE')}
         />
-        {!isGroup ? (
-          <ChoiceButton
-            label={t('spending.live.reject')}
-            selected={decision === 'REJECT'}
-            onPress={() => onChooseDecision(decision === 'REJECT' ? undefined : 'REJECT')}
-          />
-        ) : null}
+        <ChoiceButton
+          label={t('spending.live.reject')}
+          selected={decision === 'REJECT'}
+          onPress={() => onChooseDecision(decision === 'REJECT' ? undefined : 'REJECT')}
+        />
         <ChoiceButton
           label={t(oneStep ? 'spending.live.returnToRequester' : 'spending.live.returnToHead')}
           selected={decision === 'RETURN'}
           onPress={() => onChooseDecision(decision === 'RETURN' ? undefined : 'RETURN')}
         />
       </View>
-      {decision && (decision !== 'APPROVE' || (isGroup && hasRejectedLine)) ? (
+      {decision && decision !== 'APPROVE' ? (
         <View style={styles.reasonInputGroup}>
           <Text style={styles.fieldLabel}>{t('spending.live.reasonLabel')}</Text>
           <TextInput
@@ -329,9 +278,6 @@ export function DecisionForm({
             </Text>
           ) : null}
         </View>
-      ) : null}
-      {isGroup && decision === 'RETURN' ? (
-        <Text style={styles.noticeText}>{t('spending.live.returnAllNotice')}</Text>
       ) : null}
       <ActionButton
         disabled={!canConfirm || checklistLoading || checklistError}
@@ -416,6 +362,8 @@ export function getMutationErrorKey(error: unknown) {
       return status === 409 ? 'spending.live.errors.policyChanged' : uncertain
     case 'POLICY.CHECKLIST_HAS_NO':
       return status === 422 ? 'spending.live.errors.checklistNo' : uncertain
+    case 'POLICY.CROSS_CHECK_UNCONFIRMED':
+      return status === 422 ? 'spending.live.errors.crossCheck' : uncertain
     case 'POLICY.CHECKLIST_INCOMPLETE':
       return status === 422 ? 'spending.live.errors.checklistIncomplete' : uncertain
     case 'SPEND.NOT_CHECKABLE':
@@ -516,6 +464,7 @@ export const createSpendingStyles = (colors: MobileColors) =>
       fontSize: 12,
       fontWeight: '600',
       lineHeight: 18,
+      maxWidth: '55%',
       textAlign: 'right'
     },
     separator: { borderTopColor: colors.border, borderTopWidth: 1, gap: 8, paddingTop: 10 },
@@ -565,15 +514,6 @@ export const createSpendingStyles = (colors: MobileColors) =>
     },
     actionButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: '700', textAlign: 'center' },
     buttonDisabled: { opacity: 0.45 },
-    lineCard: {
-      alignItems: 'center',
-      borderTopColor: colors.border,
-      borderTopWidth: 1,
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 7,
-      paddingTop: 10
-    },
     question: { borderTopColor: colors.border, borderTopWidth: 1, gap: 9, paddingTop: 11 },
     systemAnswer: { color: colors.success, fontSize: 12, fontWeight: '700' },
     choiceRow: { flexDirection: 'row', gap: 8 },

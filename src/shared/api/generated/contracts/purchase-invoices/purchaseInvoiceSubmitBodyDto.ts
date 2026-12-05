@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { PurchaseInvoiceSubmitBodyDtoDeductibleTax } from './purchaseInvoiceSubmitBodyDtoDeductibleTax'
+import type { PurchaseInvoiceSubmitBodyDtoExchange } from './purchaseInvoiceSubmitBodyDtoExchange'
 import type { PurchaseInvoiceSubmitBodyDtoLink } from './purchaseInvoiceSubmitBodyDtoLink'
 import type { PurchaseInvoiceSubmitBodyDtoNetAmount } from './purchaseInvoiceSubmitBodyDtoNetAmount'
 import type { PurchaseInvoiceSubmitBodyDtoNonDeductibleTax } from './purchaseInvoiceSubmitBodyDtoNonDeductibleTax'
@@ -20,9 +21,9 @@ export interface PurchaseInvoiceSubmitBodyDto {
    * @maxLength 64
    */
   vendorInvoiceNumber: string
-  /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
+  /** Calendar date YYYY-MM-DD (must exist), on or after 2000-01-01 and not in the future. */
   issuedOn: string
-  /** The month the invoice pays for. The expense belongs to the month and the year of it, whatever day the invoice is dated. */
+  /** The month the invoice pays for, within 12 months before or after the month of `issuedOn` (PURCHASE_INVOICE.SERVICE_MONTH_OUT_OF_RANGE). The expense belongs to the month and the year of it, whatever day the invoice is dated. */
   servicePeriodMonth: string
   /**
    * The seats or keys the invoice says.
@@ -39,6 +40,7 @@ export interface PurchaseInvoiceSubmitBodyDto {
   /** Tax that cannot be deducted: an expense. Nothing when left out. */
   nonDeductibleTax?: PurchaseInvoiceSubmitBodyDtoNonDeductibleTax
   paymentSource: PurchaseInvoiceSubmitBodyDtoPaymentSource
+  exchange?: PurchaseInvoiceSubmitBodyDtoExchange
   /**
    * @minItems 1
    * @maxItems 20

@@ -55,4 +55,10 @@ export type PurchaseInvoiceListResponseDtoDataItemsItem = {
   submittedAt: string
   /** @nullable */
   decidedAt: string | null
+  /**
+   * A calendar date as YYYY-MM-DD.
+   * @nullable
+   */
+  confirmDueOn: string | null
+  confirmOverdue: boolean
 }

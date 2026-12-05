@@ -16,6 +16,7 @@ import type { RenewalResponseDtoDataRequestLimitExemption } from './renewalRespo
 import type { RenewalResponseDtoDataRequestNeedDecision } from './renewalResponseDtoDataRequestNeedDecision'
 import type { RenewalResponseDtoDataRequestNeedStep } from './renewalResponseDtoDataRequestNeedStep'
 import type { RenewalResponseDtoDataRequestPlan } from './renewalResponseDtoDataRequestPlan'
+import type { RenewalResponseDtoDataRequestPlanSwitch } from './renewalResponseDtoDataRequestPlanSwitch'
 import type { RenewalResponseDtoDataRequestPolicy } from './renewalResponseDtoDataRequestPolicy'
 import type { RenewalResponseDtoDataRequestPricing } from './renewalResponseDtoDataRequestPricing'
 import type { RenewalResponseDtoDataRequestProposal } from './renewalResponseDtoDataRequestProposal'
@@ -65,6 +66,8 @@ export type RenewalResponseDtoDataRequest = {
   serviceAccount: RenewalResponseDtoDataRequestServiceAccount
   /** @nullable */
   limitExemption: RenewalResponseDtoDataRequestLimitExemption
+  /** @nullable */
+  planSwitch: RenewalResponseDtoDataRequestPlanSwitch
   /** @nullable */
   renewal: RenewalResponseDtoDataRequestRenewal
   /** @nullable */

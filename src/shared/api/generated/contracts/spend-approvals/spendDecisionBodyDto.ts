@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { SpendDecisionBodyDtoChecklist } from './spendDecisionBodyDtoChecklist'
+import type { SpendDecisionBodyDtoConfirmationsItem } from './spendDecisionBodyDtoConfirmationsItem'
 import type { SpendDecisionBodyDtoDecision } from './spendDecisionBodyDtoDecision'
 
 /**
@@ -20,4 +21,7 @@ export interface SpendDecisionBodyDto {
   reason?: string
   /** The answers to the questions of the policy in force at this step. Every question the person answers needs an answer; a question the system answers is Yes by itself. */
   checklist: SpendDecisionBodyDtoChecklist
+  /** @maxItems 1 */
+  confirmations?: SpendDecisionBodyDtoConfirmationsItem[]
+  analysisId?: string
 }

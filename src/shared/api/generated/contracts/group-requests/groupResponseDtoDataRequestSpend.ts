@@ -7,6 +7,8 @@
  */
 import type { GroupResponseDtoDataRequestSpendBlockedReasonsItem } from './groupResponseDtoDataRequestSpendBlockedReasonsItem'
 import type { GroupResponseDtoDataRequestSpendOverBy } from './groupResponseDtoDataRequestSpendOverBy'
+import type { GroupResponseDtoDataRequestSpendReserveDraw } from './groupResponseDtoDataRequestSpendReserveDraw'
+import type { GroupResponseDtoDataRequestSpendReserveDrawCap } from './groupResponseDtoDataRequestSpendReserveDrawCap'
 import type { GroupResponseDtoDataRequestSpendStage } from './groupResponseDtoDataRequestSpendStage'
 
 /**
@@ -20,4 +22,14 @@ export type GroupResponseDtoDataRequestSpend = {
   overBy: GroupResponseDtoDataRequestSpendOverBy
   /** @nullable */
   refusalReason: string | null
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did. Given on the read of one request to the one who asked, the head, the spending approver and Finance; null to anyone else (an IT Admin never reads a figure of a budget) and in the answer of an action.
+   * @nullable
+   */
+  reserveDraw: GroupResponseDtoDataRequestSpendReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: GroupResponseDtoDataRequestSpendReserveDrawCap
 } | null

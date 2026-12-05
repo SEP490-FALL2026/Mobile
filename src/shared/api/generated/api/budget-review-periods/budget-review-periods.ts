@@ -29,6 +29,7 @@ import type {
   BudgetReviewPeriodList200,
   BudgetReviewPeriodListParams,
   BudgetReviewPeriodSign200,
+  BudgetReviewPeriodSignChallengeCreate201,
   CreateReviewPeriodBodyDto,
   ErrorEnvelopeDto,
   ExplainLineBodyDto,
@@ -128,7 +129,7 @@ export const getBudgetReviewPeriodCloseUrl = () => {
 }
 
 /**
- * @summary Close a month that has ended
+ * @summary Close a quarter that has ended
  */
 export const budgetReviewPeriodClose = async (
   createReviewPeriodBodyDto: CreateReviewPeriodBodyDto,
@@ -180,7 +181,7 @@ export type BudgetReviewPeriodCloseMutationBody = CreateReviewPeriodBodyDto
 export type BudgetReviewPeriodCloseMutationError = ErrorEnvelopeDto
 
 /**
- * @summary Close a month that has ended
+ * @summary Close a quarter that has ended
  */
 export const useBudgetReviewPeriodClose = <TError = ErrorEnvelopeDto, TContext = unknown>(
   options?: {
@@ -565,6 +566,145 @@ export function useBudgetReviewPeriodGet<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export type budgetReviewPeriodSignChallengeCreateResponse201 = {
+  data: BudgetReviewPeriodSignChallengeCreate201
+  status: 201
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type budgetReviewPeriodSignChallengeCreateResponseSuccess = budgetReviewPeriodSignChallengeCreateResponse201 & {
+  headers: Headers
+}
+export type budgetReviewPeriodSignChallengeCreateResponseError = (
+  | budgetReviewPeriodSignChallengeCreateResponse401
+  | budgetReviewPeriodSignChallengeCreateResponse403
+  | budgetReviewPeriodSignChallengeCreateResponse404
+  | budgetReviewPeriodSignChallengeCreateResponse409
+  | budgetReviewPeriodSignChallengeCreateResponse422
+  | budgetReviewPeriodSignChallengeCreateResponse429
+  | budgetReviewPeriodSignChallengeCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getBudgetReviewPeriodSignChallengeCreateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/budget-review-periods/${id}/confirmation-challenges`
+}
+
+/**
+ * @summary Send the code that signs a review period
+ */
+export const budgetReviewPeriodSignChallengeCreate = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<budgetReviewPeriodSignChallengeCreateResponseSuccess> => {
+  return apiFetch<budgetReviewPeriodSignChallengeCreateResponseSuccess>(
+    getBudgetReviewPeriodSignChallengeCreateUrl(id),
+    {
+      ...options,
+      method: 'POST'
+    }
+  )
+}
+
+export const getBudgetReviewPeriodSignChallengeCreateMutationOptions = <
+  TError = ErrorEnvelopeDto,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>,
+    TError,
+    { id: string },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['budgetReviewPeriodSignChallengeCreate']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return budgetReviewPeriodSignChallengeCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BudgetReviewPeriodSignChallengeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>
+>
+
+export type BudgetReviewPeriodSignChallengeCreateMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Send the code that signs a review period
+ */
+export const useBudgetReviewPeriodSignChallengeCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof budgetReviewPeriodSignChallengeCreate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getBudgetReviewPeriodSignChallengeCreateMutationOptions(options), queryClient)
+}
 export type budgetReviewPeriodSignResponse200 = {
   data: BudgetReviewPeriodSign200
   status: 200
@@ -643,7 +783,7 @@ export const getBudgetReviewPeriodSignUrl = (id: string) => {
 }
 
 /**
- * @summary Sign a month that was closed
+ * @summary Sign a period that was closed with the code
  */
 export const budgetReviewPeriodSign = async (
   id: string,
@@ -696,7 +836,7 @@ export type BudgetReviewPeriodSignMutationBody = SignReviewPeriodBodyDto
 export type BudgetReviewPeriodSignMutationError = ErrorEnvelopeDto
 
 /**
- * @summary Sign a month that was closed
+ * @summary Sign a period that was closed with the code
  */
 export const useBudgetReviewPeriodSign = <TError = ErrorEnvelopeDto, TContext = unknown>(
   options?: {

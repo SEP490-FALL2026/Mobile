@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { BatchDecisionBodyDtoChecklist } from './batchDecisionBodyDtoChecklist'
+import type { BatchDecisionBodyDtoConfirmationsItem } from './batchDecisionBodyDtoConfirmationsItem'
 import type { BatchDecisionBodyDtoDecision } from './batchDecisionBodyDtoDecision'
 
 /**
@@ -25,4 +26,7 @@ export interface BatchDecisionBodyDto {
   reason?: string
   /** The answers to the questions of the policy in force at this step. Every question the person answers needs an answer; a question the system answers is Yes by itself. */
   checklist: BatchDecisionBodyDtoChecklist
+  /** @maxItems 50 */
+  confirmations?: BatchDecisionBodyDtoConfirmationsItem[]
+  analysisId?: string
 }

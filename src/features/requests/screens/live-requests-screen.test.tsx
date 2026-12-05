@@ -124,6 +124,7 @@ beforeEach(async () => {
           serviceAccount: null,
           limitExemption: null,
           renewal: null,
+          planSwitch: null,
           spend: null,
           budgetYear: null,
           pricing: {

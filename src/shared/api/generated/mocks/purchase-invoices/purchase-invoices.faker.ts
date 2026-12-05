@@ -9,21 +9,30 @@ import { faker } from '@faker-js/faker'
 
 import type {
   PurchaseInvoiceConfirm201,
+  PurchaseInvoiceConfirmationChallengeCreate201,
   PurchaseInvoiceGet200,
   PurchaseInvoiceList200,
   PurchaseInvoiceMissingPeriodList200,
   PurchaseInvoicePreview200,
+  PurchaseInvoiceReconciliationGet200,
   PurchaseInvoiceResubmit201,
   PurchaseInvoiceReturn201,
   PurchaseInvoiceSubmit201
 } from '../../contracts'
 
 import {
+  getInvoiceReconciliationResponseDtoResponseMock,
   getPurchaseInvoiceListResponseDtoResponseMock,
   getPurchaseInvoiceMissingPeriodListResponseDtoResponseMock,
   getPurchaseInvoicePreviewResponseDtoResponseMock,
-  getPurchaseInvoiceResponseDtoResponseMock
+  getPurchaseInvoiceResponseDtoResponseMock,
+  getPurchaseInvoiceSigningChallengeResponseDtoResponseMock
 } from '../../contracts/index.faker'
+
+export const getPurchaseInvoiceReconciliationGetResponseMock = (): PurchaseInvoiceReconciliationGet200 => ({
+  ...{ ...getInvoiceReconciliationResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
 
 export const getPurchaseInvoicePreviewResponseMock = (): PurchaseInvoicePreview200 => ({
   ...{ ...getPurchaseInvoicePreviewResponseDtoResponseMock() },
@@ -54,6 +63,12 @@ export const getPurchaseInvoiceGetResponseMock = (): PurchaseInvoiceGet200 => ({
   ...{ ...getPurchaseInvoiceResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
+
+export const getPurchaseInvoiceConfirmationChallengeCreateResponseMock =
+  (): PurchaseInvoiceConfirmationChallengeCreate201 => ({
+    ...{ ...getPurchaseInvoiceSigningChallengeResponseDtoResponseMock() },
+    ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+  })
 
 export const getPurchaseInvoiceConfirmResponseMock = (): PurchaseInvoiceConfirm201 => ({
   ...{ ...getPurchaseInvoiceResponseDtoResponseMock() },

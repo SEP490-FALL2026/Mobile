@@ -11,5 +11,7 @@ export type AssessmentResponseDtoDataAssessmentCostEstimateLabel =
 
 export const AssessmentResponseDtoDataAssessmentCostEstimateLabel = {
   ESTIMATE: 'ESTIMATE',
-  ESTIMATE_NO_PROFILE: 'ESTIMATE_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE',
+  NO_PRICE: 'NO_PRICE',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
 } as const

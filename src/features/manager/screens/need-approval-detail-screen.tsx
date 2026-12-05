@@ -18,8 +18,8 @@ import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { createNeedApprovalStyles } from '../components/need-approval-styles'
 import { SimilarSeats } from '../components/similar-seats'
 import { useAssignedNeedApproval, useNeedApproval } from '../hooks/use-live-need-approvals'
-import { isDecidableNeedType } from '../model/group-need-decision.model'
-import { formatCost, isOpenNeedStep } from '../model/need-decision.model'
+import { useGroupNeedLines } from '../hooks/use-group-need-lines'
+import { formatCost, isDecidableNeedType, isOpenNeedStep } from '../model/need-decision.model'
 
 // One assigned request: who asks for what and why, plus similar access they already hold. The decision is a
 // separate screen. A reminder for a request that is not (or no longer) in the queue opens the plain request detail.
@@ -31,16 +31,18 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
-  const isManager = !!profile.data?.roles.includes('MANAGER') && !profile.isError
+  const isManager = profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER' && !profile.isError
   const hasScope = isManager && !!profile.data?.managerScope
   const assigned = useAssignedNeedApproval(requestId, hasScope)
   const item = assigned.data
-  const decidable = !!item && isDecidableNeedType(item.type) && item.stepKind === 'NEED'
-  const { detail } = useNeedApproval(decidable ? requestId : undefined, hasScope)
+  const viewable = item?.stepKind === 'NEED' && (isDecidableNeedType(item.type) || item.type === 'GROUP_GRANT')
+  const { detail } = useNeedApproval(viewable ? requestId : undefined, hasScope, false)
   const request = detail.data
+  const group = request?.type === 'GROUP_GRANT'
+  const lines = useGroupNeedLines(group ? requestId : undefined, hasScope && !detail.isError)
   const open = !!item && !!request && !detail.isError && isOpenNeedStep(request, item)
   const fallBackToRequest = source === 'reminder' && assigned.isSuccess && !assigned.isFetching && !item
-  const unavailable = hasScope && assigned.isSuccess && !assigned.isFetching && !decidable && !fallBackToRequest
+  const unavailable = hasScope && assigned.isSuccess && !assigned.isFetching && !viewable && !fallBackToRequest
   const noticeShown = useRef(false)
 
   useFocusEffect(
@@ -72,7 +74,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
           <Text accessibilityRole='alert' style={styles.error}>
             {t('manager.live.noScope')}
           </Text>
-        ) : !hasScope || assigned.isPending || (decidable && detail.isPending) || fallBackToRequest ? (
+        ) : !hasScope || assigned.isPending || (viewable && detail.isPending) || fallBackToRequest ? (
           <LoadingState label={t('manager.live.loading')} />
         ) : assigned.isError ? (
           <View style={styles.card}>
@@ -85,7 +87,7 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           </View>
-        ) : !decidable ? null : detail.isError || !request ? (
+        ) : !viewable ? null : detail.isError || !request ? (
           <View style={styles.card}>
             <ApiErrorNotice error={detail.error} fallback={t('manager.live.detailError')} style={styles.error} />
             <PressableFeedback accessibilityRole='button' onPress={() => void detail.refetch()} style={styles.action}>
@@ -139,15 +141,43 @@ export function NeedApprovalDetailScreen({ requestId, source }: { requestId: str
                     : (formatCost(request.pricing.amount, i18n.language) ?? t('manager.live.costUnavailable'))}
               </Text>
             </View>
-            {request.type !== 'GROUP_GRANT' ? (
+            {group ? (
+              <View style={styles.card}>
+                <Text accessibilityRole='header' style={styles.name}>
+                  {t('manager.live.group.title')}
+                </Text>
+                <Text style={styles.muted}>{t('manager.live.group.note')}</Text>
+                {lines.isLoading ? <LoadingState label={t('manager.live.group.loading')} /> : null}
+                {lines.isError ? (
+                  <>
+                    <ApiErrorNotice error={lines.error} fallback={t('manager.live.group.error')} />
+                    <PressableFeedback
+                      accessibilityRole='button'
+                      onPress={() => void lines.refetch()}
+                      style={styles.action}
+                    >
+                      <Text style={styles.link}>{t('licenses.live.retry')}</Text>
+                    </PressableFeedback>
+                  </>
+                ) : (
+                  lines.data?.map((line) => (
+                    <View style={styles.titleBlock} key={line.employee.employeeId}>
+                      <Text style={styles.value}>{line.employee.fullName}</Text>
+                      <Text style={styles.muted}>{t(`manager.live.group.states.${line.state}`)}</Text>
+                      {line.cost ? <Text style={styles.muted}>{formatCost(line.cost, i18n.language)}</Text> : null}
+                    </View>
+                  ))
+                )}
+              </View>
+            ) : (
               <View style={styles.card}>
                 <SimilarSeats requestId={request.id} />
               </View>
-            ) : null}
+            )}
           </>
         )}
       </ScrollView>
-      {open ? (
+      {open && !group ? (
         <View style={styles.footer}>
           <PressableFeedback
             accessibilityRole='button'

@@ -1,19 +1,29 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render } from '@testing-library/react-native'
+import { fireEvent, render, waitFor } from '@testing-library/react-native'
 
-import { LiveSoftwareDetailsScreen } from '@/features/licenses'
+import { LiveSoftwareDetailsScreen, SoftwareActionScreen } from '@/features/licenses'
 import { meSoftwareRightList } from '@/shared/api/generated/api/me/me'
+import { returnRequestList, returnRequestSubmit } from '@/shared/api/generated/api/return-requests/return-requests'
 import type { MySoftwarePageResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/me'
-import { setAppLanguage } from '@/shared/i18n/i18n'
+import { i18n, setAppLanguage } from '@/shared/i18n/i18n'
 
 const mockRouter = { back: jest.fn(), canGoBack: jest.fn(() => false), replace: jest.fn() }
 const mockSession = {
   state: 'authenticated',
-  read: <T,>(operation: (token: string) => Promise<T>) => operation('test-token')
+  read: <T,>(operation: (token: string) => Promise<T>) => operation('test-token'),
+  write: <T,>(operation: (token: string) => Promise<T>) => operation('test-token')
 }
-jest.mock('expo-router', () => ({ Redirect: () => null, useRouter: () => mockRouter }))
+jest.mock('expo-router', () => ({ Redirect: () => null, useRouter: () => mockRouter, useFocusEffect: jest.fn() }))
+jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({}), usePreventRemove: jest.fn() }))
 jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession }))
 jest.mock('@/shared/api/generated/api/me/me', () => ({ meSoftwareRightList: jest.fn() }))
+jest.mock('@/shared/api/generated/api/return-requests/return-requests', () => ({
+  returnRequestList: jest.fn(),
+  returnRequestSubmit: jest.fn()
+}))
+jest.mock('@/shared/api/use-account-profile', () => ({
+  useAccountProfile: () => ({ data: { roles: ['EMPLOYEE'], employee: { unplaced: false } }, isError: false })
+}))
 
 const assignmentId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
 const item: MySoftwarePageResponseDtoDataItemsItem = {
@@ -44,6 +54,16 @@ beforeEach(async () => {
   jest.clearAllMocks()
   await setAppLanguage('vi', false)
   mockSession.state = 'authenticated'
+  jest.mocked(returnRequestList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'RETURN_REQUEST.LISTED',
+      messageText: null,
+      data: { items: [], pagination: { page: 1, pageSize: 1, totalItems: 0, totalPages: 0 } }
+    }
+  })
 })
 
 test('finds an ended right after searching all current pages', async () => {
@@ -105,4 +125,44 @@ test('distinguishes missing access from a failed lookup', async () => {
   expect(screen.queryByText('Không tìm thấy quyền phần mềm này trong tài khoản của bạn.')).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }))
   await screen.findByText('Không tìm thấy quyền phần mềm này trong tài khoản của bạn.')
+})
+
+test('return waits for confirmation and sends just the selected right and trimmed reason', async () => {
+  jest.mocked(meSoftwareRightList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'LISTED',
+      messageText: null,
+      data: {
+        view: 'current',
+        asOf: '2026-11-09',
+        items: [{ ...item, provisioningType: 'K2', status: 'ACTIVE' }],
+        pagination: { page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }
+      }
+    }
+  })
+  jest.mocked(returnRequestSubmit).mockRejectedValueOnce(new Error('offline'))
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { gcTime: 0 } } })
+  const screen = await render(
+    <QueryClientProvider client={client}>
+      <SoftwareActionScreen assignmentId={assignmentId} action='return' />
+    </QueryClientProvider>
+  )
+  await fireEvent.changeText(
+    await screen.findByLabelText(i18n.t('licenses.live.actions.returnReason')),
+    ' Project finished '
+  )
+  const returnButton = screen.getByRole('button', { name: i18n.t('licenses.live.actions.return') })
+  await fireEvent.press(returnButton)
+  await screen.findByText(i18n.t('licenses.live.actions.returnWarning'))
+  expect(returnRequestSubmit).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('common.cancel') }))
+  expect(returnRequestSubmit).not.toHaveBeenCalled()
+  await fireEvent.press(returnButton)
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('licenses.live.actions.returnConfirm') }))
+  await waitFor(() => expect(returnRequestSubmit).toHaveBeenCalledTimes(1))
+  expect(returnRequestSubmit).toHaveBeenCalledWith({ assignmentId, reason: 'Project finished' }, expect.anything())
+  await screen.findByText(i18n.t('requests.createLive.submitUncertain'))
 })

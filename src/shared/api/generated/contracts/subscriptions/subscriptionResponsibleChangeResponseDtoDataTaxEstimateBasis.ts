@@ -6,10 +6,14 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * PROFILE: estimated by the profile Finance declared. NO_PROFILE: vendor has no tax profile, tax amounts are "0" and estimatedCost equals unitPrice. NO_PRICE: subscription has no unitPrice so every amount is "0" (including multi-line subscriptions whose prices live on lines[]; check missing to see whether a price is actually missing).
+ */
 export type SubscriptionResponsibleChangeResponseDtoDataTaxEstimateBasis =
   (typeof SubscriptionResponsibleChangeResponseDtoDataTaxEstimateBasis)[keyof typeof SubscriptionResponsibleChangeResponseDtoDataTaxEstimateBasis]
 
 export const SubscriptionResponsibleChangeResponseDtoDataTaxEstimateBasis = {
   PROFILE: 'PROFILE',
-  DEFAULT_NO_PROFILE: 'DEFAULT_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE',
+  NO_PRICE: 'NO_PRICE'
 } as const

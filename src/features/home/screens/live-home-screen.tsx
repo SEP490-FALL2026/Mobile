@@ -10,10 +10,12 @@ import Animated, { FadeIn, FadeInDown, FadeOut, ReduceMotion } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
+import { usePersonalDashboard } from '@/shared/api/use-personal-dashboard'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { useUnreadCount } from '@/shared/api/use-unread-count'
 import { impactHaptic } from '@/shared/native/haptics'
+import { visibleTabs } from '@/shared/navigation/visible-tabs'
 import type { IconTone, MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { Avatar } from '@/shared/ui/avatar'
@@ -48,10 +50,12 @@ export function LiveHomeScreen() {
   const session = useSession()
   const profile = useAccountProfile()
   const count = useUnreadCount()
+  const overview = usePersonalDashboard(!!profile.data && !profile.isError)
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(0)
   const [cheering, setCheering] = useState(false)
   const cheerTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const expiryShortcutVisits = useRef(0)
 
   useEffect(
     () => () => {
@@ -65,6 +69,8 @@ export function LiveHomeScreen() {
   const role = account?.roles.length === 1 ? account.roles[0] : undefined
   const mayRequest = mayCreateRequest(account)
   const manager = role === 'MANAGER' && !!account?.managerScope
+  const simplifyShortcuts = role === 'EMPLOYEE' || role === 'MANAGER' || role === 'SPENDING_APPROVER'
+  const tabs = visibleTabs(account)
   const tipRole = role === 'MANAGER' ? 'manager' : role === 'SPENDING_APPROVER' ? 'spendingApprover' : 'employee'
   const unread = count.data
   const unreadText =
@@ -75,16 +81,7 @@ export function LiveHomeScreen() {
         : t('home.live.countLoading')
 
   const actions: QuickAction[] = []
-  if (role === 'SPENDING_APPROVER') {
-    actions.push({
-      id: 'spending-approvals',
-      label: t('navigation.tab.spending-approvals'),
-      hint: t('home.live.spendingDescription'),
-      icon: 'credit-card',
-      tone: 'green',
-      href: '/spending-approvals'
-    })
-  } else {
+  if (account && (!simplifyShortcuts || !tabs.includes('my-software'))) {
     actions.push({
       id: 'software',
       label: t('home.live.software'),
@@ -104,7 +101,7 @@ export function LiveHomeScreen() {
       href: '/live-request-create'
     })
   }
-  if (role !== 'SPENDING_APPROVER') {
+  if (account && (!simplifyShortcuts || !tabs.includes('live-requests'))) {
     actions.push({
       id: 'requests',
       label: t('home.live.requests'),
@@ -114,18 +111,62 @@ export function LiveHomeScreen() {
       href: '/live-requests'
     })
   }
-  actions.push(
-    {
-      id: 'inbox',
-      label: t('navigation.inbox'),
-      hint: unreadText,
-      icon: 'bell-ringing',
-      tone: 'pink',
-      href: '/live-inbox',
-      badge: unread
-    },
-    { id: 'profile', label: t('navigation.tab.profile'), icon: 'user-circle', tone: 'indigo', href: '/profile' }
-  )
+  if (manager) {
+    actions.push(
+      {
+        id: 'manager-overview',
+        label: t('mobileOverview.manager'),
+        tone: 'teal',
+        icon: 'file-text',
+        href: '/manager-overview'
+      },
+      {
+        id: 'manager-budget',
+        label: t('mobileBudget.department'),
+        tone: 'green',
+        icon: 'credit-card',
+        href: '/mobile-budget'
+      },
+      {
+        id: 'manager-ghost-seats',
+        label: t('mobileOverview.ghost'),
+        tone: 'blue',
+        icon: 'squares-four',
+        href: '/ghost-seats'
+      }
+    )
+  }
+  if (role === 'SPENDING_APPROVER') {
+    actions.push(
+      ...(
+        [
+          ['budget', 'mobileBudget.company'],
+          ['review', 'mobileBudget.review'],
+          ['versions', 'mobileBudget.versions']
+        ] as const
+      ).map(([view, key]): QuickAction => ({
+        id: view,
+        label: t(key),
+        tone: 'green',
+        icon: 'credit-card',
+        href: { pathname: '/mobile-budget', params: { view } }
+      }))
+    )
+  }
+  if (!simplifyShortcuts) {
+    actions.push(
+      {
+        id: 'inbox',
+        label: t('navigation.inbox'),
+        hint: unreadText,
+        icon: 'bell-ringing',
+        tone: 'pink',
+        href: '/live-inbox',
+        badge: unread
+      },
+      { id: 'profile', label: t('navigation.tab.profile'), icon: 'user-circle', tone: 'indigo', href: '/profile' }
+    )
+  }
 
   function toggle() {
     impactHaptic()
@@ -146,7 +187,7 @@ export function LiveHomeScreen() {
           <RefreshControl
             onRefresh={() =>
               void pull.refresh(async () => {
-                const results = await Promise.all([profile.refetch(), count.refetch()])
+                const results = await Promise.all([profile.refetch(), count.refetch(), overview.refetch()])
                 return { isError: results.some((result) => result.isError) }
               })
             }
@@ -181,34 +222,36 @@ export function LiveHomeScreen() {
               </View>
             </View>
 
-            <View style={styles.hero}>
-              <View style={styles.bubble}>
-                <Animated.Text
-                  accessibilityLiveRegion='polite'
-                  entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
-                  key={bubble}
-                  style={styles.bubbleText}
-                >
-                  {bubble}
-                </Animated.Text>
-                <View style={styles.bubbleTail} />
+            {actions.length > 0 ? (
+              <View style={styles.hero}>
+                <View style={styles.bubble}>
+                  <Animated.Text
+                    accessibilityLiveRegion='polite'
+                    entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
+                    key={bubble}
+                    style={styles.bubbleText}
+                  >
+                    {bubble}
+                  </Animated.Text>
+                  <View style={styles.bubbleTail} />
+                </View>
+                <View style={styles.stage}>
+                  <View style={[styles.halo, styles.haloOuter]} />
+                  <View style={[styles.halo, styles.haloInner]} />
+                  <Pressable
+                    accessibilityLabel={t(open ? 'home.live.quickClose' : 'home.live.quickOpen')}
+                    accessibilityRole='button'
+                    accessibilityState={{ expanded: open }}
+                    hitSlop={12}
+                    onPress={toggle}
+                  >
+                    <SentryMascot mood={cheering ? 'cheer' : undefined} size={MASCOT_SIZE} />
+                  </Pressable>
+                </View>
               </View>
-              <View style={styles.stage}>
-                <View style={[styles.halo, styles.haloOuter]} />
-                <View style={[styles.halo, styles.haloInner]} />
-                <Pressable
-                  accessibilityLabel={t(open ? 'home.live.quickClose' : 'home.live.quickOpen')}
-                  accessibilityRole='button'
-                  accessibilityState={{ expanded: open }}
-                  hitSlop={12}
-                  onPress={toggle}
-                >
-                  <SentryMascot mood={cheering ? 'cheer' : undefined} size={MASCOT_SIZE} />
-                </Pressable>
-              </View>
-            </View>
+            ) : null}
 
-            {open ? (
+            {open && actions.length > 0 ? (
               <Animated.View exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)} style={styles.quick}>
                 <Text accessibilityRole='header' style={styles.sectionTitle}>
                   {t('home.live.actions')}
@@ -261,6 +304,44 @@ export function LiveHomeScreen() {
               </View>
               <Feather color={colors.muted} name='chevron-right' size={20} />
             </PressableFeedback>
+            {overview.data ? (
+              <View style={styles.cardCopy}>
+                <Text accessibilityRole='header' style={styles.sectionTitle}>
+                  {t('mobileOverview.title')}
+                </Text>
+                {(
+                  [
+                    [overview.data.softwareRights, 'mobileOverview.rights', () => router.push('/my-software')],
+                    [
+                      overview.data.expiringRights,
+                      'mobileOverview.expiring',
+                      () =>
+                        router.push({
+                          pathname: '/my-software',
+                          params: { filter: 'expiring', visit: String(++expiryShortcutVisits.current) }
+                        })
+                    ],
+                    [overview.data.requests, 'mobileOverview.requests', () => router.push('/live-requests')]
+                  ] as const
+                ).map(([section, key, openSection]) =>
+                  section.state === 'NOT_AVAILABLE' ? null : (
+                    <PressableFeedback
+                      key={key}
+                      accessibilityRole='button'
+                      style={styles.infoCard}
+                      onPress={openSection}
+                    >
+                      <Text style={styles.cardTitle}>{t(key)}</Text>
+                      {section.state === 'COUNTED' && section.count !== null ? (
+                        <Text style={styles.cardTitle}>
+                          {new Intl.NumberFormat(i18n.language).format(section.count)}
+                        </Text>
+                      ) : null}
+                    </PressableFeedback>
+                  )
+                )}
+              </View>
+            ) : null}
             {manager ? (
               <PressableFeedback
                 accessibilityRole='button'

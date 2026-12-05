@@ -26,6 +26,15 @@ const notification: NotificationListResponseDtoDataItemsItem = {
   readAt: null
 }
 
+test('opens one manager submission and sends an inactive manager to the web notice', () => {
+  const reminder = { ...notification, code: 'REQUEST_RESERVE_CONFIRMATION_NEEDED' }
+  expect(notificationDestination(reminder, account)).toEqual({
+    type: 'submit-spending',
+    requestId: notification.subject?.id
+  })
+  expect(notificationDestination(reminder, { ...account, managerScope: null })).toEqual({ type: 'web' })
+})
+
 test('only routes assigned need work to an active manager queue', () => {
   expect(notificationDestination(notification, account)).toEqual({
     type: 'manager',

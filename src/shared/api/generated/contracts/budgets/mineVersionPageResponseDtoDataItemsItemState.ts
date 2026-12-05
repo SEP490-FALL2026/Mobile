@@ -11,6 +11,7 @@ export type MineVersionPageResponseDtoDataItemsItemState =
 
 export const MineVersionPageResponseDtoDataItemsItemState = {
   SENT: 'SENT',
+  APPROVED_AWAITING_ISSUE: 'APPROVED_AWAITING_ISSUE',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   CHANGES_REQUESTED: 'CHANGES_REQUESTED',

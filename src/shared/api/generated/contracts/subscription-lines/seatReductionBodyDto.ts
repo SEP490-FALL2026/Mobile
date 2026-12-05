@@ -19,6 +19,11 @@ export interface SeatReductionBodyDto {
    * @minLength 1
    * @maxLength 500
    */
-  note: string
+  note?: string
+  /**
+   * IDs of uploaded SEAT_CHANGE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   expectedUpdatedAt: string
 }

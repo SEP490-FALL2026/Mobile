@@ -6,10 +6,13 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * PROFILE: estimated by the profile Finance declared. NO_PROFILE: the vendor has none, so no tax is guessed and every tax amount is "0".
+ */
 export type TaxEstimateResponseDtoDataBasis =
   (typeof TaxEstimateResponseDtoDataBasis)[keyof typeof TaxEstimateResponseDtoDataBasis]
 
 export const TaxEstimateResponseDtoDataBasis = {
   PROFILE: 'PROFILE',
-  DEFAULT_NO_PROFILE: 'DEFAULT_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE'
 } as const

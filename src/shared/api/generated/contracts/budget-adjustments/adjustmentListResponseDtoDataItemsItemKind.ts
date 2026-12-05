@@ -7,7 +7,7 @@
  */
 
 /**
- * SUPPLEMENT: a Cost Center is given money from what is not allocated under the annual ceiling. TRANSFER: money moves from one Cost Center to another. RETURN: a Cost Center gives money back to what is not allocated. CEILING_REDUCTION: the annual ceiling goes down, from what is not allocated.
+ * Only TRANSFER (money moves from one Cost Center to another) is made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered).
  */
 export type AdjustmentListResponseDtoDataItemsItemKind =
   (typeof AdjustmentListResponseDtoDataItemsItemKind)[keyof typeof AdjustmentListResponseDtoDataItemsItemKind]

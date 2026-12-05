@@ -11,7 +11,6 @@ import type { VersionResponseDtoDataVersionCarriedOverShortfall } from './versio
 import type { VersionResponseDtoDataVersionCostCenter } from './versionResponseDtoDataVersionCostCenter'
 import type { VersionResponseDtoDataVersionCreatedBy } from './versionResponseDtoDataVersionCreatedBy'
 import type { VersionResponseDtoDataVersionDecision } from './versionResponseDtoDataVersionDecision'
-import type { VersionResponseDtoDataVersionDefaultReserve } from './versionResponseDtoDataVersionDefaultReserve'
 import type { VersionResponseDtoDataVersionOrigin } from './versionResponseDtoDataVersionOrigin'
 import type { VersionResponseDtoDataVersionReserve } from './versionResponseDtoDataVersionReserve'
 import type { VersionResponseDtoDataVersionState } from './versionResponseDtoDataVersionState'
@@ -47,8 +46,6 @@ export type VersionResponseDtoDataVersion = {
    * @nullable
    */
   reservePercent: number | null
-  /** @nullable */
-  defaultReserve: VersionResponseDtoDataVersionDefaultReserve
   /** @nullable */
   reserveReason: string | null
   total: VersionResponseDtoDataVersionTotal

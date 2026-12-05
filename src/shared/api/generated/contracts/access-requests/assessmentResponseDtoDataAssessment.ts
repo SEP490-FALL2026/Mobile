@@ -65,7 +65,6 @@ export type AssessmentResponseDtoDataAssessment = {
   quote: AssessmentResponseDtoDataAssessmentQuote
   complete: boolean
   pricing: AssessmentResponseDtoDataAssessmentPricing
-  /** @nullable */
   costEstimate: AssessmentResponseDtoDataAssessmentCostEstimate
   /** @nullable */
   completedBy: AssessmentResponseDtoDataAssessmentCompletedBy

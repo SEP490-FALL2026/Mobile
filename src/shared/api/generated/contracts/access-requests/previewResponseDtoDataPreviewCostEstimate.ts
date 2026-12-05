@@ -14,17 +14,25 @@ import type { PreviewResponseDtoDataPreviewCostEstimatePreTax } from './previewR
 import type { PreviewResponseDtoDataPreviewCostEstimateTax } from './previewResponseDtoDataPreviewCostEstimateTax'
 import type { PreviewResponseDtoDataPreviewCostEstimateTotalPayable } from './previewResponseDtoDataPreviewCostEstimateTotalPayable'
 
-/**
- * @nullable
- */
 export type PreviewResponseDtoDataPreviewCostEstimate = {
   label: PreviewResponseDtoDataPreviewCostEstimateLabel
+  /** PROFILE: estimated by the profile Finance declared. NO_PROFILE: vendor has no tax profile, tax amounts are "0" and estimatedCost/totalPayable equal preTax (show "no tax profile, estimate 0"). NO_PRICE: request has no price yet (pricing.status = MISSING), every amount is "0" (show "no price", never "0 ₫"). NOT_APPLICABLE: internal software (pricing.status = NOT_APPLICABLE), every amount is "0" (show "internal software, no cost"). */
   basis: PreviewResponseDtoDataPreviewCostEstimateBasis
-  taxGroup: string
+  /**
+   * The tax group of the profile; null when the vendor has no tax profile (basis NO_PROFILE). Also null when basis is NO_PRICE or NOT_APPLICABLE.
+   * @nullable
+   */
+  taxGroup: string | null
+  /** The price before tax; "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   preTax: PreviewResponseDtoDataPreviewCostEstimatePreTax
+  /** The estimated tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   tax: PreviewResponseDtoDataPreviewCostEstimateTax
+  /** The deductible part of the tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   deductibleTax: PreviewResponseDtoDataPreviewCostEstimateDeductibleTax
+  /** The part of the tax that is a real cost; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   nonDeductibleTax: PreviewResponseDtoDataPreviewCostEstimateNonDeductibleTax
+  /** The price before tax plus the non-deductible tax; equal to preTax when basis is NO_PROFILE, and "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   estimatedCost: PreviewResponseDtoDataPreviewCostEstimateEstimatedCost
+  /** The price before tax plus the estimated tax; equal to preTax when basis is NO_PROFILE, and "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   totalPayable: PreviewResponseDtoDataPreviewCostEstimateTotalPayable
-} | null
+}

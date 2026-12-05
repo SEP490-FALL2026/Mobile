@@ -15,4 +15,5 @@ export interface PreviewBodyDto {
    * @nullable
    */
   termMonths?: number | null
+  switchFromAssignmentId?: string
 }

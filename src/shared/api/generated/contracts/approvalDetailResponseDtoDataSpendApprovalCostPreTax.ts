@@ -6,6 +6,9 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * The price before tax; "0" VND when basis is NO_PRICE or NOT_APPLICABLE.
+ */
 export type ApprovalDetailResponseDtoDataSpendApprovalCostPreTax = {
   amount: string
   currency: string

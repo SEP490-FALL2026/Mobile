@@ -138,7 +138,6 @@ export type SubscriptionResponsibleChangeResponseDtoData = {
   vendorAdminsBelowMinimum: boolean
   ownerAccountEmailMissing: boolean
   taxProfile: SubscriptionResponsibleChangeResponseDtoDataTaxProfile
-  /** @nullable */
   taxEstimate: SubscriptionResponsibleChangeResponseDtoDataTaxEstimate
   createdAt: string
   updatedAt: string

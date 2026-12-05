@@ -15,5 +15,10 @@ export interface SubscriptionRenewalOutcomeBodyDto {
    * @maxLength 2000
    */
   note?: string
+  /**
+   * IDs of uploaded RENEWAL_EVIDENCE documents. Attach 1 to 3 files when outcome is VENDOR_REFUSED or DIFFERENT.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   nextPeriod?: SubscriptionRenewalOutcomeBodyDtoNextPeriod
 }

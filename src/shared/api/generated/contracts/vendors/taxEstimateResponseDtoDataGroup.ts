@@ -6,8 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * The tax group of the profile; null when the vendor has no tax profile (basis NO_PROFILE).
+ * @nullable
+ */
 export type TaxEstimateResponseDtoDataGroup =
-  (typeof TaxEstimateResponseDtoDataGroup)[keyof typeof TaxEstimateResponseDtoDataGroup]
+  (typeof TaxEstimateResponseDtoDataGroup)[keyof typeof TaxEstimateResponseDtoDataGroup] | null
 
 export const TaxEstimateResponseDtoDataGroup = {
   T1: 'T1',

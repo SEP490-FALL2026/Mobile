@@ -6,10 +6,15 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * PROFILE: estimated by the profile Finance declared. NO_PROFILE: vendor has no tax profile, tax amounts are "0" and estimatedCost/totalPayable equal preTax (show "no tax profile, estimate 0"). NO_PRICE: request has no price yet (pricing.status = MISSING), every amount is "0" (show "no price", never "0 ₫"). NOT_APPLICABLE: internal software (pricing.status = NOT_APPLICABLE), every amount is "0" (show "internal software, no cost").
+ */
 export type AssessmentResponseDtoDataAssessmentCostEstimateBasis =
   (typeof AssessmentResponseDtoDataAssessmentCostEstimateBasis)[keyof typeof AssessmentResponseDtoDataAssessmentCostEstimateBasis]
 
 export const AssessmentResponseDtoDataAssessmentCostEstimateBasis = {
   PROFILE: 'PROFILE',
-  DEFAULT_NO_PROFILE: 'DEFAULT_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE',
+  NO_PRICE: 'NO_PRICE',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
 } as const

@@ -26,7 +26,7 @@ import {
 } from '../components/spending-approval-parts'
 import {
   useAssignedSpendApproval,
-  useSpendApproval,
+  useSpendApprovalDetail,
   useSpendingRequestContext
 } from '../hooks/use-live-spending-approvals'
 import { formatSpendDate, formatSpendMoney } from '../model/live-spending-approvals'
@@ -44,7 +44,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
   const account = profile.data
   const isApprover = account?.roles.length === 1 && account.roles[0] === 'SPENDING_APPROVER'
   const assigned = useAssignedSpendApproval(requestId, !!isApprover)
-  const { detail } = useSpendApproval(assigned.data ? requestId : undefined, !!isApprover)
+  const detail = useSpendApprovalDetail(assigned.data ? requestId : undefined, !!isApprover)
   const approval = detail.data
   const requestContext = useSpendingRequestContext(requestId, !!isApprover && !!assigned.data && !!approval)
   const contextRequest =
@@ -53,6 +53,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
       : undefined
   const replyReady = requestContext.isSuccess && !requestContext.isFetching && !!contextRequest
   const pending = approval?.step.state === 'PENDING'
+  const individual = !!approval?.request.beneficiary
   const vendorCharge = approval?.vendorChargeUntilRenewal
   const vendorChargeDate = formatSpendDate(vendorCharge?.until, i18n.language)
   const vendorChargeAmount = formatSpendMoney(vendorCharge?.amount, i18n.language)
@@ -148,6 +149,12 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
             ) : null}
             {approval.termCost ? (
               <InfoCard title={t('spending.live.termCostTitle')}>
+                {typeof approval.termCost.months === 'number' ? (
+                  <InfoRow
+                    label={t('spending.live.termCostMonths')}
+                    value={t('spending.live.termMonths', { count: approval.termCost.months })}
+                  />
+                ) : null}
                 <InfoRow
                   label={t('spending.live.currentYearCost', { year: approval.termCost.currentYear.year })}
                   value={
@@ -209,7 +216,7 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
           </>
         )}
       </ScrollView>
-      {approval && assigned.data && pending ? (
+      {approval && assigned.data && pending && individual ? (
         <View style={styles.footer}>
           <PressableFeedback
             accessibilityRole='button'

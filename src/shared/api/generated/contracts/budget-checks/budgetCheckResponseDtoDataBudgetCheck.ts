@@ -12,6 +12,8 @@ import type { BudgetCheckResponseDtoDataBudgetCheckOutcome } from './budgetCheck
 import type { BudgetCheckResponseDtoDataBudgetCheckOverBaseBy } from './budgetCheckResponseDtoDataBudgetCheckOverBaseBy'
 import type { BudgetCheckResponseDtoDataBudgetCheckOverBy } from './budgetCheckResponseDtoDataBudgetCheckOverBy'
 import type { BudgetCheckResponseDtoDataBudgetCheckPrimaryCode } from './budgetCheckResponseDtoDataBudgetCheckPrimaryCode'
+import type { BudgetCheckResponseDtoDataBudgetCheckReserveDraw } from './budgetCheckResponseDtoDataBudgetCheckReserveDraw'
+import type { BudgetCheckResponseDtoDataBudgetCheckReserveDrawCap } from './budgetCheckResponseDtoDataBudgetCheckReserveDrawCap'
 import type { BudgetCheckResponseDtoDataBudgetCheckRoute } from './budgetCheckResponseDtoDataBudgetCheckRoute'
 import type { BudgetCheckResponseDtoDataBudgetCheckTrigger } from './budgetCheckResponseDtoDataBudgetCheckTrigger'
 
@@ -32,6 +34,16 @@ export type BudgetCheckResponseDtoDataBudgetCheck = {
   overBaseBy: BudgetCheckResponseDtoDataBudgetCheckOverBaseBy
   /** @nullable */
   overBy: BudgetCheckResponseDtoDataBudgetCheckOverBy
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did.
+   * @nullable
+   */
+  reserveDraw: BudgetCheckResponseDtoDataBudgetCheckReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: BudgetCheckResponseDtoDataBudgetCheckReserveDrawCap
   /** @nullable */
   primaryCode: BudgetCheckResponseDtoDataBudgetCheckPrimaryCode
   bindingTotal: BudgetCheckResponseDtoDataBudgetCheckBindingTotal

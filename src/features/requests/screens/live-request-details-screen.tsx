@@ -10,15 +10,18 @@ import { RequestLatestReply, RequestTicketLabel } from '@/entities/access-reques
 import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
+import { apiErrorInfo } from '@/shared/api/api-error'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
+import { isUuid } from '@/shared/lib/is-uuid'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 
 import { LiveRequestStatus } from '../components/live-request-status'
 import { LiveRequestType } from '../components/live-request-type'
 import { RequestApprovalRoute } from '../components/request-approval-route'
+import { PlanSwitchPrice } from '../components/request-plan-switch'
 import {
   RequestWithdrawButton,
   RequestWithdrawDialog,
@@ -27,12 +30,8 @@ import {
 import { useLiveRequest } from '../hooks/use-live-requests'
 import { useRequestWithdraw } from '../hooks/use-request-withdraw'
 import { useRequestWithdrawalEligibility } from '../hooks/use-request-withdrawal-eligibility'
-import {
-  approvalRoute,
-  canOfferManagerWithdrawal,
-  canOfferWithdrawal,
-  canRequestAgain
-} from '../model/request-detail.model'
+import { formatRequestDate, formatRequestMoney } from '../model/request-display'
+import { approvalRoute, canOfferWithdrawal, canRequestAgain } from '../model/request-detail.model'
 
 export function LiveRequestDetailsScreen({
   requestId,
@@ -57,22 +56,33 @@ export function LiveRequestDetailsScreen({
   const submitted = request ? new Date(request.submittedAt) : null
   const expectedEnd = request?.expectedEndDate ? new Date(`${request.expectedEndDate}T00:00:00.000Z`) : null
   const name = request?.plan?.applicationName ?? request?.proposal?.softwareName ?? t('requests.live.unnamed')
-  const eligibility = useRequestWithdrawalEligibility(request, profile.data?.employee.id)
-  const managerScope =
-    fromSpending && !profile.isError && profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER'
-      ? profile.data.managerScope
-      : null
-  const managerWithdrawal =
-    !!request && canOfferManagerWithdrawal(request, profile.data?.employee.id, managerScope?.departmentId)
+  const money = (value: { amount: string; currency: string }) =>
+    formatRequestMoney(value, i18n.language, t('requests.createLive.reviewDetails.amountUnavailable'))
+  const eligibility = useRequestWithdrawalEligibility(fromSpending ? undefined : request, profile.data?.employee.id)
   const canWithdraw =
+    !fromSpending &&
     !!request &&
-    (managerWithdrawal
-      ? !query.isFetching
-      : !eligibility.isFetching &&
-        !eligibility.isError &&
-        canOfferWithdrawal(request, profile.data?.employee.id, eligibility.data)) &&
+    !eligibility.isFetching &&
+    !eligibility.isError &&
+    canOfferWithdrawal(request, profile.data?.employee.id, eligibility.data) &&
     !withdraw.withdrawal.isSuccess &&
     !withdraw.withdrawal.isError
+  const withdrawalError = apiErrorInfo(withdraw.withdrawal.error)
+  const fields = withdrawalError.details
+  const returnAssignmentId =
+    typeof fields === 'object' && fields !== null && 'assignmentId' in fields && isUuid(fields.assignmentId)
+      ? fields.assignmentId
+      : undefined
+  const canReturnAfterWithdrawal =
+    withdrawalError.status === 409 &&
+    (withdrawalError.code === 'ACCESS_REQUEST.GRANT_COMPLETED' ||
+      (withdrawalError.code === 'ACCESS_REQUEST.WITHDRAWAL_AFTER_DECISION' &&
+        (request?.state === 'COMPLETED' ||
+          (typeof fields === 'object' && fields !== null && 'state' in fields && fields.state === 'COMPLETED')))) &&
+    !profile.isError &&
+    mayCreateRequest(profile.data) &&
+    !!request?.beneficiary &&
+    request.beneficiary.employeeId === profile.data?.employee.id
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   return (
@@ -183,6 +193,49 @@ export function LiveRequestDetailsScreen({
                   <Text style={styles.value}>{request.spend.refusalReason}</Text>
                 </>
               ) : null}
+              {request.spend?.blockedReasons.map((reason) => (
+                <Text key={reason} style={styles.muted}>
+                  {t(`manager.submission.reason.${reason}`)}
+                </Text>
+              ))}
+              {request.spend?.reserveDraw ? (
+                <Text style={styles.muted}>
+                  {t('manager.submission.reserveDraw', { amount: money(request.spend.reserveDraw) })}
+                </Text>
+              ) : null}
+              {request.spend?.reserveDrawCap ? (
+                <Text style={styles.muted}>
+                  {t('manager.submission.reserveDrawCap', { amount: money(request.spend.reserveDrawCap) })}
+                </Text>
+              ) : null}
+              {request.pricing.status === 'MISSING' ? (
+                <Text style={styles.muted}>{t('requests.createLive.reviewDetails.priceMissing')}</Text>
+              ) : request.pricing.status === 'NOT_APPLICABLE' ? (
+                <Text style={styles.muted}>{t('requests.createLive.reviewDetails.priceNotApplicable')}</Text>
+              ) : request.cost ? (
+                <>
+                  <Text style={styles.value}>
+                    {t('requests.createLive.reviewDetails.currentYear', {
+                      year: new Intl.NumberFormat(i18n.language, { useGrouping: false }).format(
+                        request.cost.currentYear.year
+                      ),
+                      amount: money(request.cost.currentYear.amount)
+                    })}
+                  </Text>
+                  {request.cost.nextYear ? (
+                    <Text style={styles.muted}>
+                      {t('requests.createLive.reviewDetails.nextYear', {
+                        date: formatRequestDate(
+                          request.cost.nextYear.from,
+                          i18n.language,
+                          t('licenses.live.dateUnavailable')
+                        ),
+                        amount: money(request.cost.nextYear.amount)
+                      })}
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
               {request.withdrawal?.reason ? (
                 <>
                   <Text style={styles.label}>{t('requests.live.withdrawalReason')}</Text>
@@ -190,6 +243,20 @@ export function LiveRequestDetailsScreen({
                 </>
               ) : null}
             </View>
+            {request.planSwitch ? (
+              <View style={styles.card}>
+                <Text accessibilityRole='header' style={styles.sectionTitle}>
+                  {t('requests.planSwitch.replaces', { plan: request.planSwitch.fromPlan.name })}
+                </Text>
+                <PlanSwitchPrice
+                  price={request.planSwitch.fromMonthlyPrice}
+                  paidThroughOn={request.planSwitch.fromPaidThroughOn}
+                />
+                {request.planSwitch.outcome ? (
+                  <Text style={styles.value}>{t(`requests.planSwitch.outcome.${request.planSwitch.outcome}`)}</Text>
+                ) : null}
+              </View>
+            ) : null}
             <RequestLatestReply reply={request.latestReply} />
             <RequestApprovalRoute steps={approvalRoute(request)} />
             {eligibility.isError ? (
@@ -214,6 +281,30 @@ export function LiveRequestDetailsScreen({
               </View>
             ) : null}
             <RequestWithdrawResult flow={withdraw} />
+            {canReturnAfterWithdrawal ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() =>
+                  router.push(
+                    returnAssignmentId
+                      ? {
+                          pathname: '/my-software/actions/[softwareId]',
+                          params: {
+                            softwareId: returnAssignmentId,
+                            action: 'return',
+                            fromRequestId: request.id
+                          }
+                        }
+                      : { pathname: '/my-software', params: { planId: request.plan?.planId } }
+                  )
+                }
+              >
+                <Text style={styles.actionText}>
+                  {t(returnAssignmentId ? 'licenses.live.actions.return' : 'licenses.screenTitle')}
+                </Text>
+              </PressableFeedback>
+            ) : null}
             {!fromSpending && canRequestAgain(request) && request.plan && mayCreateRequest(profile.data) ? (
               <PressableFeedback
                 accessibilityRole='button'
@@ -223,7 +314,8 @@ export function LiveRequestDetailsScreen({
                     pathname: '/live-request-create',
                     params: {
                       applicationId: request.plan?.applicationId,
-                      applicationName: request.plan?.applicationName
+                      applicationName: request.plan?.applicationName,
+                      planId: request.plan?.planId
                     }
                   })
                 }
@@ -265,9 +357,7 @@ export function LiveRequestDetailsScreen({
           </View>
         ) : null}
       </ScrollView>
-      {withdraw.confirming ? (
-        <RequestWithdrawDialog flow={withdraw} available={canWithdraw} requireReason={managerWithdrawal} />
-      ) : null}
+      {withdraw.confirming ? <RequestWithdrawDialog flow={withdraw} available={canWithdraw} /> : null}
     </SafeAreaView>
   )
 }

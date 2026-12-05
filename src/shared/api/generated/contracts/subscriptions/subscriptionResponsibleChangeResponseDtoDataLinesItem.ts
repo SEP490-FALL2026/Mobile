@@ -38,4 +38,6 @@ export type SubscriptionResponsibleChangeResponseDtoDataLinesItem = {
   closedOn: string | null
   /** @nullable */
   closedReason: SubscriptionResponsibleChangeResponseDtoDataLinesItemClosedReason
+  /** The version of the line: send it as `expectedUpdatedAt` to update, correct or reduce the line. */
+  updatedAt: string
 }

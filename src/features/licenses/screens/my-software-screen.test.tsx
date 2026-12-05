@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, waitFor } from '@testing-library/react-native'
 
 import { MySoftwareScreen } from '@/features/licenses'
+import MySoftwareRoute from '../../../../app/(tabs)/my-software'
 import { employeeDashboardGet } from '@/shared/api/generated/api/dashboards/dashboards'
 import { meGet, meSoftwareRightList } from '@/shared/api/generated/api/me/me'
 import { setAppLanguage } from '@/shared/i18n/i18n'
@@ -17,7 +18,12 @@ const mockSession = {
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
-jest.mock('expo-router', () => ({ Redirect: () => null, useRouter: () => ({ push: mockPush, replace: mockReplace }) }))
+const mockParams: { filter?: string } = {}
+jest.mock('expo-router', () => ({
+  Redirect: () => null,
+  useLocalSearchParams: () => mockParams,
+  useRouter: () => ({ push: mockPush, replace: mockReplace })
+}))
 jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession }))
 jest.mock('@/shared/api/generated/api/me/me', () => ({ meGet: jest.fn(), meSoftwareRightList: jest.fn() }))
 jest.mock('@/shared/api/generated/api/dashboards/dashboards', () => ({ employeeDashboardGet: jest.fn() }))
@@ -26,7 +32,7 @@ function renderScreen() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   return render(
     <QueryClientProvider client={client}>
-      <MySoftwareScreen />
+      <MySoftwareRoute />
     </QueryClientProvider>
   )
 }
@@ -35,6 +41,7 @@ beforeEach(async () => {
   await setAppLanguage('vi', false)
   jest.clearAllMocks()
   mockSession.state = 'authenticated'
+  delete mockParams.filter
   const counted = { state: 'COUNTED' as const, count: 0, sourceOperationId: 'meSoftwareRightList', reason: null }
   jest.mocked(employeeDashboardGet).mockResolvedValue({
     status: 200,
@@ -149,18 +156,39 @@ test('uses the stored dark appearance', async () => {
   expect(screen.getByText('Figma')).toBeTruthy()
 })
 
-test('filters the current page and explains the filter scope', async () => {
+test('toggles the expiry filter', async () => {
   const screen = await renderScreen()
   await screen.findByText('Figma')
   await fireEvent.press(screen.getByRole('button', { name: 'Sắp hết hạn' }))
-  screen.getByText('Bộ lọc chỉ áp dụng cho trang hiện tại. Chuyển trang để xem thêm.')
-  screen.getByText('Không có quyền sắp hết hạn trên trang này.')
+  await screen.findByText('Không có quyền sắp hết hạn.')
   expect(screen.queryByText('Figma')).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Tất cả' }))
-  screen.getByText('Figma')
+  await screen.findByText('Figma')
 })
 
-test('switches to ended software and resets the current-page filter', async () => {
+test('opens with the expiry filter and finds a matching right beyond the first API page', async () => {
+  mockParams.filter = 'expiring'
+  const response = await jest.mocked(meSoftwareRightList)()
+  if (!response.data.data) throw new Error('Expected software data')
+  const current = response.data.data
+  jest.mocked(meSoftwareRightList).mockImplementation(async (params) => ({
+    ...response,
+    data: {
+      ...response.data,
+      data: {
+        ...current,
+        pagination: { ...current.pagination, page: params?.page ?? 1, totalPages: 2, totalItems: 2 },
+        items: params?.page === 2 ? [{ ...current.items[0], expiringSoon: true }] : current.items
+      }
+    }
+  }))
+  const screen = await renderScreen()
+  await screen.findByText('Sắp hết hạn trong bảy ngày')
+  screen.getByRole('button', { name: 'Sắp hết hạn', selected: true })
+  expect(meSoftwareRightList).toHaveBeenCalledWith({ view: 'current', page: 2, pageSize: 100 }, expect.anything())
+})
+
+test('switches to ended software and resets the expiry filter', async () => {
   const response = await jest.mocked(meSoftwareRightList)()
   if (!response.data.data) throw new Error('Expected software data')
   const current = response.data.data

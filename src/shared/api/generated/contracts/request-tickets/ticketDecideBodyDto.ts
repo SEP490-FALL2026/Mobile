@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { TicketDecideBodyDtoChecklist } from './ticketDecideBodyDtoChecklist'
+import type { TicketDecideBodyDtoConfirmationsItem } from './ticketDecideBodyDtoConfirmationsItem'
 import type { TicketDecideBodyDtoDecision } from './ticketDecideBodyDtoDecision'
 
 export interface TicketDecideBodyDto {
@@ -22,4 +23,7 @@ export interface TicketDecideBodyDto {
   reason?: string
   /** The answers to the questions of the policy in force at this step. Every question the person answers needs an answer; a question the system answers is Yes by itself. */
   checklist: TicketDecideBodyDtoChecklist
+  /** @maxItems 6 */
+  confirmations?: TicketDecideBodyDtoConfirmationsItem[]
+  analysisId?: string
 }

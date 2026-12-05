@@ -11,5 +11,5 @@ export type TaxEstimateResponseDtoDataLabel =
 
 export const TaxEstimateResponseDtoDataLabel = {
   ESTIMATE: 'ESTIMATE',
-  ESTIMATE_NO_PROFILE: 'ESTIMATE_NO_PROFILE'
+  NO_PROFILE: 'NO_PROFILE'
 } as const

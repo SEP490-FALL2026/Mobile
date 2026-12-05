@@ -7,9 +7,11 @@
  */
 
 export type OpenRevocationsBodyDtoAccountLock = {
+  /** @maxLength 1000 */
+  note?: string
   /**
-   * @minLength 1
-   * @maxLength 1000
+   * IDs of uploaded ACCOUNT_LOCK_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
    */
-  note: string
+  evidenceDocumentIds?: string[]
 }

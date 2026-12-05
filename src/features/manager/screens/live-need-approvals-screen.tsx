@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons'
 import { Redirect, useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -19,7 +19,7 @@ import { SegmentedControl } from '@/shared/ui/segmented-control'
 import { createNeedApprovalStyles } from '../components/need-approval-styles'
 import { NeedQueueCard } from '../components/need-queue-card'
 import { SpendSubmissionQueue } from '../components/spend-submission-queue'
-import { useNeedQueue } from '../hooks/use-live-need-approvals'
+import { useNeedQueue, useNeedQueueAvatars } from '../hooks/use-live-need-approvals'
 
 type ManagerQueue = 'need' | 'spending'
 
@@ -39,8 +39,21 @@ export function LiveNeedApprovalsScreen({ initialQueue = 'need' }: { initialQueu
   const profile = useAccountProfile()
   const isManager = profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER' && !profile.isError
   const hasScope = isManager && !!profile.data?.managerScope
-  const showSpending = hasScope && activeQueue === 'spending'
+  const [spendingHidden, setSpendingHidden] = useState(false)
+  const showSpending = hasScope && !spendingHidden && activeQueue === 'spending'
   const queue = useNeedQueue(page, hasScope && !showSpending)
+  const avatars = useNeedQueueAvatars(
+    hasScope && !showSpending && !queue.isError
+      ? (queue.data?.items.map((item) => item.requester.employeeId) ?? [])
+      : []
+  )
+
+  const refetchProfile = profile.refetch
+  const hideSpending = useCallback(() => {
+    setSpendingHidden(true)
+    setActiveQueue('need')
+    void refetchProfile()
+  }, [refetchProfile])
 
   async function logout() {
     if (loggingOut) return
@@ -66,18 +79,20 @@ export function LiveNeedApprovalsScreen({ initialQueue = 'need' }: { initialQueu
           <Text accessibilityRole='header' style={styles.pageTitle}>
             {t('navigation.tab.live-need-approvals')}
           </Text>
-          <SegmentedControl
-            options={[
-              { label: t('manager.live.title'), value: 'need' },
-              { label: t('manager.submission.title'), value: 'spending' }
-            ]}
-            value={activeQueue}
-            onChange={setActiveQueue}
-          />
+          {!spendingHidden ? (
+            <SegmentedControl
+              options={[
+                { label: t('manager.live.title'), value: 'need' },
+                { label: t('manager.submission.title'), value: 'spending' }
+              ]}
+              value={activeQueue}
+              onChange={setActiveQueue}
+            />
+          ) : null}
         </View>
       ) : null}
       {showSpending ? (
-        <SpendSubmissionQueue />
+        <SpendSubmissionQueue onScopeLost={hideSpending} />
       ) : (
         <ScrollView
           ref={listScroll}
@@ -203,6 +218,9 @@ export function LiveNeedApprovalsScreen({ initialQueue = 'need' }: { initialQueu
                   <NeedQueueCard
                     key={item.stepId}
                     item={item}
+                    avatarUrl={
+                      avatars.data?.find((avatar) => avatar.employeeId === item.requester.employeeId)?.avatar?.url
+                    }
                     onPress={(selected) =>
                       router.push({
                         pathname: '/live-need-approvals/[requestId]',

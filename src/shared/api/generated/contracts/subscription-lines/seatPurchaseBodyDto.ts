@@ -14,6 +14,11 @@ export interface SeatPurchaseBodyDto {
    * @maxItems 50
    */
   items: SeatPurchaseBodyDtoItemsItem[]
+  /**
+   * Attach 1 to 3 SEAT_CHANGE_EVIDENCE files showing vendor order confirmation. Submit the invoice separately as a PURCHASE_DOCUMENT.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   /** Business date when the seats are purchased from the vendor; it must exist (2026-02-30 is refused). */
   purchasedOn: string
   /**

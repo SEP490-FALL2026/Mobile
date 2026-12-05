@@ -7,11 +7,17 @@
  */
 import { faker } from '@faker-js/faker'
 
-import type { BudgetAdjustmentCreate201, BudgetAdjustmentDecide200, BudgetAdjustmentList200 } from '../../contracts'
+import type {
+  BudgetAdjustmentCreate201,
+  BudgetAdjustmentDecide200,
+  BudgetAdjustmentList200,
+  BudgetAdjustmentTransferChallengeCreate201
+} from '../../contracts'
 
 import {
   getAdjustmentListResponseDtoResponseMock,
-  getAdjustmentResponseDtoResponseMock
+  getAdjustmentResponseDtoResponseMock,
+  getTransferChallengeResponseDtoResponseMock
 } from '../../contracts/index.faker'
 
 export const getBudgetAdjustmentCreateResponseMock = (): BudgetAdjustmentCreate201 => ({
@@ -23,6 +29,12 @@ export const getBudgetAdjustmentListResponseMock = (): BudgetAdjustmentList200 =
   ...{ ...getAdjustmentListResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
+
+export const getBudgetAdjustmentTransferChallengeCreateResponseMock =
+  (): BudgetAdjustmentTransferChallengeCreate201 => ({
+    ...{ ...getTransferChallengeResponseDtoResponseMock() },
+    ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+  })
 
 export const getBudgetAdjustmentDecideResponseMock = (): BudgetAdjustmentDecide200 => ({
   ...{ ...getAdjustmentResponseDtoResponseMock() },

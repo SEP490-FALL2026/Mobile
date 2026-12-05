@@ -7,6 +7,6 @@
  */
 
 /**
- * The allow-listed context sent to the AI service, with opaque references (R001, C001) in place of ids. A JSON object.
+ * The allow-listed AI context with opaque references (R001, C001). New invoice-reading calls store only documentId, sha256, and sizeBytes.
  */
 export type InvocationContentResponseDtoDataContext = { [key: string]: unknown }

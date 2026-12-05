@@ -7,6 +7,8 @@
  */
 import type { CatalogLinkResponseDtoDataRequestSpendBlockedReasonsItem } from './catalogLinkResponseDtoDataRequestSpendBlockedReasonsItem'
 import type { CatalogLinkResponseDtoDataRequestSpendOverBy } from './catalogLinkResponseDtoDataRequestSpendOverBy'
+import type { CatalogLinkResponseDtoDataRequestSpendReserveDraw } from './catalogLinkResponseDtoDataRequestSpendReserveDraw'
+import type { CatalogLinkResponseDtoDataRequestSpendReserveDrawCap } from './catalogLinkResponseDtoDataRequestSpendReserveDrawCap'
 import type { CatalogLinkResponseDtoDataRequestSpendStage } from './catalogLinkResponseDtoDataRequestSpendStage'
 
 /**
@@ -20,4 +22,14 @@ export type CatalogLinkResponseDtoDataRequestSpend = {
   overBy: CatalogLinkResponseDtoDataRequestSpendOverBy
   /** @nullable */
   refusalReason: string | null
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did. Given on the read of one request to the one who asked, the head, the spending approver and Finance; null to anyone else (an IT Admin never reads a figure of a budget) and in the answer of an action.
+   * @nullable
+   */
+  reserveDraw: CatalogLinkResponseDtoDataRequestSpendReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: CatalogLinkResponseDtoDataRequestSpendReserveDrawCap
 } | null

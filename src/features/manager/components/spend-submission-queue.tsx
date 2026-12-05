@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 
+import { apiErrorInfo } from '@/shared/api/api-error'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { EmptyState } from '@/shared/ui/empty-state'
@@ -11,36 +12,26 @@ import { Pagination } from '@/shared/ui/pagination'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 
 import { useSpendQueue } from '../hooks/use-spend-submission'
-import { canConfirmSpendReserve, canSubmitSpendItem } from '../model/spend-submission.model'
 import { createNeedApprovalStyles } from './need-approval-styles'
 import { SpendQueueItem } from './spend-queue-item'
 
-export function SpendSubmissionQueue() {
+export function SpendSubmissionQueue({ onScopeLost }: { onScopeLost: () => void }) {
   const { t } = useTranslation()
   const { colors } = useMobileTheme()
   const styles = createNeedApprovalStyles(colors)
   const router = useRouter()
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<string[]>([])
   const scroll = useRef<ScrollView>(null)
   const queue = useSpendQueue(page, true)
   const items = !queue.isError ? (queue.data?.items ?? []) : []
-  const ids = items
-    .filter((item) => canSubmitSpendItem(item) && selected.includes(item.requestId))
-    .map((item) => item.requestId)
-  const canReview = ids.length > 0 && !queue.isFetching
+  const scopeLost = queue.isError && apiErrorInfo(queue.error).code === 'SPEND.NOT_HEAD'
+  useEffect(() => {
+    if (scopeLost) onScopeLost()
+  }, [scopeLost, onScopeLost])
 
   function changePage(next: number) {
-    setSelected([])
     setPage(next)
     scroll.current?.scrollTo({ y: 0, animated: true })
-  }
-
-  function openReview(requestIds: string[], reserve = false) {
-    router.push({
-      pathname: '/spend-submission/review',
-      params: { ids: requestIds.join(','), page: String(page), ...(reserve ? { reserve: '1' } : {}) }
-    })
   }
 
   return (
@@ -75,21 +66,9 @@ export function SpendSubmissionQueue() {
             item={item}
             onOpen={() =>
               router.push({
-                pathname: '/live-requests/[requestId]',
-                params: { requestId: item.requestId, source: 'spending' }
+                pathname: '/spend-submission/review',
+                params: { requestId: item.requestId, page: String(page) }
               })
-            }
-            checked={ids.includes(item.requestId)}
-            disabled={queue.isFetching || !canSubmitSpendItem(item)}
-            onToggle={() =>
-              setSelected((previous) =>
-                previous.includes(item.requestId)
-                  ? previous.filter((id) => id !== item.requestId)
-                  : [...previous, item.requestId]
-              )
-            }
-            onReserve={
-              !queue.isFetching && canConfirmSpendReserve(item) ? () => openReview([item.requestId], true) : undefined
             }
           />
         ))}
@@ -106,21 +85,6 @@ export function SpendSubmissionQueue() {
           />
         ) : null}
       </ScrollView>
-      {items.some(canSubmitSpendItem) ? (
-        <View style={styles.footer}>
-          <PressableFeedback
-            accessibilityRole='button'
-            disabled={!canReview}
-            accessibilityState={{ disabled: !canReview }}
-            onPress={() => openReview(ids)}
-            style={[styles.primary, !canReview && styles.disabled]}
-          >
-            <Text style={styles.primaryText}>
-              {ids.length ? t('manager.submission.reviewCount', { count: ids.length }) : t('manager.submission.pick')}
-            </Text>
-          </PressableFeedback>
-        </View>
-      ) : null}
     </View>
   )
 }

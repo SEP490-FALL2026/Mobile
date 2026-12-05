@@ -15,23 +15,6 @@ export function canRequestAgain(request: AccessRequestResponseDtoDataRequest) {
   return request.type === 'GRANT' && !!request.plan && reRequestableStates.includes(request.state)
 }
 
-export function canOfferManagerWithdrawal(
-  request: AccessRequestResponseDtoDataRequest,
-  employeeId: string | undefined,
-  departmentId: string | undefined
-) {
-  const stage = request.spend?.stage
-  return (
-    !!employeeId &&
-    request.requester.employeeId !== employeeId &&
-    !!departmentId &&
-    request.department.id === departmentId &&
-    !request.withdrawal &&
-    (request.state === 'AWAITING_SPEND_SUBMISSION' || request.state === 'WAITING_CONTROLLED') &&
-    (stage === 'NOT_SUBMITTED' || stage === 'BLOCKED' || stage === 'RESERVE_CONFIRMATION')
-  )
-}
-
 export type RouteStepStatus = 'done' | 'current' | 'upcoming' | 'stopped'
 
 export type ApprovalRouteStep = {

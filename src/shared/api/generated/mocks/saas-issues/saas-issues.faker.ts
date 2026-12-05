@@ -10,6 +10,8 @@ import { faker } from '@faker-js/faker'
 import type {
   SaasIssueAddMessage201,
   SaasIssueEntryList200,
+  SaasIssueEvidenceFileLink200,
+  SaasIssueEvidenceFileList200,
   SaasIssueFormOptions200,
   SaasIssueGet200,
   SaasIssueList200,
@@ -20,6 +22,8 @@ import type {
 } from '../../contracts'
 
 import {
+  getDocumentLinkResponseDtoResponseMock,
+  getEvidenceFilePageResponseDtoResponseMock,
   getSaasIssueEntryPageResponseDtoResponseMock,
   getSaasIssueOptionsResponseDtoResponseMock,
   getSaasIssuePageResponseDtoResponseMock,
@@ -48,6 +52,16 @@ export const getSaasIssueGetResponseMock = (): SaasIssueGet200 => ({
 
 export const getSaasIssueEntryListResponseMock = (): SaasIssueEntryList200 => ({
   ...{ ...getSaasIssueEntryPageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getSaasIssueEvidenceFileListResponseMock = (): SaasIssueEvidenceFileList200 => ({
+  ...{ ...getEvidenceFilePageResponseDtoResponseMock() },
+  ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
+})
+
+export const getSaasIssueEvidenceFileLinkResponseMock = (): SaasIssueEvidenceFileLink200 => ({
+  ...{ ...getDocumentLinkResponseDtoResponseMock() },
   ...{ message: faker.string.alpha({ length: { min: 10, max: 20 } }) }
 })
 

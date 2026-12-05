@@ -7,7 +7,7 @@
  */
 
 /**
- * The output of the AI service as it parsed it, a JSON object; null when it did not answer or could not parse it.
+ * The parsed model answer. Null for new invoice readings and when no model answer could be parsed.
  * @nullable
  */
 export type InvocationContentResponseDtoDataParsed = { [key: string]: unknown } | null

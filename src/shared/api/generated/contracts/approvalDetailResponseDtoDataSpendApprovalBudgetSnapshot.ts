@@ -16,6 +16,8 @@ import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotRemainingB
 import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotRemainingWithReserve } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotRemainingWithReserve'
 import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserve } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserve'
 import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveConfirmation } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveConfirmation'
+import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDraw } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDraw'
+import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDrawCap } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDrawCap'
 import type { ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotSpent } from './approvalDetailResponseDtoDataSpendApprovalBudgetSnapshotSpent'
 
 /**
@@ -48,6 +50,16 @@ export type ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshot = {
   overBaseBy: ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotOverBaseBy
   /** @nullable */
   overBy: ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotOverBy
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did.
+   * @nullable
+   */
+  reserveDraw: ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveDrawCap
   /** @nullable */
   reserveConfirmation: ApprovalDetailResponseDtoDataSpendApprovalBudgetSnapshotReserveConfirmation
   /** @nullable */

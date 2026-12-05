@@ -14,14 +14,24 @@ import type { TaxEstimateResponseDtoDataLinesItem } from './taxEstimateResponseD
  * @nullable
  */
 export type TaxEstimateResponseDtoData = {
+  /** PROFILE: estimated by the profile Finance declared. NO_PROFILE: the vendor has none, so no tax is guessed and every tax amount is "0". */
   basis: TaxEstimateResponseDtoDataBasis
   label: TaxEstimateResponseDtoDataLabel
+  /**
+   * The tax group of the profile; null when the vendor has no tax profile (basis NO_PROFILE).
+   * @nullable
+   */
   group: TaxEstimateResponseDtoDataGroup
   currency: string
   netAmount: string
+  /** The estimated tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). */
   taxAmount: string
+  /** The deductible part of the tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). */
   deductibleTaxAmount: string
+  /** The part of the tax that is a real cost; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). */
   nonDeductibleTaxAmount: string
+  /** The price before tax plus the non-deductible tax; equal to netAmount when basis is NO_PROFILE. */
   estimatedCost: string
+  /** Empty when the vendor has no tax profile. */
   lines: TaxEstimateResponseDtoDataLinesItem[]
 } | null

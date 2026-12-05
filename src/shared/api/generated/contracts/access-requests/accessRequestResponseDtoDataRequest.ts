@@ -16,6 +16,7 @@ import type { AccessRequestResponseDtoDataRequestLimitExemption } from './access
 import type { AccessRequestResponseDtoDataRequestNeedDecision } from './accessRequestResponseDtoDataRequestNeedDecision'
 import type { AccessRequestResponseDtoDataRequestNeedStep } from './accessRequestResponseDtoDataRequestNeedStep'
 import type { AccessRequestResponseDtoDataRequestPlan } from './accessRequestResponseDtoDataRequestPlan'
+import type { AccessRequestResponseDtoDataRequestPlanSwitch } from './accessRequestResponseDtoDataRequestPlanSwitch'
 import type { AccessRequestResponseDtoDataRequestPolicy } from './accessRequestResponseDtoDataRequestPolicy'
 import type { AccessRequestResponseDtoDataRequestPricing } from './accessRequestResponseDtoDataRequestPricing'
 import type { AccessRequestResponseDtoDataRequestProposal } from './accessRequestResponseDtoDataRequestProposal'
@@ -65,6 +66,8 @@ export type AccessRequestResponseDtoDataRequest = {
   serviceAccount: AccessRequestResponseDtoDataRequestServiceAccount
   /** @nullable */
   limitExemption: AccessRequestResponseDtoDataRequestLimitExemption
+  /** @nullable */
+  planSwitch: AccessRequestResponseDtoDataRequestPlanSwitch
   /** @nullable */
   renewal: AccessRequestResponseDtoDataRequestRenewal
   /** @nullable */

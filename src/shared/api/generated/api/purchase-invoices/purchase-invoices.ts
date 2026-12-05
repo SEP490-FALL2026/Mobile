@@ -24,6 +24,8 @@ import type {
 import type {
   ErrorEnvelopeDto,
   PurchaseInvoiceConfirm201,
+  PurchaseInvoiceConfirmBodyDto,
+  PurchaseInvoiceConfirmationChallengeCreate201,
   PurchaseInvoiceGet200,
   PurchaseInvoiceList200,
   PurchaseInvoiceListParams,
@@ -31,6 +33,7 @@ import type {
   PurchaseInvoiceMissingPeriodListParams,
   PurchaseInvoicePreview200,
   PurchaseInvoicePreviewBodyDto,
+  PurchaseInvoiceReconciliationGet200,
   PurchaseInvoiceResubmit201,
   PurchaseInvoiceResubmitBodyDto,
   PurchaseInvoiceReturn201,
@@ -58,6 +61,178 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     })
   }
   return result
+}
+
+export type purchaseInvoiceReconciliationGetResponse200 = {
+  data: PurchaseInvoiceReconciliationGet200
+  status: 200
+}
+
+export type purchaseInvoiceReconciliationGetResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type purchaseInvoiceReconciliationGetResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type purchaseInvoiceReconciliationGetResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type purchaseInvoiceReconciliationGetResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type purchaseInvoiceReconciliationGetResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type purchaseInvoiceReconciliationGetResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type purchaseInvoiceReconciliationGetResponseSuccess = purchaseInvoiceReconciliationGetResponse200 & {
+  headers: Headers
+}
+export type purchaseInvoiceReconciliationGetResponseError = (
+  | purchaseInvoiceReconciliationGetResponse401
+  | purchaseInvoiceReconciliationGetResponse403
+  | purchaseInvoiceReconciliationGetResponse404
+  | purchaseInvoiceReconciliationGetResponse422
+  | purchaseInvoiceReconciliationGetResponse429
+  | purchaseInvoiceReconciliationGetResponse503
+) & {
+  headers: Headers
+}
+
+export const getPurchaseInvoiceReconciliationGetUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/purchase-invoices/${id}/reconciliation`
+}
+
+/**
+ * @summary Read the reconciliation of a purchase invoice
+ */
+export const purchaseInvoiceReconciliationGet = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<purchaseInvoiceReconciliationGetResponseSuccess> => {
+  return apiFetch<purchaseInvoiceReconciliationGetResponseSuccess>(getPurchaseInvoiceReconciliationGetUrl(id), {
+    ...options,
+    method: 'GET'
+  })
+}
+
+export const getPurchaseInvoiceReconciliationGetQueryKey = (id: string) => {
+  return [`${env.API_BASE_URL}/api/v1/purchase-invoices/${id}/reconciliation`] as const
+}
+
+export const getPurchaseInvoiceReconciliationGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPurchaseInvoiceReconciliationGetQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>> = ({ signal }) =>
+    purchaseInvoiceReconciliationGet(id, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PurchaseInvoiceReconciliationGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>
+>
+export type PurchaseInvoiceReconciliationGetQueryError = ErrorEnvelopeDto
+
+export function usePurchaseInvoiceReconciliationGet<
+  TData = Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+          TError,
+          Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePurchaseInvoiceReconciliationGet<
+  TData = Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+          TError,
+          Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePurchaseInvoiceReconciliationGet<
+  TData = Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the reconciliation of a purchase invoice
+ */
+
+export function usePurchaseInvoiceReconciliationGet<
+  TData = Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof purchaseInvoiceReconciliationGet>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPurchaseInvoiceReconciliationGetQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export type purchaseInvoicePreviewResponse200 = {
@@ -1038,9 +1213,154 @@ export function usePurchaseInvoiceGet<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export type purchaseInvoiceConfirmationChallengeCreateResponse201 = {
+  data: PurchaseInvoiceConfirmationChallengeCreate201
+  status: 201
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse403 = {
+  data: ErrorEnvelopeDto
+  status: 403
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse409 = {
+  data: ErrorEnvelopeDto
+  status: 409
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type purchaseInvoiceConfirmationChallengeCreateResponseSuccess =
+  purchaseInvoiceConfirmationChallengeCreateResponse201 & {
+    headers: Headers
+  }
+export type purchaseInvoiceConfirmationChallengeCreateResponseError = (
+  | purchaseInvoiceConfirmationChallengeCreateResponse401
+  | purchaseInvoiceConfirmationChallengeCreateResponse403
+  | purchaseInvoiceConfirmationChallengeCreateResponse404
+  | purchaseInvoiceConfirmationChallengeCreateResponse409
+  | purchaseInvoiceConfirmationChallengeCreateResponse422
+  | purchaseInvoiceConfirmationChallengeCreateResponse429
+  | purchaseInvoiceConfirmationChallengeCreateResponse503
+) & {
+  headers: Headers
+}
+
+export const getPurchaseInvoiceConfirmationChallengeCreateUrl = (id: string) => {
+  return `${env.API_BASE_URL}/api/v1/purchase-invoices/${id}/confirmation-challenges`
+}
+
+/**
+ * @summary Send a 6-digit email verification code to sign a purchase invoice
+ */
+export const purchaseInvoiceConfirmationChallengeCreate = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<purchaseInvoiceConfirmationChallengeCreateResponseSuccess> => {
+  return apiFetch<purchaseInvoiceConfirmationChallengeCreateResponseSuccess>(
+    getPurchaseInvoiceConfirmationChallengeCreateUrl(id),
+    {
+      ...options,
+      method: 'POST'
+    }
+  )
+}
+
+export const getPurchaseInvoiceConfirmationChallengeCreateMutationOptions = <
+  TError = ErrorEnvelopeDto,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>,
+    TError,
+    { id: string },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['purchaseInvoiceConfirmationChallengeCreate']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return purchaseInvoiceConfirmationChallengeCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurchaseInvoiceConfirmationChallengeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>
+>
+
+export type PurchaseInvoiceConfirmationChallengeCreateMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Send a 6-digit email verification code to sign a purchase invoice
+ */
+export const usePurchaseInvoiceConfirmationChallengeCreate = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>,
+      TError,
+      { id: string },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirmationChallengeCreate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getPurchaseInvoiceConfirmationChallengeCreateMutationOptions(options), queryClient)
+}
 export type purchaseInvoiceConfirmResponse201 = {
   data: PurchaseInvoiceConfirm201
   status: 201
+}
+
+export type purchaseInvoiceConfirmResponse400 = {
+  data: ErrorEnvelopeDto
+  status: 400
 }
 
 export type purchaseInvoiceConfirmResponse401 = {
@@ -1063,6 +1383,16 @@ export type purchaseInvoiceConfirmResponse409 = {
   status: 409
 }
 
+export type purchaseInvoiceConfirmResponse413 = {
+  data: ErrorEnvelopeDto
+  status: 413
+}
+
+export type purchaseInvoiceConfirmResponse415 = {
+  data: ErrorEnvelopeDto
+  status: 415
+}
+
 export type purchaseInvoiceConfirmResponse422 = {
   data: ErrorEnvelopeDto
   status: 422
@@ -1082,10 +1412,13 @@ export type purchaseInvoiceConfirmResponseSuccess = purchaseInvoiceConfirmRespon
   headers: Headers
 }
 export type purchaseInvoiceConfirmResponseError = (
+  | purchaseInvoiceConfirmResponse400
   | purchaseInvoiceConfirmResponse401
   | purchaseInvoiceConfirmResponse403
   | purchaseInvoiceConfirmResponse404
   | purchaseInvoiceConfirmResponse409
+  | purchaseInvoiceConfirmResponse413
+  | purchaseInvoiceConfirmResponse415
   | purchaseInvoiceConfirmResponse422
   | purchaseInvoiceConfirmResponse429
   | purchaseInvoiceConfirmResponse503
@@ -1102,18 +1435,31 @@ export const getPurchaseInvoiceConfirmUrl = (id: string) => {
  */
 export const purchaseInvoiceConfirm = async (
   id: string,
+  purchaseInvoiceConfirmBodyDto?: PurchaseInvoiceConfirmBodyDto,
   options?: Parameters<typeof apiFetch>[1]
 ): Promise<purchaseInvoiceConfirmResponseSuccess> => {
   return apiFetch<purchaseInvoiceConfirmResponseSuccess>(getPurchaseInvoiceConfirmUrl(id), {
     ...options,
-    method: 'POST'
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(purchaseInvoiceConfirmBodyDto)
   })
 }
 
 export const getPurchaseInvoiceConfirmMutationOptions = <TError = ErrorEnvelopeDto, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext>
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+    TError,
+    { id: string; data?: PurchaseInvoiceConfirmBodyDto },
+    TContext
+  >
   request?: SecondParameter<typeof apiFetch>
-}): UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext> => {
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+  TError,
+  { id: string; data?: PurchaseInvoiceConfirmBodyDto },
+  TContext
+> => {
   const mutationKey = ['purchaseInvoiceConfirm']
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -1121,17 +1467,20 @@ export const getPurchaseInvoiceConfirmMutationOptions = <TError = ErrorEnvelopeD
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, { id: string }> = (props) => {
-    const { id } = props ?? {}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+    { id: string; data?: PurchaseInvoiceConfirmBodyDto }
+  > = (props) => {
+    const { id, data } = props ?? {}
 
-    return purchaseInvoiceConfirm(id, requestOptions)
+    return purchaseInvoiceConfirm(id, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
 export type PurchaseInvoiceConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>>
-
+export type PurchaseInvoiceConfirmMutationBody = PurchaseInvoiceConfirmBodyDto | undefined
 export type PurchaseInvoiceConfirmMutationError = ErrorEnvelopeDto
 
 /**
@@ -1139,11 +1488,21 @@ export type PurchaseInvoiceConfirmMutationError = ErrorEnvelopeDto
  */
 export const usePurchaseInvoiceConfirm = <TError = ErrorEnvelopeDto, TContext = unknown>(
   options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext>
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+      TError,
+      { id: string; data?: PurchaseInvoiceConfirmBodyDto },
+      TContext
+    >
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext> => {
+): UseMutationResult<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+  TError,
+  { id: string; data?: PurchaseInvoiceConfirmBodyDto },
+  TContext
+> => {
   return useMutation(getPurchaseInvoiceConfirmMutationOptions(options), queryClient)
 }
 export type purchaseInvoiceReturnResponse201 = {

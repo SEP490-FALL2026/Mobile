@@ -7,7 +7,7 @@
  */
 
 /**
- * The reserve as an amount; not with reservePercent. An amount that is not the default share of the base asks a reason when the version is sent.
+ * The reserve as an amount. A version made without one has a reserve of 0: the department then has no reserve and a request over its base is blocked (OVER_RESERVE). An edit that leaves it out keeps the reserve.
  */
 export type VersionPatchDtoReserve = {
   /** @maxLength 40 */

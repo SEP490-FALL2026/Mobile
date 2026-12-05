@@ -1,14 +1,12 @@
 import { usePreventRemove } from '@react-navigation/native'
 import { Redirect, useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import type {
-  QueueResponseDtoDataItemsItem,
-  SubmitBatchBodyDtoChecklist
-} from '@/shared/api/generated/contracts/spend-submission'
+import type { SubmitBatchBodyDtoChecklist } from '@/shared/api/generated/contracts/spend-submission'
+import { apiErrorInfo } from '@/shared/api/api-error'
 import { useSession } from '@/shared/api/session-context'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
@@ -22,21 +20,18 @@ import { LoadingState } from '@/shared/ui/loading-state'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 
 import { createNeedApprovalStyles } from '../components/need-approval-styles'
-import { SpendItemSummary } from '../components/spend-queue-item'
-import { type SpendAction, useReservePolicy, useSpendQueue, useSpendSubmission } from '../hooks/use-spend-submission'
-import { policyVersionChanged } from '../model/need-decision.model'
+import { SpendQueueItem } from '../components/spend-queue-item'
+import {
+  type SpendAction,
+  useReservePolicy,
+  useSpendQueueItem,
+  useSpendSubmission
+} from '../hooks/use-spend-submission'
+import { formatCost, policyVersionChanged } from '../model/need-decision.model'
 import { canConfirmSpendReserve, canSubmitSpendItem } from '../model/spend-submission.model'
 
-export function SpendSubmissionReviewScreen({
-  requestIds,
-  page,
-  reserve
-}: {
-  requestIds: string[]
-  page: number
-  reserve: boolean
-}) {
-  const { t } = useTranslation()
+export function SpendSubmissionReviewScreen({ requestId, page }: { requestId: string; page?: number }) {
+  const { t, i18n } = useTranslation()
   const { colors } = useMobileTheme()
   const styles = createNeedApprovalStyles(colors)
   const router = useRouter()
@@ -44,26 +39,30 @@ export function SpendSubmissionReviewScreen({
   const profile = useAccountProfile()
   const manager = profile.data?.roles.length === 1 && profile.data.roles[0] === 'MANAGER'
   const permitted = manager && !!profile.data?.managerScope && !profile.isError
-  const queue = useSpendQueue(page, permitted, true)
-  const items = queue.data?.items.filter((item) => requestIds.includes(item.requestId)) ?? []
-  const available =
+  const queue = useSpendQueueItem(requestId, permitted, page)
+  const item = !queue.isError ? queue.data : undefined
+  const reserve = item?.stage === 'RESERVE_CONFIRMATION' && !item.replyNoteRequired
+  const needsPolicy = Boolean(reserve || item?.budgetOutcome === 'USES_RESERVE')
+  const available = Boolean(
     permitted &&
-    !queue.isError &&
-    items.length === requestIds.length &&
-    items.every(reserve ? canConfirmSpendReserve : canSubmitSpendItem)
-  const reserveItems = items.filter((item) => reserve || item.budgetOutcome === 'USES_RESERVE')
-  const replyItems = items.filter((item) => item.replyNoteRequired)
-  const needsPolicy = reserveItems.length > 0
+    item &&
+    (reserve ? canConfirmSpendReserve(item) : canSubmitSpendItem(item)) &&
+    (!needsPolicy || item.beneficiary?.employeeId !== profile.data?.employee?.id)
+  )
   const policy = useReservePolicy(available && needsPolicy)
   const mutation = useSpendSubmission()
-  const [reasons, setReasons] = useState<Record<string, string>>({})
-  const [notes, setNotes] = useState<Record<string, string>>({})
+  const [reason, setReason] = useState('')
+  const [note, setNote] = useState('')
   const [response, setResponse] = useState<{ version: string; answers: Record<string, 'YES' | 'NO'> }>()
   const [confirmation, setConfirmation] = useState<{ action: SpendAction; revision: string }>()
-  const sentItems = useRef<QueueResponseDtoDataItemsItem[]>([])
   const sending = useRef(false)
   const busy = mutation.isPending
   usePreventRemove(busy, () => undefined)
+  const scopeLost = apiErrorInfo(queue.error ?? mutation.error).code === 'SPEND.NOT_HEAD'
+  const refetchProfile = profile.refetch
+  useEffect(() => {
+    if (scopeLost) void refetchProfile()
+  }, [refetchProfile, scopeLost])
 
   const questions = policy.data?.step.checklist ?? []
   const version = policy.data?.policyVersionId
@@ -77,27 +76,15 @@ export function SpendSubmissionReviewScreen({
     questions.every((question) => question.check === 'SYSTEM' || answers?.[question.code] === 'YES')
       ? { policyVersionId: version, answers: questions.map(({ code }) => ({ itemCode: code, answer: 'YES' })) }
       : undefined
-  const reserveConfirmations = reserveItems.map(({ requestId }) => ({
-    requestId,
-    reason: reasons[requestId]?.trim() ?? ''
-  }))
-  const replyNotes = replyItems.map(({ requestId }) => ({ requestId, note: notes[requestId]?.trim() ?? '' }))
+  const replyRequired = Boolean(item?.replyNoteRequired)
   const ready =
     available &&
     !queue.isFetching &&
-    (!needsPolicy || !!checklist) &&
-    reserveConfirmations.every(({ reason }) => reason.length > 0 && !/[\r\n]/.test(reason)) &&
-    replyNotes.every(({ note }) => note.length > 0)
+    (!needsPolicy ||
+      (!!checklist && reason.trim().length > 0 && reason.trim().length <= 500 && !/[\r\n]/.test(reason))) &&
+    (!replyRequired || (note.trim().length > 0 && note.trim().length <= 1000))
   const formLocked = busy || mutation.isError || mutation.isSuccess
-  const revision = JSON.stringify(
-    items.map(({ requestId, updatedAt, stage, budgetOutcome, replyNoteRequired }) => [
-      requestId,
-      updatedAt,
-      stage,
-      budgetOutcome,
-      replyNoteRequired
-    ])
-  )
+  const revision = JSON.stringify(item)
   const confirmReady =
     ready &&
     confirmation?.revision === revision &&
@@ -105,32 +92,23 @@ export function SpendSubmissionReviewScreen({
 
   function prepare() {
     if (!ready || formLocked || sending.current || confirmation) return
-    if (reserve) {
-      const item = reserveConfirmations[0]
-      if (!item || !checklist) return
-      setConfirmation({
-        revision,
-        action: { kind: 'reserve', id: item.requestId, body: { reason: item.reason, checklist } }
-      })
-      return
-    }
-    setConfirmation({
-      revision,
-      action: {
-        kind: 'batch',
-        body: {
-          requestIds,
-          ...(checklist ? { reserveConfirmations, checklist } : {}),
-          ...(replyNotes.length ? { replyNotes } : {})
-        }
-      }
-    })
+    const action: SpendAction =
+      reserve && checklist
+        ? { kind: 'reserve', id: requestId, body: { reason: reason.trim(), checklist } }
+        : {
+            kind: 'batch',
+            body: {
+              requestIds: [requestId],
+              ...(checklist ? { reserveConfirmations: [{ requestId, reason: reason.trim() }], checklist } : {}),
+              ...(replyRequired ? { replyNotes: [{ requestId, note: note.trim() }] } : {})
+            }
+          }
+    setConfirmation({ revision, action })
   }
 
   function confirm() {
     if (!confirmation || !confirmReady || sending.current || formLocked) return
     sending.current = true
-    sentItems.current = items
     mutation.mutate(confirmation.action, {
       onSettled: () => {
         setConfirmation(undefined)
@@ -163,22 +141,29 @@ export function SpendSubmissionReviewScreen({
           {mutation.isSuccess ? t('manager.submission.result') : title}
         </Text>
         {mutation.isSuccess ? (
-          mutation.data.map((result) => {
-            const item = sentItems.current.find((candidate) => candidate.requestId === result.requestId)
-            return (
-              <View key={result.requestId} style={styles.card}>
-                {item ? <SpendItemSummary item={item} /> : null}
-                <Text style={result.outcome === 'SENT_TO_APPROVER' ? styles.success : styles.summaryLabel}>
-                  {t(`manager.submission.outcome.${result.outcome}`)}
-                </Text>
-                {result.reasons.map((reason) => (
-                  <Text key={reason} style={styles.error}>
-                    {t(`manager.submission.reason.${reason}`)}
-                  </Text>
-                ))}
-              </View>
-            )
-          })
+          <View style={styles.card}>
+            <Text style={mutation.data.outcome === 'SENT_TO_APPROVER' ? styles.success : styles.summaryLabel}>
+              {t(`manager.submission.outcome.${mutation.data.outcome}`)}
+            </Text>
+            {mutation.data.reasons.map((reason) => (
+              <Text key={reason} style={styles.error}>
+                {t(`manager.submission.reason.${reason}`)}
+              </Text>
+            ))}
+            {mutation.data.outcome === 'AWAITING_RESERVE_CONFIRMATION' && reserve && available ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                onPress={() => {
+                  setReason('')
+                  setResponse(undefined)
+                  mutation.reset()
+                }}
+                style={styles.outline}
+              >
+                <Text style={styles.link}>{t('manager.submission.reserveTitle')}</Text>
+              </PressableFeedback>
+            ) : null}
+          </View>
         ) : mutation.isError ? (
           <View style={styles.card}>
             <ApiErrorNotice error={mutation.error} fallback={t('manager.submission.sendError')} />
@@ -211,46 +196,51 @@ export function SpendSubmissionReviewScreen({
               <Text style={styles.link}>{t('licenses.live.retry')}</Text>
             </PressableFeedback>
           </View>
-        ) : !available ? (
+        ) : !item ? (
           <Text accessibilityRole='alert' style={styles.muted}>
             {t('manager.submission.unavailable')}
           </Text>
         ) : (
           <>
-            {items.map((item) => {
-              const id = item.requestId
-              return (
-                <View key={id} style={styles.card}>
-                  <SpendItemSummary item={item} />
-                  {reserveItems.includes(item) ? (
-                    <>
-                      <Text style={styles.label}>{t('manager.submission.reserveReason')}</Text>
-                      <TextInput
-                        accessibilityLabel={t('manager.submission.reserveReason')}
-                        style={[styles.input, { minHeight: 44 }]}
-                        value={reasons[id] ?? ''}
-                        maxLength={500}
-                        onChangeText={(reason) => setReasons((current) => ({ ...current, [id]: reason }))}
-                      />
-                    </>
-                  ) : null}
-                  {item.replyNoteRequired ? (
-                    <>
-                      <Text style={styles.label}>{t('manager.submission.replyNote')}</Text>
-                      <TextInput
-                        accessibilityLabel={t('manager.submission.replyNote')}
-                        style={styles.input}
-                        value={notes[id] ?? ''}
-                        maxLength={1000}
-                        multiline
-                        onChangeText={(note) => setNotes((current) => ({ ...current, [id]: note }))}
-                      />
-                    </>
-                  ) : null}
-                </View>
-              )
-            })}
-            {needsPolicy ? (
+            <SpendQueueItem item={item} />
+            <PressableFeedback
+              accessibilityRole='button'
+              style={styles.outline}
+              onPress={() =>
+                router.push({
+                  pathname: '/live-requests/[requestId]',
+                  params: { requestId, ...(item.beneficiary ? { source: 'spending' } : {}) }
+                })
+              }
+            >
+              <Text style={styles.link}>{t('manager.submission.detailsTitle')}</Text>
+            </PressableFeedback>
+            {available && (needsPolicy || replyRequired) ? (
+              <View style={styles.card}>
+                {needsPolicy ? (
+                  <TextInput
+                    accessibilityLabel={t('manager.submission.reserveReason')}
+                    placeholder={t('manager.submission.reserveReason')}
+                    style={[styles.input, { minHeight: 44 }]}
+                    value={reason}
+                    maxLength={500}
+                    onChangeText={setReason}
+                  />
+                ) : null}
+                {replyRequired ? (
+                  <TextInput
+                    accessibilityLabel={t('manager.submission.replyNote')}
+                    placeholder={t('manager.submission.replyNote')}
+                    style={styles.input}
+                    value={note}
+                    maxLength={1000}
+                    multiline
+                    onChangeText={setNote}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+            {available && needsPolicy ? (
               <View style={styles.card}>
                 <Text accessibilityRole='header' style={styles.name}>
                   {t('manager.submission.checklist')}
@@ -320,8 +310,12 @@ export function SpendSubmissionReviewScreen({
       ) : null}
       <ConfirmationDialog
         visible={!!confirmation}
-        title={t(reserve ? 'manager.submission.confirmReserve' : 'manager.submission.confirmTitle')}
-        message={t('manager.submission.confirmMessage', { count: requestIds.length })}
+        title={t(needsPolicy ? 'manager.submission.confirmReserve' : 'manager.submission.confirmTitle')}
+        message={
+          needsPolicy && item?.overBy
+            ? t('manager.submission.confirmReserveAmount', { amount: formatCost(item.overBy, i18n.language) })
+            : t('manager.submission.confirmMessage')
+        }
         cancelLabel={t('common.cancel')}
         confirmLabel={t('manager.submission.confirm')}
         onCancel={() => setConfirmation(undefined)}

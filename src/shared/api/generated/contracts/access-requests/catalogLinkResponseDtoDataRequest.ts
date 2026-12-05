@@ -16,6 +16,7 @@ import type { CatalogLinkResponseDtoDataRequestLimitExemption } from './catalogL
 import type { CatalogLinkResponseDtoDataRequestNeedDecision } from './catalogLinkResponseDtoDataRequestNeedDecision'
 import type { CatalogLinkResponseDtoDataRequestNeedStep } from './catalogLinkResponseDtoDataRequestNeedStep'
 import type { CatalogLinkResponseDtoDataRequestPlan } from './catalogLinkResponseDtoDataRequestPlan'
+import type { CatalogLinkResponseDtoDataRequestPlanSwitch } from './catalogLinkResponseDtoDataRequestPlanSwitch'
 import type { CatalogLinkResponseDtoDataRequestPolicy } from './catalogLinkResponseDtoDataRequestPolicy'
 import type { CatalogLinkResponseDtoDataRequestPricing } from './catalogLinkResponseDtoDataRequestPricing'
 import type { CatalogLinkResponseDtoDataRequestProposal } from './catalogLinkResponseDtoDataRequestProposal'
@@ -65,6 +66,8 @@ export type CatalogLinkResponseDtoDataRequest = {
   serviceAccount: CatalogLinkResponseDtoDataRequestServiceAccount
   /** @nullable */
   limitExemption: CatalogLinkResponseDtoDataRequestLimitExemption
+  /** @nullable */
+  planSwitch: CatalogLinkResponseDtoDataRequestPlanSwitch
   /** @nullable */
   renewal: CatalogLinkResponseDtoDataRequestRenewal
   /** @nullable */

@@ -12,5 +12,6 @@
 export type OffboardingDetailResponseDtoDataAccountLock = {
   recordedAt: string
   recordedByAppUserId: string
-  note: string
+  /** @nullable */
+  note: string | null
 } | null

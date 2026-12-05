@@ -12,20 +12,72 @@ import type { RequestablePlanPageResponseDtoDataItemsItem } from '@/shared/api/g
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
 import { useSession } from '@/shared/api/session-context'
 import { apiErrorMessage } from '@/shared/api/api-message'
+import { apiErrorInfo } from '@/shared/api/api-error'
 import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { ErrorReference } from '@/shared/ui/error-reference'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { goBackOr } from '@/shared/lib/go-back-or'
+import { isUuid } from '@/shared/lib/is-uuid'
 import { KeyboardAwareScrollView } from '@/shared/ui/keyboard-aware-scroll-view'
 
 import { RequestCatalog } from '../components/request-catalog'
 import { RequestPreview } from '../components/request-preview'
+import { RequestPlanSwitch, type SwitchSource } from '../components/request-plan-switch'
 import { useLiveRequestCreate } from '../hooks/use-live-request-create'
-import { useRefreshRequestCatalog } from '../hooks/use-request-catalog'
+import { useRefreshRequestCatalog, useRequestAgainPlan } from '../hooks/use-request-catalog'
 
 const ANNUAL_TERM_MONTHS = 12
+
+function switchRejection(error: unknown) {
+  const { code, details, status } = apiErrorInfo(error)
+  const fields = typeof details === 'object' && details !== null ? details : {}
+  const requestId = 'requestId' in fields && isUuid(fields.requestId) ? fields.requestId : undefined
+  if (status === 409 && code === 'ACCESS_REQUEST.HOLDS_OTHER_PLAN') {
+    const held: unknown[] = 'held' in fields && Array.isArray(fields.held) ? fields.held : []
+    const plans = held.flatMap((plan): SwitchSource[] => {
+      if (
+        typeof plan !== 'object' ||
+        plan === null ||
+        !('assignmentId' in plan) ||
+        !isUuid(plan.assignmentId) ||
+        !('planName' in plan) ||
+        typeof plan.planName !== 'string' ||
+        !('revocationUnderWay' in plan) ||
+        typeof plan.revocationUnderWay !== 'boolean'
+      )
+        return []
+      const price = 'monthlyPrice' in plan ? plan.monthlyPrice : null
+      const monthlyPrice =
+        typeof price === 'object' &&
+        price !== null &&
+        'amount' in price &&
+        'currency' in price &&
+        typeof price.amount === 'string' &&
+        typeof price.currency === 'string'
+          ? { amount: price.amount, currency: price.currency }
+          : null
+      return [
+        {
+          assignmentId: plan.assignmentId,
+          planName: plan.planName,
+          monthlyPrice,
+          paidThroughOn: 'paidThroughOn' in plan && typeof plan.paidThroughOn === 'string' ? plan.paidThroughOn : null,
+          revocationUnderWay: plan.revocationUnderWay
+        }
+      ]
+    })
+    return { kind: 'HOLDS_OTHER_PLAN', plans } as const
+  }
+  if (status === 409 && code === 'ACCESS_REQUEST.OTHER_PLAN_REQUEST_OPEN')
+    return { kind: 'OTHER_PLAN_REQUEST_OPEN', requestId } as const
+  if (status === 409 && code === 'ACCESS_REQUEST.SWITCH_SOURCE_BUSY')
+    return { kind: 'SWITCH_SOURCE_BUSY', requestId } as const
+  if (status === 422 && code === 'ACCESS_REQUEST.SWITCH_SOURCE_INVALID')
+    return { kind: 'SWITCH_SOURCE_INVALID' } as const
+  return undefined
+}
 
 function previewErrorKey(error: unknown) {
   if (typeof error !== 'object' || error === null || !('info' in error)) return 'previewError'
@@ -125,7 +177,57 @@ function submitConflictId(error: unknown, rejection: string | undefined) {
     : undefined
 }
 
-export function LiveRequestCreateScreen({ initialApplication }: { initialApplication?: { id: string; name: string } }) {
+type Application = { id: string; name: string }
+
+export function LiveRequestCreateScreen({
+  initialApplication,
+  initialPlanId
+}: {
+  initialApplication?: Application
+  initialPlanId?: string
+}) {
+  return initialApplication && initialPlanId ? (
+    <RequestAgain application={initialApplication} planId={initialPlanId} />
+  ) : (
+    <LiveRequestForm initialApplication={initialApplication} />
+  )
+}
+
+function RequestAgain({ application, planId }: { application: Application; planId: string }) {
+  const { t } = useTranslation()
+  const { colors } = useMobileTheme()
+  const styles = createStyles(colors)
+  const router = useRouter()
+  const profile = useAccountProfile()
+  const session = useSession()
+  const plan = useRequestAgainPlan(application.id, planId, !profile.isError && mayCreateRequest(profile.data))
+  if (session.state === 'loading' || (session.state === 'authenticated' && (profile.isLoading || plan.isLoading))) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.content}>
+          <BackButton label={t('common.back')} onPress={() => goBackOr(router, '/live-requests')} />
+          <Text accessibilityRole='progressbar' style={styles.muted}>
+            {t('requests.createLive.loading')}
+          </Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+  return (
+    <LiveRequestForm
+      initialApplication={application}
+      initialPlan={plan.isError ? undefined : (plan.data ?? undefined)}
+    />
+  )
+}
+
+function LiveRequestForm({
+  initialApplication,
+  initialPlan
+}: {
+  initialApplication?: Application
+  initialPlan?: RequestablePlanPageResponseDtoDataItemsItem
+}) {
   const { colors: mobileColors } = useMobileTheme()
   const styles = createStyles(mobileColors)
   const { t } = useTranslation()
@@ -134,16 +236,17 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   const session = useSession()
   const profile = useAccountProfile()
   const [hasSearch, setHasSearch] = useState(false)
-  const [selected, setSelected] = useState<RequestablePlanPageResponseDtoDataItemsItem>()
+  const [selected, setSelected] = useState(initialPlan)
   const [term, setTerm] = useState('')
   const [annualTerm, setAnnualTerm] = useState(false)
+  const [switchChoice, setSwitchChoice] = useState<string>()
   const [notStarted, setNotStarted] = useState(false)
   const [reason, setReason] = useState('')
   const [validation, setValidation] = useState(false)
   const [destination, setDestination] = useState<Href | 'back'>()
   const [pendingAction, setPendingAction] = useState<NavigationAction>()
   const [exitApp, setExitApp] = useState(false)
-  const [choosing, setChoosing] = useState(true)
+  const [choosing, setChoosing] = useState(!initialPlan)
   const [application, setApplication] = useState(initialApplication)
   const stepBackRef = useRef<() => boolean>(() => false)
   const sent = useRef(false)
@@ -196,6 +299,13 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
       ? preview.data.preview
       : undefined
   const locked = inFlight || submit.isError || submit.isSuccess
+  const switchFailure = submit.isError ? switchRejection(submit.error) : undefined
+  const switchPlans =
+    switchFailure?.kind === 'HOLDS_OTHER_PLAN' ? switchFailure.plans : (currentPreview?.otherPlansHeld ?? [])
+  const checkedSource = switchFailure ? undefined : preview.data?.input.switchFromAssignmentId
+  const selectedSource =
+    switchPlans.find((plan) => plan.assignmentId === switchChoice) ??
+    (switchPlans.length === 1 ? switchPlans[0] : undefined)
   const previewIssue = notStarted ? 'notStarted' : preview.isError ? previewErrorKey(preview.error) : undefined
   const reviewBlocked = previewIssue === 'notStarted' || previewIssue === 'deviceBound'
   // The flow has steps (catalog -> plans -> details -> review). One back button walks them backwards; only the
@@ -204,6 +314,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     if (locked) return false
     if (selected && !choosing && currentPreview) {
       preview.reset()
+      setSwitchChoice(undefined)
       return true
     }
     if (selected && !choosing) {
@@ -224,7 +335,10 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     !currentPreview.termRefusal &&
     !currentPreview.existingAccess &&
     !currentPreview.blockedBy &&
-    !currentPreview.limits.refusal
+    !currentPreview.limits.refusal &&
+    (switchPlans.length === 0
+      ? !checkedSource
+      : !!selectedSource && !selectedSource.revocationUnderWay && selectedSource.assignmentId === checkedSource)
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   if (!permitted) {
@@ -253,11 +367,13 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
   const rejection = submit.isError ? submitRejection(submit.error) : undefined
   const submissionErrorMessage = apiErrorMessage(
     submit.error,
-    rejection === 'notStarted' || rejection === 'deviceBound'
-      ? t(`requests.createLive.${rejection}`)
-      : rejection
-        ? t(`requests.createLive.submitRejected.${rejection}`)
-        : t('requests.createLive.submitUncertain')
+    switchFailure
+      ? t(`requests.planSwitch.${switchFailure.kind}`)
+      : rejection === 'notStarted' || rejection === 'deviceBound'
+        ? t(`requests.createLive.${rejection}`)
+        : rejection
+          ? t(`requests.createLive.submitRejected.${rejection}`)
+          : t('requests.createLive.submitUncertain')
   )
   const conflictId = submit.isError ? submitConflictId(submit.error, rejection) : undefined
   const chooseAnotherPlan = rejection === 'deviceBound' || rejection === 'annualTooShort'
@@ -273,11 +389,12 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     setApplication(undefined)
     setTerm('')
     setAnnualTerm(false)
+    setSwitchChoice(undefined)
     setChoosing(true)
     setValidation(false)
     scroll.current?.scrollTo({ y: 0, animated: false })
   }
-  function review() {
+  function review(switchFromAssignmentId?: string) {
     if (reviewBlocked || preview.isPending) return
     if (!selected || !valid) {
       setValidation(true)
@@ -285,7 +402,14 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
     }
     setValidation(false)
     preview.mutate(
-      { body: { planId: selected.id, ...(termMonths === undefined ? {} : { termMonths }) }, reason: reason.trim() },
+      {
+        body: {
+          planId: selected.id,
+          ...(termMonths === undefined ? {} : { termMonths }),
+          ...(switchFromAssignmentId ? { switchFromAssignmentId } : {})
+        },
+        reason: reason.trim()
+      },
       {
         onSuccess: ({ preview: result }) => {
           if (type === 'K1' && result.termRefusal === 'K1_ANNUAL_TERM_FIXED') setAnnualTerm(true)
@@ -303,6 +427,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
       {
         planId: selected.id,
         businessReason: reason.trim(),
+        ...(checkedSource ? { switchFromAssignmentId: checkedSource } : {}),
         ...(termMonths === undefined ? {} : { termMonths })
       },
       {
@@ -355,6 +480,35 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
               {submit.isError ? submissionErrorMessage : t('requests.createLive.sending')}
             </Text>
             {submit.isError ? <ErrorReference error={submit.error} /> : null}
+            {switchFailure && 'requestId' in switchFailure && switchFailure.requestId ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() => {
+                  if (switchFailure.requestId)
+                    navigateTo({
+                      pathname: '/live-requests/[requestId]',
+                      params: { requestId: switchFailure.requestId }
+                    })
+                }}
+              >
+                <Text style={styles.actionText}>{t('requests.createLive.reviewDetails.openRequest')}</Text>
+              </PressableFeedback>
+            ) : null}
+            {switchFailure?.kind === 'SWITCH_SOURCE_INVALID' ||
+            (switchFailure?.kind === 'HOLDS_OTHER_PLAN' && switchPlans.length === 0) ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() => {
+                  resetSubmission()
+                  setSwitchChoice(undefined)
+                  review()
+                }}
+              >
+                <Text style={styles.actionText}>{t('requests.createLive.recheckRejected')}</Text>
+              </PressableFeedback>
+            ) : null}
             {conflictId && rejection === 'openRequest' ? (
               <PressableFeedback
                 accessibilityRole='button'
@@ -418,6 +572,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                 setSelected(plan)
                 setTerm('')
                 setAnnualTerm(false)
+                setSwitchChoice(undefined)
                 setChoosing(false)
                 scroll.current?.scrollTo({ y: 0, animated: true })
                 preview.reset()
@@ -492,7 +647,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                   accessibilityRole='button'
                   accessibilityState={{ disabled: locked || reviewBlocked || preview.isPending }}
                   disabled={locked || reviewBlocked || preview.isPending}
-                  onPress={review}
+                  onPress={() => review()}
                   style={styles.primary}
                 >
                   <Text style={styles.primaryText}>{t('requests.createLive.preview')}</Text>
@@ -529,6 +684,20 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                     navigateTo({ pathname: '/live-requests/[requestId]', params: { requestId: id } })
                   }
                 />
+                {switchPlans.length > 0 && currentPreview.limits.refusal !== 'OTHER_PLAN_REQUEST_OPEN' ? (
+                  <RequestPlanSwitch
+                    plans={switchPlans}
+                    selectedId={selectedSource?.assignmentId}
+                    checkedId={checkedSource}
+                    disabled={inFlight || (locked && switchFailure?.kind !== 'HOLDS_OTHER_PLAN') || preview.isPending}
+                    onSelect={setSwitchChoice}
+                    onReview={(id) => {
+                      if (switchFailure?.kind === 'HOLDS_OTHER_PLAN') resetSubmission()
+                      setSwitchChoice(id)
+                      review(id)
+                    }}
+                  />
+                ) : null}
                 <Text style={styles.muted}>
                   {canSend ? t('requests.createLive.canSubmit') : t('requests.createLive.cannotSubmit')}
                 </Text>
@@ -538,7 +707,7 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                       ? t('requests.createLive.reviewDetails.blockedSpending')
                       : currentPreview.blockedBy.reason === 'UNPLACED'
                         ? t('requests.createLive.reviewDetails.blockedUnplaced')
-                        : t('requests.createLive.blockedCode', { reason: currentPreview.blockedBy.reason })}
+                        : t('requests.createLive.blockedCode')}
                   </Text>
                 ) : null}
                 {currentPreview.existingAccess ? (
@@ -556,8 +725,13 @@ export function LiveRequestCreateScreen({ initialApplication }: { initialApplica
                     <Text style={styles.actionText}>{t('requests.createLive.openCatalog')}</Text>
                   </PressableFeedback>
                 ) : null}
-                {currentPreview.limits.refusal ? (
+                {currentPreview.limits.refusal === 'HAS_OPEN_REQUEST' ||
+                currentPreview.limits.refusal === 'OPEN_LIMIT_REACHED' ? (
                   <Text style={styles.error}>{t(`requests.createLive.refusals.${currentPreview.limits.refusal}`)}</Text>
+                ) : currentPreview.limits.refusal ? (
+                  <Text style={styles.error}>{t(`requests.planSwitch.${currentPreview.limits.refusal}`)}</Text>
+                ) : checkedSource && !currentPreview.canSubmit && switchPlans.length > 0 ? (
+                  <Text style={styles.error}>{t('requests.planSwitch.unavailable')}</Text>
                 ) : null}
                 {currentPreview.spendSubmission === 'BLOCKED_UNTIL_PRICED' ? (
                   <Text style={styles.error}>{t('requests.createLive.pricingBlocked')}</Text>

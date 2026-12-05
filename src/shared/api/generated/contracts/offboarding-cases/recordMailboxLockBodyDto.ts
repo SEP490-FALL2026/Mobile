@@ -7,9 +7,11 @@
  */
 
 export interface RecordMailboxLockBodyDto {
-  /**
-   * @minLength 1
-   * @maxLength 1000
-   */
+  /** @maxLength 1000 */
   note?: string
+  /**
+   * IDs of uploaded MAILBOX_LOCK_EVIDENCE documents. Attach 1 to 3 files when the mailbox lock has yet to be recorded.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

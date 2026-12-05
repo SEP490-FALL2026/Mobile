@@ -4,6 +4,7 @@ import { Alert, BackHandler, Platform } from 'react-native'
 
 import { NotificationReadErrorProvider } from '@/features/inbox'
 import {
+  GhostSeatDecisionScreen,
   LiveNeedApprovalsScreen,
   NeedApprovalDetailScreen,
   NeedDecisionScreen,
@@ -14,6 +15,11 @@ import {
   accessRequestNeedDecide,
   accessRequestSimilarSeatList
 } from '@/shared/api/generated/api/access-requests/access-requests'
+import {
+  ghostSeatDecisionCreate,
+  ghostSeatQueueList,
+  ghostSeatRecommendationGet
+} from '@/shared/api/generated/api/ghost-seats/ghost-seats'
 import { meGet } from '@/shared/api/generated/api/me/me'
 import { needDecisionList } from '@/shared/api/generated/api/need-decisions/need-decisions'
 import { notificationList, notificationUnreadCount } from '@/shared/api/generated/api/notifications/notifications'
@@ -61,7 +67,20 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('@/shared/api/session-context', () => ({ useSession: () => mockSession }))
 jest.mock('@/shared/api/generated/api/need-decisions/need-decisions', () => ({ needDecisionList: jest.fn() }))
 jest.mock('@/shared/api/generated/api/me/me', () => ({ meGet: jest.fn() }))
+jest.mock('@/shared/api/generated/api/profile/profile', () => ({
+  employeeProfileLookup: jest.fn(async () => ({ data: { data: { items: [] } } }))
+}))
+jest.mock('@/shared/api/generated/api/group-requests/group-requests', () => ({
+  accessRequestLineList: jest.fn(async () => ({
+    data: { data: { items: [], pagination: { page: 1, totalPages: 0, totalItems: 0 } } }
+  }))
+}))
 jest.mock('@/shared/api/generated/api/policies/policies', () => ({ policyStepGet: jest.fn() }))
+jest.mock('@/shared/api/generated/api/ghost-seats/ghost-seats', () => ({
+  ghostSeatDecisionCreate: jest.fn(),
+  ghostSeatQueueList: jest.fn(),
+  ghostSeatRecommendationGet: jest.fn()
+}))
 jest.mock('@/shared/api/generated/api/spend-submission/spend-submission', () => ({
   spendBatchSubmit: jest.fn(),
   spendQueueList: jest.fn(),
@@ -97,11 +116,11 @@ test('switches between the manager queues without pushing a new screen', async (
   mockSpendQueue([])
   const screen = await renderScreen()
   await screen.findByRole('button', { name: 'Duyệt nhu cầu', selected: true })
-  const spendTab = screen.getByRole('button', { name: 'Gửi đề nghị chi', selected: false })
+  const spendTab = screen.getByRole('button', { name: 'Chờ trình', selected: false })
   expect(spendQueueList).not.toHaveBeenCalled()
   await fireEvent.press(spendTab)
   await screen.findByText('Không có đề nghị chi nào đang chờ gửi.')
-  expect(screen.getByRole('button', { name: 'Gửi đề nghị chi', selected: true })).toBeOnTheScreen()
+  expect(screen.getByRole('button', { name: 'Chờ trình', selected: true })).toBeOnTheScreen()
   expect(screen.queryByText('1 yêu cầu được giao')).toBeNull()
   expect(mockRouter.push).not.toHaveBeenCalled()
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu', selected: false }))
@@ -109,7 +128,7 @@ test('switches between the manager queues without pushing a new screen', async (
 })
 
 const secondSpendId = '11234567-89ab-cdef-0123-456789abcdef'
-const spendPerson = { employeeId: id, employeeCode: 'E1', fullName: 'Nguyễn Văn An' }
+const spendPerson = { employeeId: secondSpendId, employeeCode: 'E1', fullName: 'Nguyễn Văn An' }
 const spendItem: QueueResponseDtoDataItemsItem = {
   requestId: id,
   plan: { planId: id, planName: 'Professional', applicationName: 'Figma' },
@@ -124,6 +143,8 @@ const spendItem: QueueResponseDtoDataItemsItem = {
   blockedReasons: [],
   overBy: null,
   readyToSubmit: true,
+  reserveDraw: null,
+  reserveDrawCap: null,
   updatedAt: '2026-11-25T00:00:00Z',
   queuedAt: null,
   waitedWorkingDays: 0,
@@ -146,33 +167,29 @@ function mockSpendQueue(items: QueueResponseDtoDataItemsItem[]) {
   })
 }
 
-test('only lets the manager select spending requests that can be submitted', async () => {
+test('opens one spending request and lists group and blocked items as read-only', async () => {
   mockSpendQueue([
     spendItem,
-    { ...spendItem, requestId: secondSpendId, budgetOutcome: 'BLOCKED', blockedReasons: ['NO_APPROVED_BUDGET'] }
+    {
+      ...spendItem,
+      requestId: secondSpendId,
+      beneficiary: null,
+      stage: 'BLOCKED',
+      budgetOutcome: 'BLOCKED',
+      blockedReasons: ['NO_APPROVED_BUDGET']
+    }
   ])
   const screen = await renderWithClient(<LiveNeedApprovalsScreen initialQueue='spending' />)
-  const [ready, blocked] = await screen.findAllByRole('checkbox')
-  expect(blocked).toBeDisabled()
+  await screen.findByText('Chưa có ngân sách được duyệt.')
+  expect(screen.queryByRole('checkbox')).toBeNull()
   await fireEvent.press(screen.getAllByRole('button', { name: 'Xem đề nghị chi cho Figma' })[0])
   expect(mockRouter.push).toHaveBeenCalledWith({
-    pathname: '/live-requests/[requestId]',
-    params: { requestId: id, source: 'spending' }
-  })
-  expect(ready).not.toBeChecked()
-  await fireEvent.press(ready)
-  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu đã chọn (1)' }))
-  expect(mockRouter.push).toHaveBeenCalledWith({
     pathname: '/spend-submission/review',
-    params: { ids: id, page: '1' }
+    params: { requestId: id, page: '1' }
   })
 })
 
-test('requires a reply note and explicit confirmation, then shows each spending result', async () => {
-  mockSpendQueue([
-    { ...spendItem, replyNoteRequired: true },
-    { ...spendItem, requestId: secondSpendId, plan: null, softwareName: 'Cursor' }
-  ])
+function mockSpendSuccess(outcome: 'SENT_TO_APPROVER' | 'AWAITING_RESERVE_CONFIRMATION' = 'SENT_TO_APPROVER') {
   jest.mocked(spendBatchSubmit).mockResolvedValue({
     status: 201,
     headers: new Headers(),
@@ -186,23 +203,21 @@ test('requires a reply note and explicit confirmation, then shows each spending 
           department: { id, code: 'IT' },
           submittedBy: spendPerson,
           submittedAt: '2026-11-25T00:00:00Z',
-          itemCount: 2
+          itemCount: 1
         },
-        results: [
-          { requestId: id, outcome: 'SENT_TO_APPROVER', stopReason: null, reserveConfirmation: 'NOT_GIVEN' },
-          {
-            requestId: secondSpendId,
-            outcome: 'STOPPED',
-            stopReason: 'PRICE_EXPIRED',
-            reserveConfirmation: 'NOT_GIVEN'
-          }
-        ]
+        results: [{ requestId: id, outcome, stopReason: null, reserveConfirmation: 'NOT_GIVEN' }]
       }
     }
   })
-  const screen = await renderWithClient(
-    <SpendSubmissionReviewScreen requestIds={[id, secondSpendId]} page={1} reserve={false} />
-  )
+}
+
+test('requires a reply note and confirmation before resubmitting one spending request', async () => {
+  mockSpendQueue([
+    { ...spendItem, replyNoteRequired: true },
+    { ...spendItem, requestId: secondSpendId, plan: null, softwareName: 'Cursor' }
+  ])
+  mockSpendSuccess()
+  const screen = await renderWithClient(<SpendSubmissionReviewScreen requestId={id} page={1} />)
   const note = await screen.findByLabelText('Ghi chú trả lời người duyệt chi')
   const send = screen.getByRole('button', { name: 'Gửi người duyệt chi' })
   expect(send).toBeDisabled()
@@ -213,10 +228,9 @@ test('requires a reply note and explicit confirmation, then shows each spending 
   await fireEvent.press(send)
   await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
   await screen.findByText('Đã gửi người duyệt chi')
-  await screen.findByText('Báo giá đã hết hiệu lực.')
   expect(spendBatchSubmit).toHaveBeenCalledTimes(1)
   expect(spendBatchSubmit).toHaveBeenCalledWith(
-    { requestIds: [id, secondSpendId], replyNotes: [{ requestId: id, note: 'Đã bổ sung nội dung.' }] },
+    { requestIds: [id], replyNotes: [{ requestId: id, note: 'Đã bổ sung nội dung.' }] },
     expect.anything()
   )
 })
@@ -260,7 +274,7 @@ test('requires the active reserve checklist before a reserve confirmation', asyn
       }
     }
   })
-  const screen = await renderWithClient(<SpendSubmissionReviewScreen requestIds={[id]} page={1} reserve />)
+  const screen = await renderWithClient(<SpendSubmissionReviewScreen requestId={id} page={1} />)
   const reason = await screen.findByLabelText('Lý do dùng quỹ dự phòng (một dòng)')
   await fireEvent.changeText(reason, 'Cần cho dự án.')
   await fireEvent.press(await screen.findByRole('button', { name: 'Không' }))
@@ -448,6 +462,7 @@ beforeEach(async () => {
           serviceAccount: null,
           limitExemption: null,
           renewal: null,
+          planSwitch: null,
           spend: null,
           budgetYear: null,
           pricing: {
@@ -739,7 +754,7 @@ test('rejects with a required reason and refreshes the assigned queue', async ()
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
   await fireEvent.changeText(screen.getByLabelText('Lý do từ chối'), '  Chưa cần  ')
   await confirmAndSend(screen)
-  await screen.findByText('Đã ghi nhận quyết định nhu cầu. Quay lại danh sách để xem các việc được giao mới nhất.')
+  await screen.findByText('Đã lưu quyết định. Quay lại danh sách để xem các yêu cầu cần duyệt.')
   expect(accessRequestNeedDecide).toHaveBeenCalledWith(
     id,
     {
@@ -815,7 +830,7 @@ test('reports a server refusal when another decision already closed the step', a
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
   await confirmAndSend(screen)
-  await screen.findByText('Bước này không còn sẵn sàng để quyết định. Hãy quay lại và tải mới danh sách.')
+  await screen.findByText('Yêu cầu này không còn chờ bạn xử lý. Hãy quay lại để xem danh sách mới nhất.')
   expect(accessRequestNeedDecide).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('button', { name: 'Xác nhận quyết định' }).props.accessibilityState.disabled).toBe(true)
 })
@@ -847,8 +862,8 @@ test('reloads a changed checklist and requires a fresh answer before another dec
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await screen.findByText('Có (hệ thống kiểm tra)')
   await confirmAndSend(screen)
-  await screen.findByText('Chính sách đã thay đổi. Hãy tải lại checklist và trả lời lại trước khi quyết định.')
-  await fireEvent.press(screen.getByRole('button', { name: 'Tải lại checklist' }))
+  await screen.findByText('Chính sách vừa thay đổi. Hãy tải lại câu hỏi và trả lời trước khi quyết định.')
+  await fireEvent.press(screen.getByRole('button', { name: 'Tải lại câu hỏi kiểm tra' }))
   await screen.findByText('Câu hỏi mới')
   expect(screen.getByRole('button', { name: 'Xác nhận quyết định' }).props.accessibilityState.disabled).toBe(true)
   expect(accessRequestNeedDecide).toHaveBeenCalledTimes(1)
@@ -885,7 +900,7 @@ test('confirms approval only after confirmation', async () => {
   await screen.findByText('Có (hệ thống kiểm tra)')
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
   await confirmAndSend(screen)
-  await screen.findByText('Đã ghi nhận quyết định nhu cầu. Quay lại danh sách để xem các việc được giao mới nhất.')
+  await screen.findByText('Đã lưu quyết định. Quay lại danh sách để xem các yêu cầu cần duyệt.')
   expect(accessRequestNeedDecide).toHaveBeenCalledWith(
     id,
     { decision: 'APPROVE', checklist: { policyVersionId: id, answers: [{ itemCode: 'Q1', answer: 'YES' }] } },
@@ -974,19 +989,39 @@ test.each(['Từ chối', 'Trả về'])('reopens the answered checklist after c
   await screen.findByRole('button', { name: 'Duyệt nhu cầu' })
   await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
   await fireEvent.press(screen.getByText('Chọn Có cho tất cả'))
-  await fireEvent.press(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Ẩn câu hỏi kiểm tra' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Hủy' }))
   await fireEvent.press(screen.getByRole('button', { name: outcome }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Mở rộng checklist chính sách' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Xem câu hỏi kiểm tra' }))
   expect(screen.getByText('Có cần không?')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }).props.accessibilityState.expanded).toBe(
-    true
-  )
+  expect(screen.getByRole('button', { name: 'Ẩn câu hỏi kiểm tra' }).props.accessibilityState.expanded).toBe(true)
   expect(screen.getByRole('radio', { name: 'Có' })).toBeChecked()
-  await fireEvent.press(screen.getByRole('button', { name: 'Thu gọn checklist chính sách' }))
-  await fireEvent.press(screen.getByRole('button', { name: 'Mở rộng checklist chính sách' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Ẩn câu hỏi kiểm tra' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Xem câu hỏi kiểm tra' }))
   expect(screen.getByText('Có cần không?')).toBeVisible()
   expect(accessRequestNeedDecide).not.toHaveBeenCalled()
+})
+
+test('restores the previous checklist answer when the bulk selection is undone', async () => {
+  const response = await jest.mocked(policyStepGet)('POL-MF1', '1.2')
+  if (!response.data.data) throw new Error('Expected checklist')
+  jest.mocked(policyStepGet).mockResolvedValue({
+    ...response,
+    data: {
+      ...response.data,
+      data: {
+        ...response.data.data,
+        step: { ...response.data.data.step, checklist: [{ code: 'Q2', text: 'Có cần không?', check: 'PERSON' }] }
+      }
+    }
+  })
+  const screen = await renderDecision(id)
+  await fireEvent.press(await screen.findByRole('button', { name: 'Duyệt nhu cầu' }))
+  await fireEvent.press(screen.getByRole('radio', { name: 'Không' }))
+  await fireEvent.press(screen.getByText('Chọn Có cho tất cả'))
+  expect(screen.getByRole('radio', { name: 'Có' })).toBeChecked()
+  await fireEvent.press(screen.getByRole('button', { name: 'Bỏ chọn Có cho tất cả', selected: true }))
+  expect(screen.getByRole('radio', { name: 'Không' })).toBeChecked()
 })
 
 test('requires a checklist answer and blocks approval for a No', async () => {
@@ -1029,7 +1064,7 @@ test('does not offer a decision for a step that is no longer pending', async () 
     }
   })
   const screen = await renderDetail(id)
-  await screen.findByText('Bước này không còn sẵn sàng để quyết định. Hãy quay lại và tải mới danh sách.')
+  await screen.findByText('Yêu cầu này không còn chờ bạn xử lý. Hãy quay lại để xem danh sách mới nhất.')
   await screen.findByText('Không có quyền hiện có cùng nhóm chức năng.')
   expect(screen.queryByRole('button', { name: 'Ra quyết định' })).toBeNull()
 })
@@ -1040,4 +1075,270 @@ test('retries a failed queue load', async () => {
   await screen.findByText('Không thể tải danh sách được giao. Vui lòng thử lại.')
   await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }))
   await screen.findByText('Figma')
+})
+
+test('keeps a group request out of the mobile need decision flow', async () => {
+  const [queue, detail] = await Promise.all([jest.mocked(needDecisionList)(), jest.mocked(accessRequestGet)(id)])
+  const queueData = queue.data.data
+  const detailData = detail.data.data
+  if (!queueData || !detailData || !('request' in detailData)) throw new Error('Missing fixtures')
+  jest.mocked(needDecisionList).mockResolvedValue({
+    ...queue,
+    data: { ...queue.data, data: { ...queueData, items: [{ ...queueData.items[0], type: 'GROUP_GRANT' }] } }
+  })
+  jest.mocked(accessRequestGet).mockResolvedValue({
+    ...detail,
+    data: { ...detail.data, data: { request: { ...detailData.request, type: 'GROUP_GRANT' } } }
+  })
+  const screen = await renderDetail(id)
+  await screen.findByText('Thiết kế')
+  expect(screen.queryByRole('button', { name: 'Ra quyết định' })).toBeNull()
+  expect(policyStepGet).not.toHaveBeenCalled()
+})
+
+test('sends a freshly approved paid request directly without reading the spend queue', async () => {
+  const response = await jest.mocked(accessRequestGet)(id)
+  if (!response.data.data || !('request' in response.data.data)) throw new Error('Expected request')
+  const request = response.data.data.request
+  jest.mocked(accessRequestNeedDecide).mockResolvedValueOnce({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      messageText: null,
+      message: 'NEED.DECIDED',
+      data: {
+        request: {
+          ...request,
+          state: 'AWAITING_SPEND_SUBMISSION',
+          needDecision: {
+            decision: 'APPROVED',
+            decidedBy: request.requester,
+            deciderRole: 'MANAGER',
+            reason: null,
+            decidedAt: '2026-11-10T00:00:00Z'
+          }
+        }
+      }
+    }
+  })
+  mockSpendSuccess()
+  const screen = await renderDecision(id)
+  await screen.findByRole('header', { name: 'Figma' })
+  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
+  await screen.findByText('Có (hệ thống kiểm tra)')
+  await confirmAndSend(screen)
+  await fireEvent.press(await screen.findByRole('button', { name: 'Trình duyệt chi' }))
+  await screen.findByText('Đã gửi người duyệt chi')
+  expect(spendBatchSubmit).toHaveBeenCalledWith({ requestIds: [id] }, expect.anything())
+  expect(spendBatchSubmit).toHaveBeenCalledTimes(1)
+  expect(spendQueueList).not.toHaveBeenCalled()
+})
+
+test('finds the request identified by a spending reminder on a later page', async () => {
+  mockSpendQueue([spendItem])
+  const response = await jest.mocked(spendQueueList)()
+  const data = response.data.data
+  if (!data) throw new Error('Missing spending queue fixture')
+  jest.mocked(spendQueueList).mockImplementation(async (params) => {
+    const page = params?.page ?? 1
+    return {
+      ...response,
+      data: {
+        ...response.data,
+        data: { ...data, items: page === 2 ? data.items : [], pagination: { ...data.pagination, page, totalPages: 2 } }
+      }
+    }
+  })
+  const screen = await renderWithClient(<SpendSubmissionReviewScreen requestId={id} />)
+  await screen.findByText('Figma')
+  expect(spendQueueList).toHaveBeenCalledWith({ page: 2, pageSize: 100 }, expect.anything())
+})
+
+test('confirms the server cross-check against all held plans and resends the original individual approval', async () => {
+  const mismatch = (plans: string[]) => ({
+    status: 422,
+    info: {
+      success: false,
+      error: {
+        code: 'POLICY.CROSS_CHECK_UNCONFIRMED',
+        details: {
+          mismatches: [
+            {
+              requestId: id,
+              questionCode: '1.2-08',
+              heldPlans: plans.map((planName) => ({ planName })),
+              groupName: 'Design'
+            }
+          ]
+        }
+      }
+    }
+  })
+  jest
+    .mocked(accessRequestNeedDecide)
+    .mockRejectedValueOnce(mismatch(['Team A', 'Team B']))
+    .mockRejectedValueOnce(mismatch(['New plan']))
+  const screen = await renderDecision(id)
+  await screen.findByRole('header', { name: 'Figma' })
+  await fireEvent.press(screen.getByRole('button', { name: 'Duyệt nhu cầu' }))
+  await screen.findByText('Có (hệ thống kiểm tra)')
+  await confirmAndSend(screen)
+  await screen.findByText(/Team A, Team B/)
+  const submit = screen.getByRole('button', { name: 'Gửi quyết định duyệt' })
+  expect(submit).toBeDisabled()
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Vẫn duyệt' }))
+  await fireEvent.press(submit)
+  await screen.findByText(/New plan/)
+  expect(screen.getByRole('button', { name: 'Gửi quyết định duyệt' })).toBeDisabled()
+  const original = jest.mocked(accessRequestNeedDecide).mock.calls[0][1]
+  expect(accessRequestNeedDecide).toHaveBeenCalledTimes(2)
+  expect(accessRequestNeedDecide).toHaveBeenLastCalledWith(
+    id,
+    { ...original, confirmations: [{ requestId: id, questionCode: '1.2-08' }] },
+    expect.anything()
+  )
+})
+
+test('allows a Manager to confirm reclaim for one assigned seat after a No answer', async () => {
+  const holder = { employeeId: id, employeeCode: 'E1', fullName: 'Manager An' }
+  const application = { applicationId: id, applicationName: 'Figma' }
+  const plan = { planId: id, planName: 'Pro' }
+  jest.mocked(ghostSeatRecommendationGet).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'GHOST_SEAT.RECOMMENDATION',
+      messageText: null,
+      data: {
+        recommendation: {
+          id,
+          group: 'G4',
+          state: 'AWAITING_DECISION',
+          closeReason: null,
+          tier: 'REVIEW',
+          confidenceLabel: 'INTERNAL_DATA',
+          application,
+          plan,
+          subscriptionId: id,
+          assignmentId: id,
+          holder,
+          freeSeats: null,
+          countsTowardVacantCost: null,
+          revocationTaskId: null,
+          labels: { revocationUnderWay: false, terminatingUntil: false, holderLeft: false },
+          canReclaim: false,
+          confidence: 'HIGH',
+          confidenceReasons: [],
+          activityStatus: 'INACTIVE',
+          inactiveDays: 90,
+          lastActiveDate: '2026-08-01',
+          activityAfterDecisionOn: null,
+          usageLabels: [],
+          potentialSaving: null,
+          createdAt: '2026-11-09T00:00:00Z',
+          evidence: {},
+          holderLeftOn: null,
+          terminatingUntil: null,
+          closedAt: null,
+          supersededById: null,
+          createdRunId: id
+        }
+      }
+    }
+  })
+  jest.mocked(ghostSeatQueueList).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'GHOST_SEAT.QUEUE',
+      messageText: null,
+      data: {
+        items: [
+          {
+            id,
+            group: 'G4',
+            tier: 'REVIEW',
+            state: 'AWAITING_DECISION',
+            holder,
+            selfSeat: true,
+            application,
+            plan,
+            decisionDueOn: null,
+            overdue: false,
+            returnReason: null,
+            previousDecision: null,
+            evidence: {},
+            createdAt: '2026-11-09T00:00:00Z'
+          }
+        ],
+        holderCount: 1,
+        pagination: { page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }
+      }
+    }
+  })
+  jest.mocked(policyStepGet).mockResolvedValue({
+    status: 200,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'POLICY.STEP',
+      messageText: null,
+      data: {
+        policyCode: 'POL-MF5',
+        policyVersionId: id,
+        versionNumber: 1,
+        step: {
+          code: '5.4',
+          title: 'Danh sách kiểm tra',
+          checklist: [{ code: '5.4-01', text: 'Còn cần sử dụng?', check: 'PERSON' }]
+        }
+      }
+    }
+  })
+  jest.mocked(ghostSeatDecisionCreate).mockResolvedValue({
+    status: 201,
+    headers: new Headers(),
+    data: {
+      success: true,
+      message: 'GHOST_SEAT.DECIDED',
+      messageText: null,
+      data: {
+        items: [
+          {
+            recommendationId: id,
+            choice: 'RECLAIM',
+            outcome: 'RECLAIM_DECIDED',
+            revocationTaskId: id,
+            notBefore: '2026-12-15',
+            selfDecided: true
+          }
+        ]
+      }
+    }
+  })
+  const screen = await renderWithClient(<GhostSeatDecisionScreen recommendationId={id} />)
+  await screen.findByText('Suất của bạn')
+  await fireEvent.press(await screen.findByRole('button', { name: 'Không' }))
+  expect(screen.queryByRole('radio', { name: 'Giữ' })).toBeNull()
+  expect(screen.queryByRole('radio', { name: 'Miễn trừ' })).toBeNull()
+  await fireEvent.press(screen.getByRole('radio', { name: 'Thu hồi' }))
+  await fireEvent.changeText(screen.getByLabelText('Lý do (3–1000 ký tự)'), 'Không còn cần gói này.')
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận quyết định' }))
+  expect(ghostSeatDecisionCreate).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác nhận gửi' }))
+  await screen.findByText(/Thu hồi từ/)
+  expect(policyStepGet).toHaveBeenCalledWith('POL-MF5', '5.4', expect.anything())
+  expect(ghostSeatDecisionCreate).toHaveBeenCalledTimes(1)
+  expect(ghostSeatDecisionCreate).toHaveBeenCalledWith(
+    {
+      items: [{ recommendationId: id }],
+      choice: 'RECLAIM',
+      reason: 'Không còn cần gói này.',
+      checklist: { policyVersionId: id, answers: [{ itemCode: '5.4-01', answer: 'NO' }] }
+    },
+    expect.anything()
+  )
 })

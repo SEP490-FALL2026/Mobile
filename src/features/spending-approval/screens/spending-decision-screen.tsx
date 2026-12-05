@@ -1,16 +1,19 @@
 import { usePreventRemove } from '@react-navigation/native'
 import { Redirect, useFocusEffect, useRouter } from 'expo-router'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackHandler, Platform, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
-import type { LineSpendDecisionBodyDto, SpendDecisionBodyDto } from '@/shared/api/generated/contracts'
+import type { SpendDecisionBodyDto } from '@/shared/api/generated/contracts'
+import { readPolicyCrossCheck, type PolicyConfirmation } from '@/entities/access-request/policy-cross-check'
+import { PolicyCrossCheckNotice } from '@/entities/access-request/policy-cross-check-notice'
 import { useSession } from '@/shared/api/session-context'
 import { apiSuccessMessage } from '@/shared/api/api-message'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
+import { toggleChecklistYes, type ChecklistSelection } from '@/shared/lib/checklist-answers'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { BackButton } from '@/shared/ui/back-button'
 import { LoadingState } from '@/shared/ui/loading-state'
@@ -21,17 +24,13 @@ import { ConfirmationDialog } from '@/shared/ui/confirmation-dialog'
 import {
   ActionButton,
   DecisionForm,
-  GroupLines,
   createSpendingStyles,
   getMutationErrorKey
 } from '../components/spending-approval-parts'
 import { useSpendApproval } from '../hooks/use-live-spending-approvals'
-import { pendingSpendApprovalLines, spendDecisionErrorCode, type SpendDecision } from '../model/live-spending-approvals'
+import { spendDecisionErrorCode, type SpendDecision } from '../model/live-spending-approvals'
 
-type ChecklistAnswers = Record<string, 'YES' | 'NO'>
-type PendingDecision =
-  | { kind: 'single'; stepId: string; body: SpendDecisionBodyDto }
-  | { kind: 'group'; stepId: string; body: LineSpendDecisionBodyDto }
+type PendingDecision = { stepId: string; body: SpendDecisionBodyDto }
 
 function isPolicyConflict(error: unknown) {
   const code = spendDecisionErrorCode(error)
@@ -44,42 +43,39 @@ function isPolicyConflict(error: unknown) {
   )
 }
 
-// The decision for one request: (group lines,) policy 1.7 checklist, outcome and reason. Sent once, never retried.
+// One individual decision uses policy 1.7. A cross-check rejection requires explicit confirmation.
 export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
   const { colors } = useMobileTheme()
   const styles = createSpendingStyles(colors)
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const session = useSession()
   const profile = useAccountProfile()
   const account = profile.data
   const isApprover = account?.roles.length === 1 && account.roles[0] === 'SPENDING_APPROVER'
   const [decision, setDecision] = useState<SpendDecision>()
-  const [answers, setAnswers] = useState<ChecklistAnswers>({})
+  const [selection, setSelection] = useState<ChecklistSelection>({ answers: {} })
+  const { answers } = selection
   const [reason, setReason] = useState('')
-  const [lineDecisions, setLineDecisions] = useState<Record<string, 'APPROVE' | 'REJECT'>>({})
   const [recoveryBusy, setRecoveryBusy] = useState(false)
   const [recoveryError, setRecoveryError] = useState(false)
   const [recoveryFailure, setRecoveryFailure] = useState<unknown>()
   const [pendingDecision, setPendingDecision] = useState<PendingDecision>()
   const submissionStarted = useRef(false)
   const recoveryStarted = useRef(false)
-  const { detail, lines, policy, decide, decideLines } = useSpendApproval(requestId, !!isApprover)
+  const confirmedMismatch = useRef<unknown>(undefined)
+  const { detail, policy, decide } = useSpendApproval(requestId, !!isApprover)
 
   const approval = detail.data
   const checklist = policy.data?.step.checklist ?? []
   const checklistReady = !!policy.data && !policy.isPending && !policy.isFetching && !policy.isError
   const hasNoAnswer = checklist.some((item) => item.check === 'PERSON' && answers[item.code] === 'NO')
   const checklistComplete = checklist.every((item) => item.check === 'SYSTEM' || answers[item.code] !== undefined)
-  const groupedLines = useMemo(() => pendingSpendApprovalLines(lines.data ?? []), [lines.data])
-  const groupedLinesReady = !lines.isPending && !lines.isFetching && !lines.isError && groupedLines.length > 0
-  const allLinesChosen =
-    groupedLines.length > 0 && groupedLines.every((line) => lineDecisions[line.employee.employeeId])
-  const request = approval?.request
-  const isGroup = !!request && request.beneficiary === null
-  const mutationError = isGroup ? decideLines.error : decide.error
-  const mutationPending = isGroup ? decideLines.isPending : decide.isPending
-  const result = isGroup ? decideLines.data : decide.data
+  const isGroup = approval?.request.beneficiary === null
+  const { error: mutationError, isPending: mutationPending, data: result } = decide
+  const previousDecision = decide.variables
+  const mismatch =
+    previousDecision?.body.decision === 'APPROVE' ? readPolicyCrossCheck(mutationError, requestId) : undefined
   const inFlight = mutationPending || (submissionStarted.current && !mutationError && !result)
   const submissionLocked = !!mutationError || !!result
   usePreventRemove(inFlight, () => undefined)
@@ -93,22 +89,18 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
       return () => subscription.remove()
     }, [inFlight, mutationError, result])
   )
-  const hasRejectedLine = groupedLines.some((line) => lineDecisions[line.employee.employeeId] === 'REJECT')
-  const hasApprovedLine = groupedLines.some((line) => lineDecisions[line.employee.employeeId] === 'APPROVE')
-  const requiresReason = isGroup ? decision === 'RETURN' || hasRejectedLine : !!decision && decision !== 'APPROVE'
+  const requiresReason = !!decision && decision !== 'APPROVE'
   const reasonNeeded = requiresReason && !hasNoAnswer && reason.trim().length === 0
-  const approvalBlocked = hasNoAnswer && (isGroup ? hasApprovedLine : decision === 'APPROVE')
+  const approvalBlocked = hasNoAnswer && decision === 'APPROVE'
+  const individualPending =
+    !!approval?.request.beneficiary && !detail.isFetching && !detail.isError && approval.step.state === 'PENDING'
   const canConfirm =
     !!decision &&
-    !!approval &&
-    !detail.isFetching &&
-    !detail.isError &&
-    approval.step.state === 'PENDING' &&
+    individualPending &&
     checklistReady &&
     checklistComplete &&
     !approvalBlocked &&
     !reasonNeeded &&
-    (!isGroup || (groupedLinesReady && (decision === 'RETURN' || allLinesChosen))) &&
     !mutationPending &&
     !submissionLocked
   const confirmationReady =
@@ -116,25 +108,28 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
     canConfirm &&
     pendingDecision.stepId === approval?.step.id &&
     pendingDecision.body.checklist.policyVersionId === policy.data?.policyVersionId &&
-    (pendingDecision.kind === 'single'
-      ? !isGroup && pendingDecision.body.decision === decision
-      : isGroup &&
-        pendingDecision.body.lines.map((line) => line.employeeId).join(',') ===
-          groupedLines.map((line) => line.employee.employeeId).join(','))
+    pendingDecision.body.decision === decision
+
+  const crossCheckReady =
+    !!mismatch &&
+    !!previousDecision &&
+    individualPending &&
+    checklistReady &&
+    previousDecision.stepId === approval?.step.id &&
+    previousDecision.body.checklist.policyVersionId === policy.data?.policyVersionId &&
+    previousDecision.body.checklist.answers.some(
+      (answer) => answer.itemCode === mismatch.confirmation.questionCode && answer.answer === 'YES'
+    )
 
   function resetDecision() {
     setDecision(undefined)
-    setAnswers({})
+    setSelection({ answers: {} })
     setReason('')
-    setLineDecisions({})
   }
 
-  function answerAllYes() {
-    setAnswers((current) => {
-      const next = { ...current }
-      for (const item of checklist) if (item.check === 'PERSON') next[item.code] = 'YES'
-      return next
-    })
+  function toggleAllYes() {
+    const personItems = checklist.filter((item) => item.check === 'PERSON')
+    setSelection((current) => toggleChecklistYes(current, personItems))
   }
 
   function checklistBody() {
@@ -151,18 +146,14 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
 
   async function reloadChangedPolicy() {
     if (recoveryStarted.current || !isPolicyConflict(mutationError)) return
-    const previous = isGroup ? decideLines.variables : decide.variables
+    const previous = decide.variables
     if (!previous) return
     recoveryStarted.current = true
     setRecoveryBusy(true)
     setRecoveryError(false)
     setRecoveryFailure(undefined)
     resetDecision()
-    const [updatedPolicy, updatedDetail, updatedLines] = await Promise.all([
-      policy.refetch(),
-      detail.refetch(),
-      isGroup ? lines.refetch() : Promise.resolve(undefined)
-    ])
+    const [updatedPolicy, updatedDetail] = await Promise.all([policy.refetch(), detail.refetch()])
     recoveryStarted.current = false
     setRecoveryBusy(false)
     if (
@@ -173,62 +164,48 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
       !updatedDetail.data ||
       updatedDetail.data.step.id !== previous.stepId ||
       updatedDetail.data.step.state !== 'PENDING' ||
-      (updatedDetail.data.request.beneficiary === null) !== isGroup ||
-      (isGroup && (!updatedLines || updatedLines.isError || !updatedLines.data))
+      !updatedDetail.data.request.beneficiary
     ) {
       setRecoveryError(true)
-      setRecoveryFailure(
-        updatedPolicy.isError
-          ? updatedPolicy.error
-          : updatedDetail.isError
-            ? updatedDetail.error
-            : updatedLines?.isError
-              ? updatedLines.error
-              : undefined
-      )
+      setRecoveryFailure(updatedPolicy.isError ? updatedPolicy.error : updatedDetail.error)
       return
     }
-    if (isGroup) decideLines.reset()
-    else decide.reset()
+    decide.reset()
     submissionStarted.current = false
   }
 
   function openConfirmation() {
     if (!approval || !canConfirm || !decision || submissionStarted.current || pendingDecision) return
-    if (isGroup) {
-      if (!groupedLinesReady || !request || (decision !== 'RETURN' && !allLinesChosen)) return
-      const body: LineSpendDecisionBodyDto = {
-        lines: groupedLines.map((line) => {
-          const lineDecision = decision === 'RETURN' ? 'RETURN' : lineDecisions[line.employee.employeeId]
-          if (!lineDecision) throw new Error('Incomplete grouped spending decision')
-          return {
-            employeeId: line.employee.employeeId,
-            decision: lineDecision,
-            ...(lineDecision !== 'APPROVE' && reason.trim() ? { reason: reason.trim() } : {})
-          }
-        }),
-        checklist: checklistBody()
-      }
-      setPendingDecision({ kind: 'group', stepId: approval.step.id, body })
-      return
-    }
     const body: SpendDecisionBodyDto = {
       decision,
       checklist: checklistBody(),
       ...(decision !== 'APPROVE' && reason.trim() ? { reason: reason.trim() } : {})
     }
-    setPendingDecision({ kind: 'single', stepId: approval.step.id, body })
+    setPendingDecision({ stepId: approval.step.id, body })
   }
 
   function submitDecision() {
     if (!pendingDecision || !confirmationReady || submissionStarted.current) return
     submissionStarted.current = true
-    const options = { onSettled: () => setPendingDecision(undefined) }
-    if (pendingDecision.kind === 'group') {
-      decideLines.mutate({ id: requestId, stepId: pendingDecision.stepId, body: pendingDecision.body }, options)
-    } else {
-      decide.mutate({ id: requestId, stepId: pendingDecision.stepId, body: pendingDecision.body }, options)
-    }
+    confirmedMismatch.current = undefined
+    decide.mutate(
+      { id: requestId, stepId: pendingDecision.stepId, body: pendingDecision.body },
+      { onSettled: () => setPendingDecision(undefined) }
+    )
+  }
+
+  function confirmCrossCheck(confirmation: PolicyConfirmation) {
+    if (!crossCheckReady || confirmedMismatch.current === mutationError) return
+    confirmedMismatch.current = mutationError
+    decide.mutate({
+      ...previousDecision,
+      body: { ...previousDecision.body, confirmations: [confirmation] }
+    })
+  }
+
+  function reviewCrossCheck() {
+    decide.reset()
+    submissionStarted.current = false
   }
 
   if (session.state === 'anonymous') return <Redirect href='/' />
@@ -255,6 +232,14 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
           <View accessibilityRole='alert' style={styles.successCard}>
             <Text style={styles.successText}>{apiSuccessMessage(result, t('spending.live.decisionSucceeded'))}</Text>
           </View>
+        ) : crossCheckReady ? (
+          <PolicyCrossCheckNotice
+            key={decide.submittedAt}
+            mismatch={mismatch}
+            beneficiaryName={approval?.request.beneficiary?.fullName}
+            onConfirm={confirmCrossCheck}
+            onReview={reviewCrossCheck}
+          />
         ) : mutationError ? (
           <View style={styles.errorCard}>
             <ApiErrorNotice
@@ -277,8 +262,15 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
                   />
                 ) : null}
               </>
-            ) : null}
+            ) : (
+              <ActionButton
+                label={t('spending.live.openQueue')}
+                onPress={() => router.dismissTo('/spending-approvals')}
+              />
+            )}
           </View>
+        ) : mutationPending && !pendingDecision ? (
+          <LoadingState label={t('spending.live.submitting')} />
         ) : detail.isPending ? (
           <LoadingState label={t('spending.live.detailLoading')} />
         ) : detail.isError || !approval ? (
@@ -286,91 +278,59 @@ export function SpendingDecisionScreen({ requestId }: { requestId: string }) {
             <ApiErrorNotice error={detail.error} fallback={t('spending.live.detailError')} style={styles.bodyText} />
             <ActionButton label={t('account.retry')} onPress={() => void detail.refetch()} />
           </View>
+        ) : isGroup ? (
+          <Text accessibilityRole='alert' style={styles.noticeText}>
+            {t('spending.live.groupWebOnly')}
+          </Text>
         ) : approval.step.state !== 'PENDING' ? (
           <Text accessibilityRole='alert' style={styles.noticeText}>
             {t('spending.live.notPending')}
           </Text>
         ) : (
-          <>
-            {isGroup ? (
-              <GroupLines
-                decisionError={lines.isError}
-                error={lines.error}
-                decisions={lineDecisions}
-                hasNoAnswer={hasNoAnswer}
-                items={groupedLines}
-                onChoose={(employeeId, nextDecision) =>
-                  setLineDecisions((current) => ({ ...current, [employeeId]: nextDecision }))
-                }
-                onRetry={() => void lines.refetch()}
-                loading={lines.isPending || lines.isFetching}
-              />
-            ) : null}
-            <DecisionForm
-              answers={answers}
-              canConfirm={canConfirm}
-              checklist={checklist}
-              checklistComplete={checklistComplete}
-              checklistError={policy.isError}
-              checklistFailure={policy.error}
-              checklistLoading={policy.isPending || policy.isFetching}
-              decision={decision}
-              hasRejectedLine={hasRejectedLine}
-              hasNoAnswer={hasNoAnswer}
-              isGroup={isGroup}
-              oneStep={approval.routing.mode === 'ONE_STEP'}
-              loading={mutationPending}
-              onAnswer={(code, answer) => setAnswers((current) => ({ ...current, [code]: answer }))}
-              onAnswerAll={answerAllYes}
-              onChooseDecision={setDecision}
-              onReasonChange={setReason}
-              onRetryChecklist={() => void policy.refetch()}
-              onSubmit={openConfirmation}
-              reason={reason}
-              reasonNeeded={reasonNeeded}
-            />
-          </>
+          <DecisionForm
+            answers={answers}
+            canConfirm={canConfirm}
+            checklist={checklist}
+            checklistComplete={checklistComplete}
+            checklistError={policy.isError}
+            checklistFailure={policy.error}
+            checklistLoading={policy.isPending || policy.isFetching}
+            decision={decision}
+            hasNoAnswer={hasNoAnswer}
+            oneStep={approval.routing.mode === 'ONE_STEP'}
+            loading={mutationPending}
+            onAnswer={(code, answer) =>
+              setSelection((current) =>
+                current.answers[code] === answer ? current : { answers: { ...current.answers, [code]: answer } }
+              )
+            }
+            onAnswerAll={toggleAllYes}
+            onChooseDecision={setDecision}
+            onReasonChange={setReason}
+            onRetryChecklist={() => void policy.refetch()}
+            onSubmit={openConfirmation}
+            reason={reason}
+            reasonNeeded={reasonNeeded}
+          />
         )}
       </KeyboardAwareScrollView>
       <ConfirmationDialog
         visible={!!pendingDecision}
-        title={
-          pendingDecision?.kind === 'group'
-            ? t('common.confirmation.groupTitle')
-            : t(
-                pendingDecision?.body.decision === 'APPROVE'
-                  ? 'spending.live.confirmApprove'
-                  : pendingDecision?.body.decision === 'REJECT'
-                    ? 'spending.live.confirmReject'
-                    : 'spending.live.confirmReturn'
-              )
-        }
-        message={
-          pendingDecision?.kind === 'group'
-            ? t('common.confirmation.groupMessage', {
-                approved: new Intl.NumberFormat(i18n.language).format(
-                  pendingDecision.body.lines.filter((line) => line.decision === 'APPROVE').length
-                ),
-                rejected: new Intl.NumberFormat(i18n.language).format(
-                  pendingDecision.body.lines.filter((line) => line.decision === 'REJECT').length
-                ),
-                returned: new Intl.NumberFormat(i18n.language).format(
-                  pendingDecision.body.lines.filter((line) => line.decision === 'RETURN').length
-                )
-              })
-            : t('common.confirmation.decisionMessage')
-        }
+        title={t(
+          pendingDecision?.body.decision === 'APPROVE'
+            ? 'spending.live.confirmApprove'
+            : pendingDecision?.body.decision === 'REJECT'
+              ? 'spending.live.confirmReject'
+              : 'spending.live.confirmReturn'
+        )}
+        message={t('common.confirmation.decisionMessage')}
         cancelLabel={t('common.confirmation.review')}
         confirmLabel={t('common.confirmation.send')}
         onCancel={() => setPendingDecision(undefined)}
         onConfirm={submitDecision}
         busy={inFlight}
         disabled={!confirmationReady}
-        destructive={
-          pendingDecision?.kind === 'group'
-            ? pendingDecision.body.lines.some((line) => line.decision === 'REJECT')
-            : pendingDecision?.body.decision === 'REJECT'
-        }
+        destructive={pendingDecision?.body.decision === 'REJECT'}
       />
       {result ? (
         <View style={styles.footer}>

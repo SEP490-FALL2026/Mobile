@@ -9,15 +9,21 @@ import type { SubscriptionResponseDtoDataTaxEstimateBasis } from './subscription
 import type { SubscriptionResponseDtoDataTaxEstimateGroup } from './subscriptionResponseDtoDataTaxEstimateGroup'
 import type { SubscriptionResponseDtoDataTaxEstimateLabel } from './subscriptionResponseDtoDataTaxEstimateLabel'
 
-/**
- * @nullable
- */
 export type SubscriptionResponseDtoDataTaxEstimate = {
+  /** PROFILE: estimated by the profile Finance declared. NO_PROFILE: vendor has no tax profile, tax amounts are "0" and estimatedCost equals unitPrice. NO_PRICE: subscription has no unitPrice so every amount is "0" (including multi-line subscriptions whose prices live on lines[]; check missing to see whether a price is actually missing). */
   basis: SubscriptionResponseDtoDataTaxEstimateBasis
   label: SubscriptionResponseDtoDataTaxEstimateLabel
+  /**
+   * The tax group of the profile; null when the vendor has no tax profile (basis NO_PROFILE). Also null when basis is NO_PRICE.
+   * @nullable
+   */
   group: SubscriptionResponseDtoDataTaxEstimateGroup
+  /** The estimated tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE. */
   taxAmount: string
+  /** The deductible part of the tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE. */
   deductibleTaxAmount: string
+  /** The part of the tax that is a real cost; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE. */
   nonDeductibleTaxAmount: string
+  /** The price before tax plus the non-deductible tax; equal to unitPrice when basis is NO_PROFILE, and "0" when basis is NO_PRICE. */
   estimatedCost: string
-} | null
+}

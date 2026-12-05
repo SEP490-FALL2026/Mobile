@@ -14,5 +14,7 @@ export type PreviewResponseDtoDataPreviewLimitsRefusal =
 
 export const PreviewResponseDtoDataPreviewLimitsRefusal = {
   HAS_OPEN_REQUEST: 'HAS_OPEN_REQUEST',
-  OPEN_LIMIT_REACHED: 'OPEN_LIMIT_REACHED'
+  OPEN_LIMIT_REACHED: 'OPEN_LIMIT_REACHED',
+  HOLDS_OTHER_PLAN: 'HOLDS_OTHER_PLAN',
+  OTHER_PLAN_REQUEST_OPEN: 'OTHER_PLAN_REQUEST_OPEN'
 } as const

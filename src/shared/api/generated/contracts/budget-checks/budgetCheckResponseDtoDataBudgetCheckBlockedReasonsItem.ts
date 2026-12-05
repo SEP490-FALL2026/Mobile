@@ -6,11 +6,15 @@
  * OpenAPI spec version: 1.0
  */
 
+/**
+ * RESERVE_DRAW_OVER_CAP: the part taken from the reserve is over 20 % of it. Judged only on the first check of a request (submission, batch; sent again after a return only if it never passed one), never on a decision or a confirmation.
+ */
 export type BudgetCheckResponseDtoDataBudgetCheckBlockedReasonsItem =
   (typeof BudgetCheckResponseDtoDataBudgetCheckBlockedReasonsItem)[keyof typeof BudgetCheckResponseDtoDataBudgetCheckBlockedReasonsItem]
 
 export const BudgetCheckResponseDtoDataBudgetCheckBlockedReasonsItem = {
   PRICE_EXPIRED: 'PRICE_EXPIRED',
   NO_APPROVED_BUDGET: 'NO_APPROVED_BUDGET',
-  OVER_RESERVE: 'OVER_RESERVE'
+  OVER_RESERVE: 'OVER_RESERVE',
+  RESERVE_DRAW_OVER_CAP: 'RESERVE_DRAW_OVER_CAP'
 } as const

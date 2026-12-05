@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { LineSpendDecisionBodyDtoChecklist } from './lineSpendDecisionBodyDtoChecklist'
+import type { LineSpendDecisionBodyDtoConfirmationsItem } from './lineSpendDecisionBodyDtoConfirmationsItem'
 import type { LineSpendDecisionBodyDtoLinesItem } from './lineSpendDecisionBodyDtoLinesItem'
 
 /**
@@ -19,4 +20,7 @@ export interface LineSpendDecisionBodyDto {
   lines: LineSpendDecisionBodyDtoLinesItem[]
   /** The answers to the questions of the policy in force at this step. Every question the person answers needs an answer; a question the system answers is Yes by itself. */
   checklist: LineSpendDecisionBodyDtoChecklist
+  /** @maxItems 100 */
+  confirmations?: LineSpendDecisionBodyDtoConfirmationsItem[]
+  analysisId?: string
 }

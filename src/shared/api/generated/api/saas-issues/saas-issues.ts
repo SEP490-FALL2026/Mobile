@@ -27,6 +27,9 @@ import type {
   SaasIssueDuplicateBodyDto,
   SaasIssueEntryList200,
   SaasIssueEntryListParams,
+  SaasIssueEvidenceFileLink200,
+  SaasIssueEvidenceFileList200,
+  SaasIssueEvidenceFileListParams,
   SaasIssueFormOptions200,
   SaasIssueFormOptionsParams,
   SaasIssueGet200,
@@ -875,6 +878,308 @@ export function useSaasIssueEntryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export type saasIssueEvidenceFileListResponse200 = {
+  data: SaasIssueEvidenceFileList200
+  status: 200
+}
+
+export type saasIssueEvidenceFileListResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type saasIssueEvidenceFileListResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type saasIssueEvidenceFileListResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type saasIssueEvidenceFileListResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type saasIssueEvidenceFileListResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type saasIssueEvidenceFileListResponseSuccess = saasIssueEvidenceFileListResponse200 & {
+  headers: Headers
+}
+export type saasIssueEvidenceFileListResponseError = (
+  | saasIssueEvidenceFileListResponse401
+  | saasIssueEvidenceFileListResponse404
+  | saasIssueEvidenceFileListResponse422
+  | saasIssueEvidenceFileListResponse429
+  | saasIssueEvidenceFileListResponse503
+) & {
+  headers: Headers
+}
+
+export const getSaasIssueEvidenceFileListUrl = (id: string, params?: SaasIssueEvidenceFileListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `${env.API_BASE_URL}/api/v1/saas-issues/${id}/evidence-files?${stringifiedParams}`
+    : `${env.API_BASE_URL}/api/v1/saas-issues/${id}/evidence-files`
+}
+
+/**
+ * @summary List the proof files attached to a report
+ */
+export const saasIssueEvidenceFileList = async (
+  id: string,
+  params?: SaasIssueEvidenceFileListParams,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<saasIssueEvidenceFileListResponseSuccess> => {
+  return apiFetch<saasIssueEvidenceFileListResponseSuccess>(getSaasIssueEvidenceFileListUrl(id, params), {
+    ...options,
+    method: 'GET'
+  })
+}
+
+export const getSaasIssueEvidenceFileListQueryKey = (id: string, params?: SaasIssueEvidenceFileListParams) => {
+  return [`${env.API_BASE_URL}/api/v1/saas-issues/${id}/evidence-files`, ...(params ? [params] : [])] as const
+}
+
+export const getSaasIssueEvidenceFileListQueryOptions = <
+  TData = Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: SaasIssueEvidenceFileListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSaasIssueEvidenceFileListQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>> = ({ signal }) =>
+    saasIssueEvidenceFileList(id, params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SaasIssueEvidenceFileListQueryResult = NonNullable<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>>
+export type SaasIssueEvidenceFileListQueryError = ErrorEnvelopeDto
+
+export function useSaasIssueEvidenceFileList<
+  TData = Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params: undefined | SaasIssueEvidenceFileListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+          TError,
+          Awaited<ReturnType<typeof saasIssueEvidenceFileList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSaasIssueEvidenceFileList<
+  TData = Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: SaasIssueEvidenceFileListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+          TError,
+          Awaited<ReturnType<typeof saasIssueEvidenceFileList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSaasIssueEvidenceFileList<
+  TData = Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: SaasIssueEvidenceFileListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the proof files attached to a report
+ */
+
+export function useSaasIssueEvidenceFileList<
+  TData = Awaited<ReturnType<typeof saasIssueEvidenceFileList>>,
+  TError = ErrorEnvelopeDto
+>(
+  id: string,
+  params?: SaasIssueEvidenceFileListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof saasIssueEvidenceFileList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSaasIssueEvidenceFileListQueryOptions(id, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export type saasIssueEvidenceFileLinkResponse200 = {
+  data: SaasIssueEvidenceFileLink200
+  status: 200
+}
+
+export type saasIssueEvidenceFileLinkResponse401 = {
+  data: ErrorEnvelopeDto
+  status: 401
+}
+
+export type saasIssueEvidenceFileLinkResponse404 = {
+  data: ErrorEnvelopeDto
+  status: 404
+}
+
+export type saasIssueEvidenceFileLinkResponse422 = {
+  data: ErrorEnvelopeDto
+  status: 422
+}
+
+export type saasIssueEvidenceFileLinkResponse429 = {
+  data: ErrorEnvelopeDto
+  status: 429
+}
+
+export type saasIssueEvidenceFileLinkResponse503 = {
+  data: ErrorEnvelopeDto
+  status: 503
+}
+
+export type saasIssueEvidenceFileLinkResponseSuccess = saasIssueEvidenceFileLinkResponse200 & {
+  headers: Headers
+}
+export type saasIssueEvidenceFileLinkResponseError = (
+  | saasIssueEvidenceFileLinkResponse401
+  | saasIssueEvidenceFileLinkResponse404
+  | saasIssueEvidenceFileLinkResponse422
+  | saasIssueEvidenceFileLinkResponse429
+  | saasIssueEvidenceFileLinkResponse503
+) & {
+  headers: Headers
+}
+
+export const getSaasIssueEvidenceFileLinkUrl = (id: string, fileId: string) => {
+  return `${env.API_BASE_URL}/api/v1/saas-issues/${id}/evidence-files/${fileId}/links`
+}
+
+/**
+ * @summary Issue a temporary download link for a report file
+ */
+export const saasIssueEvidenceFileLink = async (
+  id: string,
+  fileId: string,
+  options?: Parameters<typeof apiFetch>[1]
+): Promise<saasIssueEvidenceFileLinkResponseSuccess> => {
+  return apiFetch<saasIssueEvidenceFileLinkResponseSuccess>(getSaasIssueEvidenceFileLinkUrl(id, fileId), {
+    ...options,
+    method: 'POST'
+  })
+}
+
+export const getSaasIssueEvidenceFileLinkMutationOptions = <TError = ErrorEnvelopeDto, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>,
+    TError,
+    { id: string; fileId: string },
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>,
+  TError,
+  { id: string; fileId: string },
+  TContext
+> => {
+  const mutationKey = ['saasIssueEvidenceFileLink']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>,
+    { id: string; fileId: string }
+  > = (props) => {
+    const { id, fileId } = props ?? {}
+
+    return saasIssueEvidenceFileLink(id, fileId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SaasIssueEvidenceFileLinkMutationResult = NonNullable<Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>>
+
+export type SaasIssueEvidenceFileLinkMutationError = ErrorEnvelopeDto
+
+/**
+ * @summary Issue a temporary download link for a report file
+ */
+export const useSaasIssueEvidenceFileLink = <TError = ErrorEnvelopeDto, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>,
+      TError,
+      { id: string; fileId: string },
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof saasIssueEvidenceFileLink>>,
+  TError,
+  { id: string; fileId: string },
+  TContext
+> => {
+  return useMutation(getSaasIssueEvidenceFileLinkMutationOptions(options), queryClient)
+}
 export type saasIssueAddMessageResponse201 = {
   data: SaasIssueAddMessage201
   status: 201

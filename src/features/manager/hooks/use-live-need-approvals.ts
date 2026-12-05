@@ -3,9 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accessRequestGet, accessRequestNeedDecide } from '@/shared/api/generated/api/access-requests/access-requests'
 import { needDecisionList } from '@/shared/api/generated/api/need-decisions/need-decisions'
 import { policyStepGet } from '@/shared/api/generated/api/policies/policies'
+import { employeeProfileLookup } from '@/shared/api/generated/api/profile/profile'
 import type { NeedDecisionBodyDto } from '@/shared/api/generated/contracts/access-requests'
 import { useSession } from '@/shared/api/session-context'
 import { LIST_PAGE_SIZE } from '@/shared/lib/list-page-size'
+
+import type { WithPolicyConfirmations } from '@/entities/access-request/policy-cross-check'
 
 import { spendQueueKey } from './use-spend-submission'
 
@@ -28,8 +31,26 @@ export function useNeedQueue(page: number, permitted = true) {
   })
 }
 
+export function useNeedQueueAvatars(employeeIds: string[]) {
+  const session = useSession()
+  const ids = [...new Set(employeeIds)].sort()
+  return useQuery({
+    queryKey: ['session', 'need-queue-avatars', ids],
+    enabled: session.state === 'authenticated' && ids.length > 0,
+    staleTime: 10 * 60 * 1000,
+    queryFn: ({ signal }) =>
+      session.read(async (token) => {
+        const { data } = await employeeProfileLookup(
+          { employeeIds: ids },
+          { signal, headers: { Authorization: `Bearer ${token}` } }
+        )
+        return data.data?.items ?? []
+      })
+  })
+}
+
 // Detail, policy 1.2 checklist and the decision write for one assigned request.
-export function useNeedApproval(requestId: string | undefined, permitted = true) {
+export function useNeedApproval(requestId: string | undefined, permitted = true, includePolicy = true) {
   const session = useSession()
   const client = useQueryClient()
   const enabled = session.state === 'authenticated' && permitted
@@ -49,7 +70,7 @@ export function useNeedApproval(requestId: string | undefined, permitted = true)
   })
   const policy = useQuery({
     queryKey: ['session', 'policy-step', 'POL-MF1', '1.2'],
-    enabled: enabled && !!requestId,
+    enabled: enabled && !!requestId && includePolicy,
     queryFn: ({ signal }) =>
       session.read(async (token) => {
         const result = await policyStepGet('POL-MF1', '1.2', {
@@ -62,7 +83,7 @@ export function useNeedApproval(requestId: string | undefined, permitted = true)
   })
   const decision = useMutation({
     retry: false,
-    mutationFn: ({ id, body }: { id: string; body: NeedDecisionBodyDto }) =>
+    mutationFn: ({ id, body }: { id: string; body: WithPolicyConfirmations<NeedDecisionBodyDto> }) =>
       session.write(async (token) => {
         const result = await accessRequestNeedDecide(id, body, { headers: { Authorization: `Bearer ${token}` } })
         const request = result.data.data?.request

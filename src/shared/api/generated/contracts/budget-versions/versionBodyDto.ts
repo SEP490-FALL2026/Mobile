@@ -15,17 +15,11 @@ export type VersionBodyDto =
         /** @maxLength 40 */
         amount: string
       }
-      /** The reserve as an amount; not with reservePercent. An amount that is not the default share of the base asks a reason when the version is sent. */
+      /** The reserve as an amount. A version made without one has a reserve of 0: the department then has no reserve and a request over its base is blocked (OVER_RESERVE). An edit that leaves it out keeps the reserve. */
       reserve?: {
         /** @maxLength 40 */
         amount: string
       }
-      /**
-       * The reserve as a share of the base, in whole percent; not with reserve. The default share when neither is given. A share that is not the default asks reserveReason when the version is sent.
-       * @minimum 0
-       * @maximum 100
-       */
-      reservePercent?: number
       /**
        * @minLength 1
        * @maxLength 1000
@@ -45,17 +39,11 @@ export type VersionBodyDto =
         /** @maxLength 40 */
         amount: string
       }
-      /** The reserve as an amount; not with reservePercent. An amount that is not the default share of the base asks a reason when the version is sent. */
+      /** The reserve as an amount. A version made without one has a reserve of 0: the department then has no reserve and a request over its base is blocked (OVER_RESERVE). An edit that leaves it out keeps the reserve. */
       reserve?: {
         /** @maxLength 40 */
         amount: string
       }
-      /**
-       * The reserve as a share of the base, in whole percent; not with reserve. The default share when neither is given. A share that is not the default asks reserveReason when the version is sent.
-       * @minimum 0
-       * @maximum 100
-       */
-      reservePercent?: number
       /**
        * @minLength 1
        * @maxLength 1000

@@ -1,17 +1,24 @@
 import { useLocalSearchParams } from 'expo-router'
 
 import { LiveRequestCreateScreen } from '@/features/requests'
-
-const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
+import { isUuid } from '@/shared/lib/is-uuid'
 
 export default function LiveRequestCreateRoute() {
-  const { applicationId, applicationName } = useLocalSearchParams<{
+  const { applicationId, applicationName, planId } = useLocalSearchParams<{
     applicationId?: string
     applicationName?: string
+    planId?: string
   }>()
   const initialApplication =
-    typeof applicationId === 'string' && uuid.test(applicationId) && typeof applicationName === 'string'
+    isUuid(applicationId) && typeof applicationName === 'string'
       ? { id: applicationId, name: applicationName.slice(0, 200) }
       : undefined
-  return <LiveRequestCreateScreen key={initialApplication?.id} initialApplication={initialApplication} />
+  const initialPlanId = initialApplication && isUuid(planId) ? planId : undefined
+  return (
+    <LiveRequestCreateScreen
+      key={initialPlanId ?? initialApplication?.id}
+      initialApplication={initialApplication}
+      initialPlanId={initialPlanId}
+    />
+  )
 }

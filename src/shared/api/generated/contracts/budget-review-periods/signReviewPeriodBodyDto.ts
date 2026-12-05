@@ -13,4 +13,19 @@ export interface SignReviewPeriodBodyDto {
    * @maxLength 2000
    */
   note?: string
+  /** The challenge the code was asked with. */
+  challengeId: string
+  /**
+   * The 6-digit code of the mail.
+   * @pattern ^\d{6}$
+   */
+  code: string
+  /**
+   * The version of the statement that was shown (from the challenge).
+   * @minLength 1
+   * @maxLength 40
+   */
+  statementVersion: string
+  /** True when the person accepts the statement. */
+  statementAccepted: boolean
 }

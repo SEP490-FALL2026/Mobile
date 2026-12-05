@@ -9,5 +9,10 @@
 export interface SaasIssueDuplicateBodyDto {
   ofIssueId: string
   /** @maxLength 1000 */
-  reason: string
+  reason?: string
+  /**
+   * IDs of uploaded SAAS_ISSUE_EVIDENCE documents. Attach 1 to 3 files.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
 }

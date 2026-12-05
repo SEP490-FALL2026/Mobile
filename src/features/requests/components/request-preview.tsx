@@ -7,7 +7,7 @@ import type { PreviewResponseDtoDataPreview } from '@/shared/api/generated/contr
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 
-type Money = { amount: string; currency: string }
+import { formatRequestDate, formatRequestMoney } from '../model/request-display'
 
 export function RequestPreview({
   preview,
@@ -26,28 +26,16 @@ export function RequestPreview({
   const { colors } = useMobileTheme()
   const styles = createStyles(colors)
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
-  const date = (value: string) => {
-    const parsed = new Date(`${value}T00:00:00Z`)
-    return Number.isNaN(parsed.getTime())
-      ? t('licenses.live.dateUnavailable')
-      : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(parsed)
-  }
-  const money = (value: Money) => {
-    const valid = /^\d+(?:\.\d{1,6})?$/.test(value.amount) && /^[A-Z]{3}$/.test(value.currency)
-    const digits = value.amount.replace(/[.]/g, '').replace(/^0+/, '')
-    const amount = Number(value.amount)
-    if (!valid || digits.length > 15 || !Number.isFinite(amount))
-      return t('requests.createLive.reviewDetails.amountUnavailable')
-    const fraction = value.amount.split('.')[1]?.length ?? 0
-    return new Intl.NumberFormat(i18n.language, {
-      style: 'currency',
-      currency: value.currency,
-      maximumFractionDigits: Math.max(2, fraction)
-    }).format(amount)
-  }
+  const date = (value: string) => formatRequestDate(value, i18n.language, t('licenses.live.dateUnavailable'))
+  const money = (value: { amount: string; currency: string }) =>
+    formatRequestMoney(value, i18n.language, t('requests.createLive.reviewDetails.amountUnavailable'))
   const validId = (id: string) => /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(id)
   const assignmentId = preview.existingAccess?.assignmentId
   const openRequestId = preview.limits.openRequestId
+  const estimate = preview.costEstimate
+  const noPrice = estimate?.basis === 'NO_PRICE' || preview.pricing.status === 'MISSING'
+  const notApplicable = estimate?.basis === 'NOT_APPLICABLE' || preview.pricing.status === 'NOT_APPLICABLE'
+  const showMoney = !noPrice && !notApplicable
 
   return (
     <View style={styles.content}>
@@ -88,18 +76,16 @@ export function RequestPreview({
         </Text>
       </View>
       <View style={styles.detailCard}>
-        {preview.priceSource === 'PLAN_REFERENCE' ? (
+        {showMoney && preview.priceSource === 'PLAN_REFERENCE' ? (
           <Text accessibilityRole='alert' style={styles.text}>
             {t('requests.createLive.reviewDetails.referencePrice')}
           </Text>
         ) : null}
-        {preview.pricing.status === 'MISSING' ? (
-          <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceMissing')}</Text>
-        ) : null}
-        {preview.pricing.status === 'NOT_APPLICABLE' ? (
+        {noPrice ? <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceMissing')}</Text> : null}
+        {notApplicable ? (
           <Text style={styles.text}>{t('requests.createLive.reviewDetails.priceNotApplicable')}</Text>
         ) : null}
-        {preview.pricing.monthlyPrice && preview.pricing.months !== null ? (
+        {showMoney && preview.pricing.monthlyPrice && preview.pricing.months !== null ? (
           <Text style={styles.text}>
             {t('requests.createLive.reviewDetails.monthly', {
               amount: money(preview.pricing.monthlyPrice),
@@ -107,12 +93,12 @@ export function RequestPreview({
             })}
           </Text>
         ) : null}
-        {preview.pricing.amount ? (
+        {showMoney && preview.pricing.amount ? (
           <Text style={styles.text}>
             {t('requests.createLive.reviewDetails.price', { amount: money(preview.pricing.amount) })}
           </Text>
         ) : null}
-        {preview.cost ? (
+        {showMoney && preview.cost ? (
           <>
             <Text style={styles.text}>
               {t('requests.createLive.reviewDetails.currentYear', {
@@ -149,24 +135,29 @@ export function RequestPreview({
             ) : null}
           </>
         ) : null}
-        {preview.costEstimate ? (
+        {showMoney && estimate?.basis === 'PROFILE' ? (
           <>
-            {preview.costEstimate.label === 'ESTIMATE_NO_PROFILE' ? (
-              <Text style={styles.text}>{t('requests.createLive.reviewDetails.noTaxProfile')}</Text>
-            ) : null}
             <Text style={styles.total}>
               {t('requests.createLive.reviewDetails.totalEstimate', {
-                amount: money(preview.costEstimate.totalPayable)
+                amount: money(estimate.totalPayable)
               })}
             </Text>
             <Text style={styles.text}>
               {t('requests.createLive.reviewDetails.taxEstimate', {
-                amount: money(preview.costEstimate.nonDeductibleTax)
+                amount: money(estimate.nonDeductibleTax)
               })}
             </Text>
           </>
         ) : null}
-        {preview.annualVendorAmount ? (
+        {showMoney && estimate?.basis === 'NO_PROFILE' ? (
+          <>
+            <Text style={styles.text}>{t('requests.createLive.reviewDetails.noTaxProfile')}</Text>
+            <Text style={styles.total}>
+              {t('requests.createLive.reviewDetails.beforeTax', { amount: money(estimate.preTax) })}
+            </Text>
+          </>
+        ) : null}
+        {showMoney && preview.annualVendorAmount ? (
           <Text style={styles.text}>
             {t('requests.createLive.reviewDetails.annualVendor', { amount: money(preview.annualVendorAmount) })}
           </Text>
@@ -213,7 +204,9 @@ export function RequestPreview({
           <Text style={styles.link}>{t('requests.createLive.reviewDetails.openAccess')}</Text>
         </PressableFeedback>
       ) : null}
-      {preview.limits.refusal === 'HAS_OPEN_REQUEST' && openRequestId && validId(openRequestId) ? (
+      {(preview.limits.refusal === 'HAS_OPEN_REQUEST' || preview.limits.refusal === 'OTHER_PLAN_REQUEST_OPEN') &&
+      openRequestId &&
+      validId(openRequestId) ? (
         <PressableFeedback
           accessibilityRole='button'
           onPress={() => onOpenRequest(openRequestId)}

@@ -11,6 +11,7 @@ export type BudgetVersionListState = (typeof BudgetVersionListState)[keyof typeo
 export const BudgetVersionListState = {
   DRAFT: 'DRAFT',
   SENT: 'SENT',
+  APPROVED_AWAITING_ISSUE: 'APPROVED_AWAITING_ISSUE',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   CHANGES_REQUESTED: 'CHANGES_REQUESTED',

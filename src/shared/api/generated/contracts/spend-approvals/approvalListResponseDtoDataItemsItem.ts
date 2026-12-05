@@ -13,6 +13,8 @@ import type { ApprovalListResponseDtoDataItemsItemOutcome } from './approvalList
 import type { ApprovalListResponseDtoDataItemsItemPlan } from './approvalListResponseDtoDataItemsItemPlan'
 import type { ApprovalListResponseDtoDataItemsItemPrimaryCode } from './approvalListResponseDtoDataItemsItemPrimaryCode'
 import type { ApprovalListResponseDtoDataItemsItemRequester } from './approvalListResponseDtoDataItemsItemRequester'
+import type { ApprovalListResponseDtoDataItemsItemReserveDraw } from './approvalListResponseDtoDataItemsItemReserveDraw'
+import type { ApprovalListResponseDtoDataItemsItemReserveDrawCap } from './approvalListResponseDtoDataItemsItemReserveDrawCap'
 import type { ApprovalListResponseDtoDataItemsItemRouting } from './approvalListResponseDtoDataItemsItemRouting'
 import type { ApprovalListResponseDtoDataItemsItemStepKind } from './approvalListResponseDtoDataItemsItemStepKind'
 import type { ApprovalListResponseDtoDataItemsItemTicketRef } from './approvalListResponseDtoDataItemsItemTicketRef'
@@ -51,6 +53,16 @@ export type ApprovalListResponseDtoDataItemsItem = {
   outcome: ApprovalListResponseDtoDataItemsItemOutcome
   /** @nullable */
   nextYearBudget: ApprovalListResponseDtoDataItemsItemNextYearBudget
+  /**
+   * What the newest first check of the request that took from the reserve took (with the earlier passed items of its ticket), judged against the cap; null when none did.
+   * @nullable
+   */
+  reserveDraw: ApprovalListResponseDtoDataItemsItemReserveDraw
+  /**
+   * 20 % of the reserve that first check read, rounded down to the minor unit; null when reserveDraw is.
+   * @nullable
+   */
+  reserveDrawCap: ApprovalListResponseDtoDataItemsItemReserveDrawCap
   /** @nullable */
   batchId: string | null
   /** @nullable */

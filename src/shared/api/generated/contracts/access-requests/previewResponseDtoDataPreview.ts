@@ -16,6 +16,7 @@ import type { PreviewResponseDtoDataPreviewDepartment } from './previewResponseD
 import type { PreviewResponseDtoDataPreviewExistingAccess } from './previewResponseDtoDataPreviewExistingAccess'
 import type { PreviewResponseDtoDataPreviewLimitExemption } from './previewResponseDtoDataPreviewLimitExemption'
 import type { PreviewResponseDtoDataPreviewLimits } from './previewResponseDtoDataPreviewLimits'
+import type { PreviewResponseDtoDataPreviewOtherPlansHeldItem } from './previewResponseDtoDataPreviewOtherPlansHeldItem'
 import type { PreviewResponseDtoDataPreviewPlan } from './previewResponseDtoDataPreviewPlan'
 import type { PreviewResponseDtoDataPreviewPriceSource } from './previewResponseDtoDataPreviewPriceSource'
 import type { PreviewResponseDtoDataPreviewPricing } from './previewResponseDtoDataPreviewPricing'
@@ -40,6 +41,7 @@ export type PreviewResponseDtoDataPreview = {
   annualVendorAmount: PreviewResponseDtoDataPreviewAnnualVendorAmount
   /** @nullable */
   existingAccess: PreviewResponseDtoDataPreviewExistingAccess
+  otherPlansHeld: PreviewResponseDtoDataPreviewOtherPlansHeldItem[]
   /** @nullable */
   blockedBy: PreviewResponseDtoDataPreviewBlockedBy
   limits: PreviewResponseDtoDataPreviewLimits
@@ -57,7 +59,6 @@ export type PreviewResponseDtoDataPreview = {
   priceSource: PreviewResponseDtoDataPreviewPriceSource
   /** @nullable */
   cost: PreviewResponseDtoDataPreviewCost
-  /** @nullable */
   costEstimate: PreviewResponseDtoDataPreviewCostEstimate
   spendSubmission: PreviewResponseDtoDataPreviewSpendSubmission
   chain: PreviewResponseDtoDataPreviewChainItem[]

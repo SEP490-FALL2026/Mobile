@@ -14,17 +14,25 @@ import type { AssessmentResponseDtoDataAssessmentCostEstimatePreTax } from './as
 import type { AssessmentResponseDtoDataAssessmentCostEstimateTax } from './assessmentResponseDtoDataAssessmentCostEstimateTax'
 import type { AssessmentResponseDtoDataAssessmentCostEstimateTotalPayable } from './assessmentResponseDtoDataAssessmentCostEstimateTotalPayable'
 
-/**
- * @nullable
- */
 export type AssessmentResponseDtoDataAssessmentCostEstimate = {
   label: AssessmentResponseDtoDataAssessmentCostEstimateLabel
+  /** PROFILE: estimated by the profile Finance declared. NO_PROFILE: vendor has no tax profile, tax amounts are "0" and estimatedCost/totalPayable equal preTax (show "no tax profile, estimate 0"). NO_PRICE: request has no price yet (pricing.status = MISSING), every amount is "0" (show "no price", never "0 ₫"). NOT_APPLICABLE: internal software (pricing.status = NOT_APPLICABLE), every amount is "0" (show "internal software, no cost"). */
   basis: AssessmentResponseDtoDataAssessmentCostEstimateBasis
-  taxGroup: string
+  /**
+   * The tax group of the profile; null when the vendor has no tax profile (basis NO_PROFILE). Also null when basis is NO_PRICE or NOT_APPLICABLE.
+   * @nullable
+   */
+  taxGroup: string | null
+  /** The price before tax; "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   preTax: AssessmentResponseDtoDataAssessmentCostEstimatePreTax
+  /** The estimated tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   tax: AssessmentResponseDtoDataAssessmentCostEstimateTax
+  /** The deductible part of the tax; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   deductibleTax: AssessmentResponseDtoDataAssessmentCostEstimateDeductibleTax
+  /** The part of the tax that is a real cost; "0" when the vendor has no tax profile (basis NO_PROFILE, Owner 03/12/2026). Also "0" when basis is NO_PRICE or NOT_APPLICABLE. */
   nonDeductibleTax: AssessmentResponseDtoDataAssessmentCostEstimateNonDeductibleTax
+  /** The price before tax plus the non-deductible tax; equal to preTax when basis is NO_PROFILE, and "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   estimatedCost: AssessmentResponseDtoDataAssessmentCostEstimateEstimatedCost
+  /** The price before tax plus the estimated tax; equal to preTax when basis is NO_PROFILE, and "0" VND when basis is NO_PRICE or NOT_APPLICABLE. */
   totalPayable: AssessmentResponseDtoDataAssessmentCostEstimateTotalPayable
-} | null
+}

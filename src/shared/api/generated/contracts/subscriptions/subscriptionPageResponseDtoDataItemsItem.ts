@@ -134,7 +134,6 @@ export type SubscriptionPageResponseDtoDataItemsItem = {
   vendorAdminsBelowMinimum: boolean
   ownerAccountEmailMissing: boolean
   taxProfile: SubscriptionPageResponseDtoDataItemsItemTaxProfile
-  /** @nullable */
   taxEstimate: SubscriptionPageResponseDtoDataItemsItemTaxEstimate
   createdAt: string
   updatedAt: string

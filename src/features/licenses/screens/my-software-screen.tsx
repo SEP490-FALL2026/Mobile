@@ -19,7 +19,13 @@ import { Pagination } from '@/shared/ui/pagination'
 import { LiveSoftwareCard } from '../components/live-software-card'
 import { useMySoftware } from '../hooks/use-my-software'
 
-export function MySoftwareScreen() {
+export function MySoftwareScreen({
+  initialFilter = 'all',
+  planIds = []
+}: {
+  initialFilter?: 'all' | 'expiring'
+  planIds?: readonly string[]
+}) {
   const { colors: mobileColors } = useMobileTheme()
   const styles = createStyles(mobileColors)
   const { t, i18n } = useTranslation()
@@ -29,14 +35,14 @@ export function MySoftwareScreen() {
   const [page, setPage] = useState(1)
   const listScroll = useRef<ScrollView>(null)
   const [view, setView] = useState<'current' | 'ended'>('current')
-  const [filter, setFilter] = useState<'all' | 'expiring'>('all')
-  const { profile, software, summary } = useMySoftware(page, view)
-  const items = software.data?.items.filter((item) => filter === 'all' || item.expiringSoon) ?? []
+  const [filter, setFilter] = useState(initialFilter)
+  const { profile, software, summary } = useMySoftware(page, view, planIds, filter === 'expiring')
+  const items = software.data?.items ?? []
   const expiring = summary.data?.expiringRights
   const expiringCount = expiring?.state === 'COUNTED' && expiring.count !== null ? expiring.count : undefined
   const currentSummary = summary.data?.softwareRights
   const currentCount =
-    view === 'current'
+    view === 'current' && filter === 'all'
       ? software.data?.pagination.totalItems
       : currentSummary?.state === 'COUNTED' && currentSummary.count !== null
         ? currentSummary.count
@@ -64,6 +70,15 @@ export function MySoftwareScreen() {
             />
           }
         >
+          {planIds.length ? (
+            <PressableFeedback
+              accessibilityRole='button'
+              onPress={() => router.replace('/my-software')}
+              style={styles.button}
+            >
+              <Text style={styles.buttonText}>{t('mobileOverview.allSoftware')}</Text>
+            </PressableFeedback>
+          ) : null}
           <RefreshStatus
             doneLabel={t('common.refreshed')}
             failedLabel={t('common.refreshFailed')}
@@ -143,7 +158,11 @@ export function MySoftwareScreen() {
                   key={value}
                   accessibilityRole='button'
                   accessibilityState={{ selected: filter === value }}
-                  onPress={() => setFilter(value)}
+                  onPress={() => {
+                    if (value === filter) return
+                    setFilter(value)
+                    setPage(1)
+                  }}
                   style={({ pressed }) => [
                     styles.filterButton,
                     filter === value && styles.filterSelected,
@@ -157,7 +176,6 @@ export function MySoftwareScreen() {
               ))}
             </View>
           ) : null}
-          {filter === 'expiring' ? <Text style={styles.subtitle}>{t('licenses.live.pageFilterNote')}</Text> : null}
           {session.state === 'loading' || profile.isLoading || software.isLoading ? (
             <LoadingState label={t('licenses.live.loading')} />
           ) : null}
@@ -205,7 +223,7 @@ export function MySoftwareScreen() {
                   hint={view === 'current' && filter === 'all' && page === 1 ? t('licenses.live.emptyHint') : undefined}
                   title={
                     filter === 'expiring'
-                      ? t('licenses.live.noExpiringPage')
+                      ? t('licenses.live.noExpiring')
                       : view === 'ended'
                         ? t('licenses.live.endedEmpty')
                         : page === 1

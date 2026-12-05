@@ -7,12 +7,16 @@ import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
 import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
+import { mayCreateRequest } from '@/shared/api/request-eligibility'
+import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import type { MobileColors } from '@/shared/theme/colors'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 
 import { LiveSoftwareCard } from '../components/live-software-card'
 import { useSoftwareDetail } from '../hooks/use-software-detail'
+import { useRenewalOpening, useSoftwareReturns } from '../hooks/use-software-actions'
+import { softwareActions } from '../model/software-actions'
 
 export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: string }) {
   const { t, i18n } = useTranslation()
@@ -21,6 +25,12 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
   const router = useRouter()
   const session = useSession()
   const detail = useSoftwareDetail(assignmentId)
+  const profile = useAccountProfile()
+  const returns = useSoftwareReturns(assignmentId, !detail.isError && !!detail.data)
+  const renewalOpening = useRenewalOpening(assignmentId)
+  const permitted = !profile.isError && mayCreateRequest(profile.data)
+  const actions = detail.data && permitted ? softwareActions(detail.data) : undefined
+  const returnRecord = returns.isError ? undefined : returns.data
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   const formatDate = (value: string) => {
@@ -68,6 +78,68 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
               </Text>
             ) : null}
             {detail.data.successorAssignmentId ? <Text style={styles.text}>{t('licenses.live.renewed')}</Text> : null}
+            {actions?.renew && renewalOpening ? (
+              <Text style={styles.text}>
+                {t('licenses.live.actions.openOn', {
+                  date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+                    renewalOpening
+                  )
+                })}
+              </Text>
+            ) : actions?.renew ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() =>
+                  router.push({
+                    pathname: '/my-software/actions/[softwareId]',
+                    params: { softwareId: assignmentId, action: 'renew' }
+                  })
+                }
+              >
+                <Text style={styles.link}>{t('licenses.live.actions.renew')}</Text>
+              </PressableFeedback>
+            ) : null}
+            {returnRecord ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() =>
+                  router.push({
+                    pathname: '/return-requests/[returnRequestId]',
+                    params: { returnRequestId: returnRecord.id }
+                  })
+                }
+              >
+                <Text style={styles.link}>{t(`licenses.live.actions.state.${returnRecord.state}`)}</Text>
+              </PressableFeedback>
+            ) : null}
+            {actions?.return && returns.isSuccess && returnRecord?.state !== 'AWAITING_REVOCATION' ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() =>
+                  router.push({
+                    pathname: '/my-software/actions/[softwareId]',
+                    params: { softwareId: assignmentId, action: 'return' }
+                  })
+                }
+              >
+                <Text style={styles.link}>{t('licenses.live.actions.return')}</Text>
+              </PressableFeedback>
+            ) : null}
+            {returns.isError ? (
+              <>
+                <ApiErrorNotice error={returns.error} fallback={t('licenses.live.error')} style={styles.error} />
+                <PressableFeedback
+                  accessibilityRole='button'
+                  onPress={() => void returns.refetch()}
+                  style={styles.action}
+                >
+                  <Text style={styles.link}>{t('licenses.live.retry')}</Text>
+                </PressableFeedback>
+              </>
+            ) : null}
           </>
         ) : null}
       </ScrollView>
