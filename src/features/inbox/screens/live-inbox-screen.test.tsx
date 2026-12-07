@@ -197,11 +197,43 @@ test('shows unknown codes rather than inventing a notification meaning', async (
   await waitFor(() =>
     expect(mockAlert).toHaveBeenCalledWith(
       expect.any(String),
-      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      'Hãy mở SaaS-Sentry trên web để xử lý việc này.',
       expect.any(Array)
     )
   )
   expect(mockRouter.push).not.toHaveBeenCalled()
+})
+
+test.each([
+  ['MANAGER', 'BUDGET_REVIEW_EXPLANATION_REQUESTED'],
+  ['MANAGER', 'BUDGET_REVIEW_EXPLANATION_DUE'],
+  ['SPENDING_APPROVER', 'BUDGET_REVIEW_SUMMARY']
+])('directs %s to the web for %s even with a readable budget target', async (role, code) => {
+  mockProfile.data.roles = [role]
+  if (role === 'MANAGER') {
+    mockProfile.data.managerScope = { departmentId: 'department', departmentCode: 'IT', departmentName: 'IT' }
+  }
+  const response = await jest.mocked(notificationList)()
+  if (!response.data.data) throw new Error('Expected notification data')
+  const item = response.data.data.items[0]
+  const id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+  item.code = code
+  item.title = 'Rà soát ngân sách'
+  item.subject = { type: 'BUDGET_REVIEW_PERIOD', id }
+  item.target = { operationId: 'budgetReviewPeriodGet', pathParams: { id } }
+
+  const screen = await renderScreen()
+  fireEvent.press(await screen.findByRole('button', { name: 'Mở thông báo: Rà soát ngân sách' }))
+
+  await waitFor(() =>
+    expect(mockAlert).toHaveBeenCalledWith(
+      expect.any(String),
+      'Hãy mở SaaS-Sentry trên web để xử lý việc này.',
+      expect.any(Array)
+    )
+  )
+  expect(mockRouter.push).not.toHaveBeenCalled()
+  expect(notificationMarkRead).toHaveBeenCalledTimes(1)
 })
 
 test('supports an older server without rendered notification fields', async () => {
@@ -332,7 +364,7 @@ test('does not open a malformed request id', async () => {
   await waitFor(() =>
     expect(mockAlert).toHaveBeenCalledWith(
       expect.any(String),
-      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      'Hãy mở SaaS-Sentry trên web để xử lý việc này.',
       expect.any(Array)
     )
   )
@@ -532,7 +564,7 @@ test('does not open another employee’s expiry notification as personal softwar
   await waitFor(() =>
     expect(mockAlert).toHaveBeenCalledWith(
       expect.any(String),
-      'Việc này chỉ thực hiện được trên web. Hãy mở ứng dụng web để tiếp tục.',
+      'Hãy mở SaaS-Sentry trên web để xử lý việc này.',
       expect.any(Array)
     )
   )

@@ -9,6 +9,7 @@ import { SoftwareIcon } from '@/entities/software'
 import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '@/shared/api/generated/contracts/requestable-software'
+import { DepartmentSoftwareUnavailable, requiresDepartmentSoftware } from '@/shared/api/department-software'
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
 import { useSession } from '@/shared/api/session-context'
 import { apiErrorMessage } from '@/shared/api/api-message'
@@ -200,7 +201,13 @@ function RequestAgain({ application, planId }: { application: Application; planI
   const router = useRouter()
   const profile = useAccountProfile()
   const session = useSession()
-  const plan = useRequestAgainPlan(application.id, planId, !profile.isError && mayCreateRequest(profile.data))
+  const departmentOnly = requiresDepartmentSoftware(profile.data?.roles[0])
+  const plan = useRequestAgainPlan(
+    application.id,
+    planId,
+    !profile.isError && mayCreateRequest(profile.data),
+    departmentOnly
+  )
   if (session.state === 'loading' || (session.state === 'authenticated' && (profile.isLoading || plan.isLoading))) {
     return (
       <SafeAreaView style={styles.safe}>
@@ -215,8 +222,8 @@ function RequestAgain({ application, planId }: { application: Application; planI
   }
   return (
     <LiveRequestForm
-      initialApplication={application}
-      initialPlan={plan.isError ? undefined : (plan.data ?? undefined)}
+      initialApplication={departmentOnly && !plan.data?.applicationListed ? undefined : application}
+      initialPlan={plan.isError ? undefined : (plan.data?.plan ?? undefined)}
     />
   )
 }
@@ -254,7 +261,8 @@ function LiveRequestForm({
   const scroll = useRef<ScrollView>(null)
   const scrollY = useRef(0)
   const permitted = !profile.isError && mayCreateRequest(profile.data)
-  const { preview, submit } = useLiveRequestCreate()
+  const departmentOnly = requiresDepartmentSoftware(profile.data?.roles[0])
+  const { preview, submit } = useLiveRequestCreate(departmentOnly)
   const refreshCatalog = useRefreshRequestCatalog()
   const dirty = !!selected || hasSearch || !!reason || !!term
   const inFlight = submit.isPending || (sent.current && !submit.isError && !submit.isSuccess)
@@ -288,7 +296,7 @@ function LiveRequestForm({
           /^\d+$/.test(term) &&
           Number.isSafeInteger(termMonths) &&
           termMonths >= 1 &&
-          termMonths <= (type === 'K1' ? 9 : 12))))
+          termMonths <= 12)))
   const valid = validTerm && reason.trim().length > 0 && reason.trim().length <= 1000
   const currentPreview =
     preview.data &&
@@ -307,7 +315,9 @@ function LiveRequestForm({
     switchPlans.find((plan) => plan.assignmentId === switchChoice) ??
     (switchPlans.length === 1 ? switchPlans[0] : undefined)
   const previewIssue = notStarted ? 'notStarted' : preview.isError ? previewErrorKey(preview.error) : undefined
-  const reviewBlocked = previewIssue === 'notStarted' || previewIssue === 'deviceBound'
+  const removedFromDepartment =
+    preview.error instanceof DepartmentSoftwareUnavailable || submit.error instanceof DepartmentSoftwareUnavailable
+  const reviewBlocked = removedFromDepartment || previewIssue === 'notStarted' || previewIssue === 'deviceBound'
   // The flow has steps (catalog -> plans -> details -> review). One back button walks them backwards; only the
   // first step leaves the screen. Returns false when there is no earlier step.
   const stepBack = useCallback(() => {
@@ -367,23 +377,25 @@ function LiveRequestForm({
   const rejection = submit.isError ? submitRejection(submit.error) : undefined
   const submissionErrorMessage = apiErrorMessage(
     submit.error,
-    switchFailure
-      ? t(`requests.planSwitch.${switchFailure.kind}`)
-      : rejection === 'notStarted' || rejection === 'deviceBound'
-        ? t(`requests.createLive.${rejection}`)
-        : rejection
-          ? t(`requests.createLive.submitRejected.${rejection}`)
-          : t('requests.createLive.submitUncertain')
+    removedFromDepartment
+      ? t('requests.createLive.catalog.notListed')
+      : switchFailure
+        ? t(`requests.planSwitch.${switchFailure.kind}`)
+        : rejection === 'notStarted' || rejection === 'deviceBound'
+          ? t(`requests.createLive.${rejection}`)
+          : rejection
+            ? t(`requests.createLive.submitRejected.${rejection}`)
+            : t('requests.createLive.submitUncertain')
   )
   const conflictId = submit.isError ? submitConflictId(submit.error, rejection) : undefined
-  const chooseAnotherPlan = rejection === 'deviceBound' || rejection === 'annualTooShort'
+  const chooseAnotherPlan = removedFromDepartment || rejection === 'deviceBound' || rejection === 'annualTooShort'
   function resetSubmission() {
     sent.current = false
     submit.reset()
     preview.reset()
   }
   function openCatalog() {
-    if (previewIssue === 'deviceBound' || rejection === 'deviceBound') void refreshCatalog()
+    if (removedFromDepartment || previewIssue === 'deviceBound' || rejection === 'deviceBound') void refreshCatalog()
     resetSubmission()
     setSelected(undefined)
     setApplication(undefined)
@@ -403,6 +415,7 @@ function LiveRequestForm({
     setValidation(false)
     preview.mutate(
       {
+        applicationId: selected.application.id,
         body: {
           planId: selected.id,
           ...(termMonths === undefined ? {} : { termMonths }),
@@ -425,10 +438,13 @@ function LiveRequestForm({
     sent.current = true
     submit.mutate(
       {
-        planId: selected.id,
-        businessReason: reason.trim(),
-        ...(checkedSource ? { switchFromAssignmentId: checkedSource } : {}),
-        ...(termMonths === undefined ? {} : { termMonths })
+        applicationId: selected.application.id,
+        body: {
+          planId: selected.id,
+          businessReason: reason.trim(),
+          ...(checkedSource ? { switchFromAssignmentId: checkedSource } : {}),
+          ...(termMonths === undefined ? {} : { termMonths })
+        }
       },
       {
         onSuccess: (id) => {
@@ -561,6 +577,8 @@ function LiveRequestForm({
               getScrollY={() => scrollY.current}
               scrollTo={(y, animated) => scroll.current?.scrollTo({ y, animated })}
               application={application}
+              departmentOnly={departmentOnly}
+              departmentCode={profile.data?.employee.department?.code}
               onApplicationChange={setApplication}
               onSearchChange={setHasSearch}
               onOpenAccess={(softwareId) =>
@@ -657,14 +675,18 @@ function LiveRequestForm({
                     {t('requests.createLive.previewLoading')}
                   </Text>
                 ) : null}
-                {previewIssue ? (
+                {previewIssue || removedFromDepartment ? (
                   <ApiErrorNotice
                     error={preview.error}
-                    fallback={t(`requests.createLive.${previewIssue}`)}
+                    fallback={t(
+                      removedFromDepartment
+                        ? 'requests.createLive.catalog.notListed'
+                        : `requests.createLive.${previewIssue}`
+                    )}
                     style={styles.error}
                   />
                 ) : null}
-                {previewIssue === 'deviceBound' ? (
+                {previewIssue === 'deviceBound' || removedFromDepartment ? (
                   <PressableFeedback accessibilityRole='button' onPress={openCatalog} style={styles.action}>
                     <Text style={styles.actionText}>{t('requests.createLive.reloadCatalog')}</Text>
                   </PressableFeedback>

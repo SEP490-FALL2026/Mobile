@@ -1,3 +1,8 @@
 {
-  "CFBundleDisplayName": "SaaS-Sentry"
+  "ios": {
+    "CFBundleDisplayName": "SaaS-Sentry"
+  },
+  "android": {
+    "app_name": "SaaS-Sentry"
+  }
 }

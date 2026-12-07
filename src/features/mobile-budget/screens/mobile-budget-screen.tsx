@@ -1,4 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { Feather } from '@expo/vector-icons'
 import { Redirect, useRouter } from 'expo-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -78,8 +79,12 @@ export function MobileBudgetScreen({
   const currentYear = Number(
     new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
   )
-  const [year, setYear] = useState(initialYear && /^20\d{2}$/.test(initialYear) ? Number(initialYear) : currentYear)
+  const [selectedYear, setYear] = useState(
+    initialYear && /^20\d{2}$/.test(initialYear) ? Number(initialYear) : currentYear
+  )
+  const year = selectedYear
   const [page, setPage] = useState(1)
+  const [yearListOpen, setYearListOpen] = useState(false)
   const [periodPage, setPeriodPage] = useState(1)
   const [costCenterId, setCostCenterId] = useState(isUuid(initialCostCenterId) ? initialCostCenterId : undefined)
   const paging = { year, page, pageSize: PAGE_SIZE }
@@ -113,6 +118,30 @@ export function MobileBudgetScreen({
     permitted && manager && view === 'versions',
     (options) => budgetMineVersionList({ ...paging, costCenterId }, options)
   )
+  const availableYears = useQuery({
+    queryKey: ['session', 'mobile-budget', 'available-years', scope, costCenterId],
+    enabled:
+      session.state === 'authenticated' && permitted && manager && ['budget', 'review', 'versions'].includes(view),
+    queryFn: ({ signal }) =>
+      session.read(async (token) => {
+        const years = new Set<number>()
+        let page = 1
+        let totalPages = 1
+        do {
+          const response = await budgetMineVersionList(
+            { page, pageSize: 100, costCenterId },
+            { signal, headers: { Authorization: `Bearer ${token}` } }
+          )
+          const data = response.data.data
+          if (!data || !Array.isArray(data.items) || !Number.isSafeInteger(data.pagination?.totalPages))
+            throw new Error('Missing budget years')
+          data.items.forEach((item) => years.add(item.year))
+          totalPages = data.pagination.totalPages
+          page += 1
+        } while (page <= totalPages)
+        return [...years].sort((a, b) => a - b)
+      })
+  })
   const companyVersions = useRead(
     section('company-versions', year, page),
     permitted && !manager && view === 'versions',
@@ -191,7 +220,7 @@ export function MobileBudgetScreen({
   const pair = (name: string, value: ReactNode) => (
     <View style={styles.pair}>
       <Text style={[styles.pairCell, { color: colors.muted }]}>{name}</Text>
-      <Text style={[styles.pairCell, { color: colors.foreground, textAlign: 'right' }]}>{value}</Text>
+      <Text style={[styles.pairCell, styles.pairValue, { color: colors.foreground }]}>{value}</Text>
     </View>
   )
   const card = (name: string, children: ReactNode, onPress?: () => void, key = name) => {
@@ -201,7 +230,7 @@ export function MobileBudgetScreen({
         {children}
       </>
     )
-    const style = [styles.card, { borderColor: colors.border }]
+    const style = [styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]
     return onPress ? (
       <PressableFeedback key={key} accessibilityRole='button' style={style} onPress={onPress}>
         {body}
@@ -288,35 +317,82 @@ export function MobileBudgetScreen({
         ) : (
           <>
             {['budget', 'review', 'versions'].includes(view) ? (
-              <View style={styles.year}>
-                <PressableFeedback
-                  accessibilityRole='button'
-                  disabled={year <= 2000}
-                  onPress={() => {
-                    setYear(year - 1)
-                    setPage(1)
-                    setPeriodPage(1)
-                    setCostCenterId(undefined)
-                  }}
-                  style={styles.yearAction}
-                >
-                  {text(t('mobileBudget.previousYear'))}
-                </PressableFeedback>
-                {text(number(year))}
-                <PressableFeedback
-                  accessibilityRole='button'
-                  disabled={year >= 2100}
-                  onPress={() => {
-                    setYear(year + 1)
-                    setPage(1)
-                    setPeriodPage(1)
-                    setCostCenterId(undefined)
-                  }}
-                  style={styles.yearAction}
-                >
-                  {text(t('mobileBudget.nextYear'))}
-                </PressableFeedback>
-              </View>
+              manager ? (
+                <View style={styles.yearChoices}>
+                  {queryState(availableYears)}
+                  {availableYears.data && availableYears.data.length > 0 ? (
+                    <PressableFeedback
+                      accessibilityRole='button'
+                      accessibilityLabel={t('mobileBudget.selectYear')}
+                      accessibilityState={{ expanded: yearListOpen }}
+                      onPress={() => setYearListOpen(!yearListOpen)}
+                      style={[styles.yearTrigger, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                    >
+                      <Text style={[styles.yearValue, { color: colors.foreground }]}>{String(year)}</Text>
+                      <Feather name={yearListOpen ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />
+                    </PressableFeedback>
+                  ) : null}
+                  {yearListOpen
+                    ? availableYears.data?.map((availableYear) => (
+                        <PressableFeedback
+                          key={availableYear}
+                          accessibilityRole='button'
+                          accessibilityState={{ selected: availableYear === year }}
+                          onPress={() => {
+                            setYear(availableYear)
+                            setPage(1)
+                            setPeriodPage(1)
+                            setCostCenterId(undefined)
+                            setYearListOpen(false)
+                          }}
+                          style={[
+                            styles.yearChoice,
+                            {
+                              borderColor: colors.border,
+                              backgroundColor: availableYear === year ? colors.primarySoft : colors.surface
+                            }
+                          ]}
+                        >
+                          <Text style={[styles.yearValue, { color: colors.foreground }]}>{String(availableYear)}</Text>
+                        </PressableFeedback>
+                      ))
+                    : null}
+                </View>
+              ) : (
+                <View style={[styles.year, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  {!manager ? (
+                    <PressableFeedback
+                      accessibilityRole='button'
+                      disabled={year <= 2000}
+                      onPress={() => {
+                        setYear(year - 1)
+                        setPage(1)
+                        setPeriodPage(1)
+                        setCostCenterId(undefined)
+                      }}
+                      style={styles.yearAction}
+                    >
+                      {text(t('mobileBudget.previousYear'))}
+                    </PressableFeedback>
+                  ) : null}
+                  <Text style={[styles.yearValue, { color: colors.foreground }]}>{String(year)}</Text>
+                  {!manager ? (
+                    <PressableFeedback
+                      accessibilityRole='button'
+                      disabled={year >= 2100}
+                      onPress={() => {
+                        setYear(year + 1)
+                        setPage(1)
+                        setPeriodPage(1)
+                        setCostCenterId(undefined)
+                      }}
+                      style={styles.yearAction}
+                    >
+                      {text(t('mobileBudget.nextYear'))}
+                    </PressableFeedback>
+                  ) : null}
+                </View>
+              )
             ) : null}
             {view === 'budget' && manager ? (
               <>
@@ -391,7 +467,7 @@ export function MobileBudgetScreen({
               <>
                 {queryState(figures)}
                 {figures.data
-                  ? text(t('mobileBudget.month', { month: number(figures.data.asOfMonth), year: number(year) }))
+                  ? text(t('mobileBudget.month', { month: number(figures.data.asOfMonth), year: String(year) }))
                   : null}
                 {figures.data?.items.map((item) =>
                   card(
@@ -414,7 +490,7 @@ export function MobileBudgetScreen({
                   .filter((item) => [3, 6, 9].includes(item.month))
                   .map((item) =>
                     card(
-                      t('mobileBudget.month', { month: number(item.month), year: number(item.year) }),
+                      t('mobileBudget.month', { month: number(item.month), year: String(item.year) }),
                       text(label(item.state)),
                       () => open('period', item.id),
                       item.id
@@ -432,7 +508,7 @@ export function MobileBudgetScreen({
                       {card(
                         t('mobileBudget.month', {
                           month: number(periodDetails.month),
-                          year: number(periodDetails.year)
+                          year: String(periodDetails.year)
                         }),
                         <>
                           {pair(t('mobileBudget.status'), label(periodDetails.state))}
@@ -544,12 +620,31 @@ export function MobileBudgetScreen({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 18, gap: 14 },
-  title: { fontSize: 24, fontWeight: '800' },
-  heading: { fontSize: 16, fontWeight: '700' },
-  card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
-  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  pairCell: { flex: 1 },
-  year: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  yearAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }
+  content: { padding: 20, paddingBottom: 32, gap: 16 },
+  title: { fontSize: 26, fontWeight: '800' },
+  heading: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
+  card: { borderWidth: 1, borderRadius: 20, padding: 18, gap: 12 },
+  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  pairCell: { flex: 1, fontSize: 14, lineHeight: 21 },
+  pairValue: { textAlign: 'right', fontWeight: '600' },
+  year: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    borderWidth: 1,
+    borderRadius: 16
+  },
+  yearValue: { fontSize: 17, fontWeight: '700' },
+  yearChoices: { gap: 4 },
+  yearTrigger: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 18,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  yearChoice: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 18, minHeight: 48, justifyContent: 'center' },
+  yearAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 }
 })

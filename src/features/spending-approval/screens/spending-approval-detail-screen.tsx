@@ -51,7 +51,6 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
     !requestContext.isError && requestContext.data && 'request' in requestContext.data
       ? requestContext.data.request
       : undefined
-  const replyReady = requestContext.isSuccess && !requestContext.isFetching && !!contextRequest
   const pending = approval?.step.state === 'PENDING'
   const individual = !!approval?.request.beneficiary
   const vendorCharge = approval?.vendorChargeUntilRenewal
@@ -216,14 +215,12 @@ export function SpendingApprovalDetailScreen({ requestId }: { requestId: string 
           </>
         )}
       </ScrollView>
-      {approval && assigned.data && pending && individual ? (
+      {approval && assigned.data && !assigned.isError && !detail.isError && pending && individual ? (
         <View style={styles.footer}>
           <PressableFeedback
             accessibilityRole='button'
-            accessibilityState={{ disabled: !replyReady }}
-            disabled={!replyReady}
             onPress={() => router.push({ pathname: '/spending-approvals/[requestId]/decide', params: { requestId } })}
-            style={[styles.primaryButton, !replyReady && { opacity: 0.5 }]}
+            style={styles.primaryButton}
           >
             <Text style={styles.primaryButtonText}>{t('spending.live.makeDecision')}</Text>
           </PressableFeedback>

@@ -8,6 +8,7 @@ import { BackButton } from '@/shared/ui/back-button'
 import { PressableFeedback } from '@/shared/ui/pressable-feedback'
 import { useSession } from '@/shared/api/session-context'
 import { mayCreateRequest } from '@/shared/api/request-eligibility'
+import { listsSoftwarePlan, requiresDepartmentSoftware, useDepartmentSoftware } from '@/shared/api/department-software'
 import { useAccountProfile } from '@/shared/api/use-account-profile'
 import { goBackOr } from '@/shared/lib/go-back-or'
 import type { MobileColors } from '@/shared/theme/colors'
@@ -30,6 +31,17 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
   const renewalOpening = useRenewalOpening(assignmentId)
   const permitted = !profile.isError && mayCreateRequest(profile.data)
   const actions = detail.data && permitted ? softwareActions(detail.data) : undefined
+  const departmentOnly = requiresDepartmentSoftware(profile.data?.roles[0])
+  const department = useDepartmentSoftware(
+    departmentOnly && !!actions?.renew && !detail.isError,
+    profile.data?.employee.department?.code
+  )
+  const canRenew =
+    !!actions?.renew &&
+    (!departmentOnly ||
+      (!!detail.data &&
+        department.isSuccess &&
+        listsSoftwarePlan(department.data, detail.data.application.id, detail.data.plan.id)))
   const returnRecord = returns.isError ? undefined : returns.data
 
   if (session.state === 'anonymous') return <Redirect href='/' />
@@ -78,7 +90,7 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
               </Text>
             ) : null}
             {detail.data.successorAssignmentId ? <Text style={styles.text}>{t('licenses.live.renewed')}</Text> : null}
-            {actions?.renew && renewalOpening ? (
+            {canRenew && renewalOpening ? (
               <Text style={styles.text}>
                 {t('licenses.live.actions.openOn', {
                   date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -86,7 +98,7 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
                   )
                 })}
               </Text>
-            ) : actions?.renew ? (
+            ) : canRenew ? (
               <PressableFeedback
                 accessibilityRole='button'
                 style={styles.action}
@@ -98,6 +110,15 @@ export function LiveSoftwareDetailsScreen({ assignmentId }: { assignmentId: stri
                 }
               >
                 <Text style={styles.link}>{t('licenses.live.actions.renew')}</Text>
+              </PressableFeedback>
+            ) : null}
+            {department.isError && actions?.renew && departmentOnly ? (
+              <PressableFeedback
+                accessibilityRole='button'
+                style={styles.action}
+                onPress={() => void department.refetch()}
+              >
+                <Text style={styles.link}>{t('licenses.live.retry')}</Text>
               </PressableFeedback>
             ) : null}
             {returnRecord ? (

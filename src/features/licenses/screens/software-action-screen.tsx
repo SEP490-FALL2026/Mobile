@@ -13,6 +13,12 @@ import { goBackOr } from '@/shared/lib/go-back-or'
 import { isUuid } from '@/shared/lib/is-uuid'
 import { useMobileTheme } from '@/shared/theme/theme-provider'
 import { ApiErrorNotice } from '@/shared/ui/api-error-notice'
+import {
+  DepartmentSoftwareUnavailable,
+  listsSoftwarePlan,
+  requiresDepartmentSoftware,
+  useDepartmentSoftware
+} from '@/shared/api/department-software'
 import { BackButton } from '@/shared/ui/back-button'
 import { ConfirmationDialog } from '@/shared/ui/confirmation-dialog'
 import { KeyboardAwareScrollView } from '@/shared/ui/keyboard-aware-scroll-view'
@@ -62,6 +68,11 @@ export function SoftwareActionScreen({
   const sending = useRef(false)
   const allowRemoval = useRef(false)
   const inFlight = submit.isPending || sending.current
+  const departmentOnly = action === 'renew' && requiresDepartmentSoftware(profile.data?.roles[0])
+  const department = useDepartmentSoftware(
+    departmentOnly && !profile.isError && mayCreateRequest(profile.data) && !detail.isError && !!detail.data,
+    profile.data?.employee.department?.code
+  )
 
   usePreventRemove(inFlight, ({ data }) => {
     if (allowRemoval.current) navigation.dispatch(data.action)
@@ -76,20 +87,26 @@ export function SoftwareActionScreen({
 
   if (session.state === 'anonymous') return <Redirect href='/' />
   const right = detail.isError ? undefined : detail.data
+  const planListed =
+    !!right && department.isSuccess && listsSoftwarePlan(department.data, right.application.id, right.plan.id)
   const type = right?.provisioningType
   const term = type && renewalTerm(type, months, longTerm, annualTerm)
   const renewing = action === 'renew'
   const reasonLabel = t(renewing ? 'requests.createLive.reason' : 'licenses.live.actions.returnReason')
   const termLabel = t(type === 'K1' ? 'requests.createLive.termRequired' : 'licenses.live.actions.duration')
   const loading =
-    session.state === 'loading' || profile.isLoading || detail.isLoading || (action === 'return' && returns.isLoading)
+    session.state === 'loading' ||
+    profile.isLoading ||
+    detail.isLoading ||
+    department.isLoading ||
+    (action === 'return' && returns.isLoading)
   const activeReturn = returns.data?.state === 'AWAITING_REVOCATION' ? returns.data : undefined
   const available =
     right &&
     !profile.isError &&
     mayCreateRequest(profile.data) &&
     softwareActions(right)[action] &&
-    (renewing ? !renewalOpening : !returns.isError && !activeReturn)
+    (renewing ? !renewalOpening && (!departmentOnly || planListed) : !returns.isError && !activeReturn)
   const error = apiErrorInfo(submit.error)
   const code = error.code ?? ''
   const fields = typeof error.details === 'object' && error.details !== null ? error.details : {}
@@ -122,7 +139,8 @@ export function SoftwareActionScreen({
   const editable = !!available && !loading && !inFlight && !submit.isSuccess && (!submit.isError || retryableError)
   const ready = editable && (!renewing || !!term) && reason.trim().length > 0
   let message = t('requests.createLive.submitUncertain')
-  if (termRefusal) message = t(`requests.createLive.termRefusals.${termRefusal}`)
+  if (submit.error instanceof DepartmentSoftwareUnavailable) message = t('requests.createLive.catalog.notListed')
+  else if (termRefusal) message = t(`requests.createLive.termRefusals.${termRefusal}`)
   else if (code === 'RENEWAL_REQUEST.WINDOW_NOT_OPEN')
     message =
       opensDate && Number.isFinite(opensDate.getTime())
@@ -154,7 +172,14 @@ export function SoftwareActionScreen({
     sending.current = true
     submit.mutate(
       action === 'renew' && term
-        ? { action: 'renew', reason: reason.trim(), term }
+        ? {
+            action: 'renew',
+            reason: reason.trim(),
+            term,
+            ...(departmentOnly && right
+              ? { departmentPlan: { applicationId: right.application.id, planId: right.plan.id } }
+              : {})
+          }
         : { action: 'return', reason: reason.trim(), fromRequestId },
       {
         onSuccess: (id) => {
@@ -192,10 +217,13 @@ export function SoftwareActionScreen({
             {t('licenses.live.loading')}
           </Text>
         ) : null}
-        {detail.isError || profile.isError || (action === 'return' && returns.isError) ? (
+        {detail.isError ||
+        profile.isError ||
+        (departmentOnly && department.isError) ||
+        (action === 'return' && returns.isError) ? (
           <>
             <ApiErrorNotice
-              error={detail.error ?? profile.error ?? returns.error}
+              error={detail.error ?? profile.error ?? department.error ?? returns.error}
               fallback={t('licenses.live.error')}
               style={styles.error}
             />
@@ -205,6 +233,7 @@ export function SoftwareActionScreen({
                 void detail.refetch()
                 void profile.refetch()
                 if (action === 'return') void returns.refetch()
+                if (departmentOnly && department.isError) void department.refetch()
               }}
               style={styles.link}
             >
@@ -220,13 +249,15 @@ export function SoftwareActionScreen({
         ) : null}
         {!loading && !available && !submit.isError && !conflict ? (
           <Text accessibilityRole='alert' style={styles.error}>
-            {renewing && renewalOpening
-              ? t('licenses.live.actions.openOn', {
-                  date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-                    renewalOpening
-                  )
-                })
-              : t('licenses.live.actions.unavailable')}
+            {departmentOnly && department.isSuccess && !planListed
+              ? t('requests.createLive.catalog.notListed')
+              : renewing && renewalOpening
+                ? t('licenses.live.actions.openOn', {
+                    date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+                      renewalOpening
+                    )
+                  })
+                : t('licenses.live.actions.unavailable')}
           </Text>
         ) : null}
         {submit.isError ? <ApiErrorNotice error={submit.error} fallback={message} style={styles.error} /> : null}

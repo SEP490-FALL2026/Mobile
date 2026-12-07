@@ -1,6 +1,7 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiErrorInfo } from '@/shared/api/api-error'
+import { assertDepartmentSoftware } from '@/shared/api/department-software'
 import { accessRequestRenewalSubmit } from '@/shared/api/generated/api/access-requests/access-requests'
 import {
   returnRequestGet,
@@ -11,7 +12,12 @@ import { useSession } from '@/shared/api/session-context'
 import { isUuid } from '@/shared/lib/is-uuid'
 
 type ActionInput =
-  | { action: 'renew'; reason: string; term: { extensionMonths: number } | { longTerm: true } }
+  | {
+      action: 'renew'
+      reason: string
+      term: { extensionMonths: number } | { longTerm: true }
+      departmentPlan?: { applicationId: string; planId: string }
+    }
   | { action: 'return'; reason: string; fromRequestId?: string }
 
 const renewalWindowKey = (assignmentId: string) => ['session', 'renewal-window', assignmentId]
@@ -73,6 +79,9 @@ export function useSoftwareAction(assignmentId: string) {
       session.write(async (token) => {
         const options = { headers: { Authorization: `Bearer ${token}` } }
         if (input.action === 'renew') {
+          if (input.departmentPlan) {
+            await assertDepartmentSoftware(token, input.departmentPlan.applicationId, input.departmentPlan.planId)
+          }
           const result = await accessRequestRenewalSubmit(
             { assignmentId, businessReason: input.reason, ...input.term },
             options

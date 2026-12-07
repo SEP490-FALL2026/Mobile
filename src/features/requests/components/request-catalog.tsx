@@ -21,12 +21,16 @@ export function RequestCatalog({
   getScrollY,
   scrollTo,
   application,
+  departmentOnly,
+  departmentCode,
   onApplicationChange,
   onSelect,
   onOpenAccess,
   onSearchChange
 }: {
   application?: { id: string; name: string }
+  departmentOnly: boolean
+  departmentCode?: string
   onApplicationChange: (application: { id: string; name: string }) => void
   getScrollY: () => number
   scrollTo: (y: number, animated: boolean) => void
@@ -38,11 +42,18 @@ export function RequestCatalog({
   const { colors } = useMobileTheme()
   const styles = createStyles(colors)
   const [listMode, setListMode] = useState<'department' | 'applications'>('department')
-  const mode = application ? 'plans' : listMode
+  const mode = application ? 'plans' : departmentOnly ? 'department' : listMode
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const heldPlans = useHeldPlans()
-  const { department, applications, plans } = useRequestCatalog(mode, search.trim(), page, application?.id)
+  const { department, applications, plans } = useRequestCatalog(
+    mode,
+    search.trim(),
+    page,
+    application?.id,
+    departmentOnly,
+    departmentCode
+  )
   const query = mode === 'department' ? department : mode === 'applications' ? applications : plans
 
   const listPosition = useRef({ y: 0, page: 1 })
@@ -76,35 +87,47 @@ export function RequestCatalog({
             accessibilityLabel={t('requests.createLive.catalog.search')}
             value={search}
             maxLength={100}
-            placeholder={t('requests.createLive.catalog.searchPlaceholder')}
+            placeholder={t(
+              departmentOnly
+                ? 'requests.createLive.catalog.departmentSearch'
+                : 'requests.createLive.catalog.searchPlaceholder'
+            )}
             placeholderTextColor={colors.muted}
             onChangeText={(value) => {
               setSearch(value)
               onSearchChange(!!value)
               setPage(1)
-              if (value) setListMode('applications')
+              if (value && !departmentOnly) setListMode('applications')
             }}
             style={styles.input}
           />
-          <SegmentedControl
-            onChange={(value) => {
-              if (value === 'department') {
-                setListMode('department')
-                setSearch('')
-                onSearchChange(false)
-                setPage(1)
-              } else {
-                showApplications()
-              }
-            }}
-            options={[
-              { label: t('requests.createLive.catalog.department'), value: 'department' },
-              { label: t('requests.createLive.catalog.all'), value: 'applications' }
-            ]}
-            value={mode === 'department' ? 'department' : 'applications'}
-          />
+          {!departmentOnly ? (
+            <SegmentedControl
+              onChange={(value) => {
+                if (value === 'department') {
+                  setListMode('department')
+                  setSearch('')
+                  onSearchChange(false)
+                  setPage(1)
+                } else {
+                  showApplications()
+                }
+              }}
+              options={[
+                { label: t('requests.createLive.catalog.department'), value: 'department' },
+                { label: t('requests.createLive.catalog.all'), value: 'applications' }
+              ]}
+              value={mode === 'department' ? 'department' : 'applications'}
+            />
+          ) : null}
           {mode === 'department' ? (
-            <Text style={styles.muted}>{t('requests.createLive.catalog.departmentHint')}</Text>
+            <Text style={styles.muted}>
+              {t(
+                departmentOnly
+                  ? 'requests.createLive.catalog.departmentOnly'
+                  : 'requests.createLive.catalog.departmentHint'
+              )}
+            </Text>
           ) : null}
         </>
       ) : (
@@ -143,7 +166,15 @@ export function RequestCatalog({
         </View>
       ) : null}
       {!query.isError && query.data?.items.length === 0 ? (
-        <Text style={styles.muted}>{t(`requests.createLive.catalog.empty.${mode}`)}</Text>
+        <Text style={styles.muted}>
+          {t(
+            departmentOnly && mode === 'department'
+              ? search.trim()
+                ? 'requests.createLive.catalog.noDepartmentMatches'
+                : 'requests.createLive.catalog.noDepartmentSoftware'
+              : `requests.createLive.catalog.empty.${mode}`
+          )}
+        </Text>
       ) : null}
       {mode === 'department' && !department.isError
         ? department.data?.items.map((item) => (

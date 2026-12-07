@@ -17,6 +17,8 @@ test('offers renewal before the seven-day expiry flag, and excludes legacy K3 wr
 test('supplies exactly one renewal term and honors the annual K1 fixed term', () => {
   expect(renewalTerm('K2', '', true, false)).toEqual({ longTerm: true })
   expect(renewalTerm('K1', '', false, true)).toEqual({ extensionMonths: 12 })
-  expect(renewalTerm('K1', '10', false, false)).toBeUndefined()
+  expect(renewalTerm('K1', '10', false, false)).toEqual({ extensionMonths: 10 })
+  expect(renewalTerm('K1', '12', false, false)).toEqual({ extensionMonths: 12 })
+  expect(renewalTerm('K1', '13', false, false)).toBeUndefined()
   expect(renewalTerm('K5', '12', false, false)).toEqual({ extensionMonths: 12 })
 })

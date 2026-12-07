@@ -440,17 +440,17 @@ test('requires a duration for K1 and submits the reviewed number of months', asy
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
   screen.getByText('Nhập thời gian hợp lệ cho gói và lý do từ 1 đến 1000 ký tự.')
   expect(accessRequestPreview).not.toHaveBeenCalled()
-  await fireEvent.changeText(screen.getByLabelText('Thời gian dùng theo tháng (bắt buộc, 1–9)'), '10')
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.termRequired')), '13')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
   expect(accessRequestPreview).not.toHaveBeenCalled()
-  await fireEvent.changeText(screen.getByLabelText('Thời gian dùng theo tháng (bắt buộc, 1–9)'), '3')
+  await fireEvent.changeText(screen.getByLabelText(i18n.t('requests.createLive.termRequired')), '12')
   await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
   await screen.findByText('Bạn có thể gửi yêu cầu. Hệ thống sẽ kiểm tra lại khi gửi.')
-  expect(accessRequestPreview).toHaveBeenCalledWith({ planId: id, termMonths: 3 }, expect.anything())
+  expect(accessRequestPreview).toHaveBeenCalledWith({ planId: id, termMonths: 12 }, expect.anything())
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
   await waitFor(() =>
     expect(accessRequestSubmit).toHaveBeenCalledWith(
-      { planId: id, businessReason: 'Thiết kế', termMonths: 3 },
+      { planId: id, businessReason: 'Thiết kế', termMonths: 12 },
       expect.anything()
     )
   )
@@ -541,9 +541,10 @@ test('opens and reloads the catalog when submit rejects a device-bound plan', as
   await fireEvent.press(screen.getByRole('button', { name: i18n.t('requests.createLive.preview') }))
   await fireEvent.press(await screen.findByRole('button', { name: i18n.t('requests.createLive.submit') }))
   await screen.findByText('Phần mềm này đi theo máy công ty, không xin cấp theo người. Hãy liên hệ IT Admin.')
+  const previousReads = jest.mocked(meDepartmentSoftwareList).mock.calls.length
   await fireEvent.press(screen.getByRole('button', { name: 'Về danh mục và tải lại' }))
   await screen.findByText('Figma')
-  await waitFor(() => expect(meDepartmentSoftwareList).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(jest.mocked(meDepartmentSoftwareList).mock.calls.length).toBeGreaterThan(previousReads))
   expect(accessRequestSubmit).toHaveBeenCalledTimes(1)
 })
 
@@ -1098,6 +1099,7 @@ test('offers the conflicting open request and does not send even if the server r
 })
 
 test('browses suggestions, searches the full catalog, and loads plans for the selected application', async () => {
+  mockRequestAccount.roles = ['IT_ADMIN']
   const screen = await renderScreen()
   await screen.findByText('Figma')
   screen.getByText('Đây là gợi ý của phòng. Bạn vẫn có thể chọn trong toàn bộ danh mục.')
@@ -1132,6 +1134,7 @@ test('browses suggestions, searches the full catalog, and loads plans for the se
 })
 
 test('does not retry or pretend a catalog is available when the account has no department', async () => {
+  mockRequestAccount.roles = ['IT_ADMIN']
   jest.mocked(requestableApplicationList).mockRejectedValue({
     status: 409,
     info: { error: { code: 'REQUESTABLE_SOFTWARE.NO_DEPARTMENT' } }
@@ -1146,6 +1149,7 @@ test('does not retry or pretend a catalog is available when the account has no d
 })
 
 test('allows selecting an application outside department suggestions with missing pricing', async () => {
+  mockRequestAccount.roles = ['IT_ADMIN']
   const applications = await jest.mocked(requestableApplicationList)()
   const plans = await jest.mocked(requestablePlanList)()
   if (!applications.data.data || !plans.data.data) throw new Error('Expected catalog')
@@ -1179,17 +1183,73 @@ test('paginates department suggestions without treating them as the full catalog
       ...response.data,
       data: {
         ...data,
-        items: params?.page === 2 ? [{ ...data.items[0], entryId: 'other', applicationName: 'Slack' }] : data.items,
-        pagination: { ...data.pagination, page: params?.page ?? 1, totalItems: 21, totalPages: 2 }
+        items:
+          params?.page === 2
+            ? [{ ...data.items[0], entryId: 'other', applicationName: 'Slack' }]
+            : Array.from({ length: 5 }, (_, i) => ({ ...data.items[0], entryId: String(i) })),
+        pagination: { ...data.pagination, page: params?.page ?? 1, totalItems: 6, totalPages: 2 }
       }
     }
   }))
   const screen = await renderScreen()
-  await screen.findByText('Figma')
+  await screen.findAllByText('Figma')
   await fireEvent.press(screen.getByRole('button', { name: 'Trang sau' }))
   await screen.findByText('Slack')
-  expect(meDepartmentSoftwareList).toHaveBeenLastCalledWith({ page: 2, pageSize: 5 }, expect.anything())
-  screen.getByRole('button', { name: 'Xem toàn bộ danh mục' })
+  expect(meDepartmentSoftwareList).toHaveBeenLastCalledWith({ page: 2, pageSize: 100 }, expect.anything())
+  expect(screen.queryByRole('button', { name: 'Xem toàn bộ danh mục' })).toBeNull()
+})
+
+test.each(['EMPLOYEE', 'MANAGER'])('limits the catalog and plan selection to the department for %s', async (role) => {
+  mockRequestAccount.roles = [role]
+  const response = await jest.mocked(requestablePlanList)()
+  if (!response.data.data) throw new Error('Expected plans')
+  response.data.data.items.push({
+    ...response.data.data.items[0],
+    id: '11234567-89ab-cdef-0123-456789abcdef',
+    name: 'Enterprise'
+  })
+  const screen = await renderScreen()
+  await screen.findByText('Figma')
+  expect(screen.queryByRole('button', { name: 'Xem toàn bộ danh mục' })).toBeNull()
+  await fireEvent.changeText(screen.getByLabelText('Tìm ứng dụng'), 'Figma')
+  await openFigma(screen)
+  expect(screen.queryByRole('button', { name: 'Chọn Figma, Enterprise' })).toBeNull()
+  expect(requestableApplicationList).not.toHaveBeenCalled()
+})
+
+test('does not offer an unlisted plan opened from a previous request', async () => {
+  const department = await jest.mocked(meDepartmentSoftwareList)()
+  if (!department.data.data) throw new Error('Expected department software')
+  department.data.data.items = []
+  const screen = await renderScreen(id)
+  await screen.findByText('Phòng ban của bạn chưa có phần mềm trong danh sách.')
+  expect(screen.queryByRole('button', { name: 'Kiểm tra yêu cầu' })).toBeNull()
+  expect(requestablePlanList).not.toHaveBeenCalled()
+})
+
+test('allows the requestable plans when IT lists the application without a specific plan', async () => {
+  const department = await jest.mocked(meDepartmentSoftwareList)()
+  if (!department.data.data) throw new Error('Expected department software')
+  department.data.data.items[0].planId = null
+  department.data.data.items[0].planName = null
+  const screen = await renderScreen()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Xem các gói của Figma' }))
+  await screen.findByRole('button', { name: 'Chọn Figma, Pro' })
+})
+
+test('does not submit a plan removed from the department after preview', async () => {
+  const department = await jest.mocked(meDepartmentSoftwareList)()
+  if (!department.data.data) throw new Error('Expected department software')
+  const screen = await renderScreen()
+  await openFigma(screen)
+  await fireEvent.press(screen.getByRole('button', { name: 'Chọn Figma, Pro' }))
+  await fireEvent.changeText(screen.getByLabelText('Lý do nghiệp vụ (bắt buộc)'), 'Thiết kế')
+  await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra yêu cầu' }))
+  const submit = await screen.findByRole('button', { name: 'Gửi yêu cầu' })
+  department.data.data.items = []
+  await fireEvent.press(submit)
+  await screen.findByText('Gói này không còn trong danh sách phần mềm của phòng ban.')
+  expect(accessRequestSubmit).not.toHaveBeenCalled()
 })
 
 test('confirms discarding a catalog search before leaving', async () => {

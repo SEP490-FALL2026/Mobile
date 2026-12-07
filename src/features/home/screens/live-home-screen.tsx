@@ -50,7 +50,11 @@ export function LiveHomeScreen() {
   const session = useSession()
   const profile = useAccountProfile()
   const count = useUnreadCount()
-  const overview = usePersonalDashboard(!!profile.data && !profile.isError)
+  const account = !profile.isError ? profile.data : undefined
+  const role = account?.roles.length === 1 ? account.roles[0] : undefined
+  const spendingApprover = role === 'SPENDING_APPROVER'
+  const showPersonalHome = !!account && !spendingApprover
+  const overview = usePersonalDashboard(showPersonalHome)
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(0)
   const [cheering, setCheering] = useState(false)
@@ -65,13 +69,11 @@ export function LiveHomeScreen() {
   )
 
   if (session.state === 'anonymous') return <Redirect href='/' />
-  const account = !profile.isError ? profile.data : undefined
-  const role = account?.roles.length === 1 ? account.roles[0] : undefined
   const mayRequest = mayCreateRequest(account)
   const manager = role === 'MANAGER' && !!account?.managerScope
-  const simplifyShortcuts = role === 'EMPLOYEE' || role === 'MANAGER' || role === 'SPENDING_APPROVER'
+  const simplifyShortcuts = role === 'EMPLOYEE' || role === 'MANAGER' || spendingApprover
   const tabs = visibleTabs(account)
-  const tipRole = role === 'MANAGER' ? 'manager' : role === 'SPENDING_APPROVER' ? 'spendingApprover' : 'employee'
+  const tipRole = role === 'MANAGER' ? 'manager' : spendingApprover ? 'spendingApprover' : 'employee'
   const unread = count.data
   const unreadText =
     unread !== undefined
@@ -81,7 +83,7 @@ export function LiveHomeScreen() {
         : t('home.live.countLoading')
 
   const actions: QuickAction[] = []
-  if (account && (!simplifyShortcuts || !tabs.includes('my-software'))) {
+  if (showPersonalHome && (!simplifyShortcuts || !tabs.includes('my-software'))) {
     actions.push({
       id: 'software',
       label: t('home.live.software'),
@@ -101,7 +103,7 @@ export function LiveHomeScreen() {
       href: '/live-request-create'
     })
   }
-  if (account && (!simplifyShortcuts || !tabs.includes('live-requests'))) {
+  if (showPersonalHome && (!simplifyShortcuts || !tabs.includes('live-requests'))) {
     actions.push({
       id: 'requests',
       label: t('home.live.requests'),
@@ -136,7 +138,7 @@ export function LiveHomeScreen() {
       }
     )
   }
-  if (role === 'SPENDING_APPROVER') {
+  if (spendingApprover) {
     actions.push(
       ...(
         [
@@ -187,7 +189,11 @@ export function LiveHomeScreen() {
           <RefreshControl
             onRefresh={() =>
               void pull.refresh(async () => {
-                const results = await Promise.all([profile.refetch(), count.refetch(), overview.refetch()])
+                const results = await Promise.all([
+                  profile.refetch(),
+                  count.refetch(),
+                  ...(showPersonalHome ? [overview.refetch()] : [])
+                ])
                 return { isError: results.some((result) => result.isError) }
               })
             }
@@ -304,7 +310,7 @@ export function LiveHomeScreen() {
               </View>
               <Feather color={colors.muted} name='chevron-right' size={20} />
             </PressableFeedback>
-            {overview.data ? (
+            {showPersonalHome && overview.data ? (
               <View style={styles.cardCopy}>
                 <Text accessibilityRole='header' style={styles.sectionTitle}>
                   {t('mobileOverview.title')}
@@ -362,7 +368,7 @@ export function LiveHomeScreen() {
                 {t('home.live.noManagerScope')}
               </Text>
             ) : null}
-            {role === 'SPENDING_APPROVER' ? (
+            {spendingApprover ? (
               <PressableFeedback
                 accessibilityRole='button'
                 accessibilityLabel={t('spending.live.openQueue')}

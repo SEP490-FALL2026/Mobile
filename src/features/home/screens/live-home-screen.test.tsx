@@ -127,20 +127,21 @@ test.each(['SUPER_ADMIN', 'SPENDING_APPROVER'])('limits quick actions for %s', a
   await screen.findByText('2 thông báo chưa đọc')
   await fireEvent.press(screen.getByRole('button', { name: 'Sentry. Mở truy cập nhanh' }))
   await screen.findByRole('button', { name: 'Sentry. Đóng truy cập nhanh' })
-  screen.getByRole('button', { name: 'Phần mềm của tôi' })
   expect(screen.queryByRole('button', { name: /Tạo yêu cầu/ })).toBeNull()
   if (role === 'SPENDING_APPROVER') {
     await fireEvent.press(screen.getByRole('button', { name: 'Ngân sách công ty' }))
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/mobile-budget', params: { view: 'budget' } })
-    for (const name of ['Duyệt chi', 'Thông báo', 'Hồ sơ']) {
+    for (const name of ['Duyệt chi', 'Thông báo', 'Hồ sơ', 'Phần mềm của tôi', 'Yêu cầu của tôi']) {
       expect(screen.queryByRole('button', { name })).toBeNull()
     }
-    screen.getByRole('button', { name: 'Yêu cầu của tôi' })
+    expect(screen.queryByRole('button', { name: /Quyền phần mềm|Sắp hết hạn|Yêu cầu đang mở/ })).toBeNull()
+    expect(employeeDashboardGet).not.toHaveBeenCalled()
     screen.getByRole('button', { name: 'Rà soát quý' })
     screen.getByRole('button', { name: 'Phiên bản ngân sách năm' })
     await fireEvent.press(screen.getByRole('button', { name: 'Mở hàng đợi duyệt chi' }))
     expect(mockRouter.push).toHaveBeenCalledWith('/spending-approvals')
   } else {
+    screen.getByRole('button', { name: 'Phần mềm của tôi' })
     expect(screen.queryByRole('button', { name: 'Duyệt chi' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Ngân sách công ty' })).toBeNull()
   }

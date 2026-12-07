@@ -339,21 +339,24 @@ test('shows a ticket item and the latest head reply before a spending decision',
   expect(screen.queryByText(/private-/)).toBeNull()
 })
 
-test('waits for the latest reply before opening a spending decision and offers recovery after a failed read', async () => {
+test('lets the approver decide and retry the reply separately after a failed read', async () => {
   jest.mocked(accessRequestGet).mockRejectedValue(new Error('Network unavailable'))
   const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
   await screen.findByText('Chưa tải được ghi chú trả lời mới nhất.')
-  expect(screen.getByRole('button', { name: 'Ra quyết định' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Ra quyết định' })).toBeEnabled()
   await fireEvent.press(screen.getByRole('button', { name: 'Ra quyết định' }))
-  expect(mockRouter.push).not.toHaveBeenCalled()
+  expect(mockRouter.push).toHaveBeenCalledWith({
+    pathname: '/spending-approvals/[requestId]/decide',
+    params: { requestId: '01234567-89ab-cdef-0123-456789abcdef' }
+  })
   jest.mocked(accessRequestGet).mockResolvedValue({
     data: { data: { request: { id: '01234567-89ab-cdef-0123-456789abcdef', latestReply: null, ticketRef: null } } }
   } as never)
   await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Ra quyết định' })).toBeEnabled())
+  await waitFor(() => expect(screen.queryByText('Chưa tải được ghi chú trả lời mới nhất.')).toBeNull())
 })
 
-test('keeps the decision button disabled while the reply request is pending', async () => {
+test('keeps the decision button enabled while the reply request is pending', async () => {
   let finish!: (value: Awaited<ReturnType<typeof accessRequestGet>>) => void
   jest.mocked(accessRequestGet).mockImplementationOnce(
     () =>
@@ -363,7 +366,7 @@ test('keeps the decision button disabled while the reply request is pending', as
   )
   const screen = await renderDetail('01234567-89ab-cdef-0123-456789abcdef')
   await waitFor(() => expect(accessRequestGet).toHaveBeenCalled())
-  expect(screen.getByRole('button', { name: 'Ra quyết định' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Ra quyết định' })).toBeEnabled()
   await act(() =>
     finish({
       data: { data: { request: { id: '01234567-89ab-cdef-0123-456789abcdef', latestReply: null, ticketRef: null } } }

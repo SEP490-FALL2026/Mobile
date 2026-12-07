@@ -22,6 +22,6 @@ export function renewalTerm(type: Right['provisioningType'], value: string, long
   if (type !== 'K1' && type !== 'K2' && type !== 'K5') return undefined
   if (type !== 'K1' && longTerm) return { longTerm: true as const }
   const months = Number(value)
-  if (!/^\d{1,2}$/.test(value) || months < 1 || months > (type === 'K1' ? 9 : 12)) return undefined
+  if (!/^\d{1,2}$/.test(value) || months < 1 || months > 12) return undefined
   return { extensionMonths: months }
 }
